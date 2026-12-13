@@ -18,6 +18,11 @@
 //   installs a WebChromeClient subclass that really shows HTML5
 //   fullscreen custom views (Capacitor's default instantly cancels
 //   them, so ⛶ did nothing on Reza's TV, 2026-12-13).
+// - Release signing + version: app/build.gradle gets versionCode 1 /
+//   versionName "1.0.0" and a release signingConfig read from env
+//   (KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).
+//   No env = unsigned release build, so local patching still works;
+//   CI release job supplies the secrets. Keystore never in repo.
 // Idempotent: safe to run after every `cap sync` / fresh `cap add android`.
 // CI runs this because android/ is regenerated there, not committed.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
@@ -336,4 +341,35 @@ public class MainActivity extends BridgeActivity {
 }
 `);
 
-console.log(`android/ patched: leanback + banner + icons + no splash (${splashCount} plain-dark drawables) + TV MainActivity (phone & TV, one APK)`);
+// --- Release version + signing (env-driven, optional) ---
+const gradlePath = join(android, 'app', 'build.gradle');
+if (existsSync(gradlePath)) {
+  let g = readFileSync(gradlePath, 'utf8');
+  g = g.replace(/versionCode\s+\d+/, 'versionCode 1');
+  g = g.replace(/versionName\s+"[^"]*"/, 'versionName "1.0.0"');
+  if (!g.includes('mahvareh-release-signing')) {
+    // signingConfig line inside the existing buildTypes.release
+    // first (before signingConfigs adds another `release {`).
+    g = g.replace(/(buildTypes\s*\{\s*release\s*\{)/,
+      '$1\n            // mahvareh-release-signing\n' +
+      '            if (System.getenv("KEYSTORE_PATH")) {\n' +
+      '                signingConfig signingConfigs.release\n' +
+      '            }');
+    g = g.replace(/(\n    buildTypes \{)/,
+      '\n    // mahvareh-release-signing: credentials come from CI secrets\n' +
+      '    // via env; absent env = unsigned release (local-safe).\n' +
+      '    signingConfigs {\n' +
+      '        release {\n' +
+      '            if (System.getenv("KEYSTORE_PATH")) {\n' +
+      '                storeFile file(System.getenv("KEYSTORE_PATH"))\n' +
+      '                storePassword System.getenv("KEYSTORE_PASSWORD")\n' +
+      '                keyAlias System.getenv("KEY_ALIAS")\n' +
+      '                keyPassword System.getenv("KEY_PASSWORD")\n' +
+      '            }\n' +
+      '        }\n' +
+      '    }$1');
+  }
+  writeFileSync(gradlePath, g);
+}
+
+console.log(`android/ patched: leanback + banner + icons + no splash (${splashCount} plain-dark drawables) + TV MainActivity + release v1.0.0 signing (phone & TV, one APK)`);

@@ -247,6 +247,15 @@ cpSync(join(nativeSrc, 'java', 'com', 'mahvareh', 'watchtv'), pkgDir, { recursiv
 cpSync(join(nativeSrc, 'res'), join(main, 'res'), { recursive: true });
 
 // --- Root android/build.gradle: Kotlin Gradle plugin (SDK 34 / AGP 8.2 safe) ---
+const varsGradlePath = join(android, 'variables.gradle');
+if (existsSync(varsGradlePath)) {
+  let vg = readFileSync(varsGradlePath, 'utf8');
+  if (!vg.includes('kotlin_version')) {
+    vg = vg.replace(/ext\s*\{/, "ext {\n    kotlin_version = '1.9.24'");
+    writeFileSync(varsGradlePath, vg);
+  }
+}
+
 const rootGradlePath = join(android, 'build.gradle');
 if (existsSync(rootGradlePath)) {
   let rg = readFileSync(rootGradlePath, 'utf8');
@@ -296,7 +305,8 @@ if (existsSync(gradlePath)) {
       '    implementation "androidx.media3:media3-session:$media3Version"\n' +
       '    implementation "androidx.media3:media3-datasource-okhttp:$media3Version"\n' +
       '    implementation "androidx.media3:media3-common:$media3Version"\n' +
-      '    implementation "com.squareup.okhttp3:okhttp:4.12.0"',
+      '    implementation "com.squareup.okhttp3:okhttp:4.12.0"\n' +
+      '    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"',
     );
   }
   if (!g.includes('mahvareh-release-signing')) {

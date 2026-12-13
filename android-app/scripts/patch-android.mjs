@@ -10,7 +10,9 @@
 //   flash anywhere in the launch sequence.
 // - MainActivity: native TV detection (UiMode television / Leanback
 //   feature) loads the TV UI directly; the JS boot router in
-//   sync-www.mjs is only a fallback for odd firmware.
+//   sync-www.mjs is only a fallback for odd firmware. It also routes
+//   the Android Back button into the page (one step back at a time:
+//   player -> grid, search -> feed) and only exits at the root.
 // Idempotent: safe to run after every `cap sync` / fresh `cap add android`.
 // CI runs this because android/ is regenerated there, not committed.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
@@ -149,6 +151,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.webkit.ValueCallback;
+import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -169,6 +173,29 @@ public class MainActivity extends BridgeActivity {
                 getBridge().getWebView().loadUrl(appUrl + "tv/index.html");
             }
         }
+    }
+
+    // Back = one step back inside the app, not straight out of it.
+    // Ask the page (window.__mahvarehHandleBack in phone/TV UI):
+    // true = it took a step back (player -> grid, search -> feed,
+    // fullscreen/modal closed); false / no handler = root, exit.
+    @Override
+    public void onBackPressed() {
+        WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+        if (webView == null) {
+            super.onBackPressed();
+            return;
+        }
+        webView.evaluateJavascript(
+                "(window.__mahvarehHandleBack && window.__mahvarehHandleBack()) ? '1' : '0'",
+                new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (value == null || !value.contains("1")) {
+                            MainActivity.super.onBackPressed();
+                        }
+                    }
+                });
     }
 
     private boolean isTelevision() {

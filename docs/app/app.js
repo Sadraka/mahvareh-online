@@ -4054,6 +4054,29 @@ function showInstallModal(title, steps, note) {
 function hideInstallModal() { if (installModal) installModal.hidden = true; }
 if (installModalClose) installModalClose.addEventListener('click', hideInstallModal);
 if (installModal) installModal.addEventListener('click', (e) => { if (e.target === installModal) hideInstallModal(); });
+
+// Android hardware Back (Capacitor shell): MainActivity asks the
+// page first; return true when a step back was taken (fullscreen ->
+// inline, install modal -> closed, search -> feed), false at the
+// root so Android exits the app.
+window.__mahvarehHandleBack = function () {
+  if (pseudoFs) { exitPseudoFullscreen(); return true; }
+  if (document.fullscreenElement && document.exitFullscreen) {
+    try { document.exitFullscreen(); } catch (e) { /* already out */ }
+    return true;
+  }
+  if (installModal && !installModal.hidden) { hideInstallModal(); return true; }
+  if (query) {
+    query = '';
+    if (searchEl) searchEl.value = '';
+    allResults = [];
+    searchPhase = 'ready';
+    setStatus('');
+    renderList();
+    return true;
+  }
+  return false;
+};
 function handleInstallDeepLink() {
   if (!installMode) return;
   // Clean the URL so a refresh doesn't re-trigger the install flow.

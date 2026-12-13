@@ -3,7 +3,7 @@
 // can be installed. Playlists and video streams are NEVER cached —
 // they are live network data, and analytics (/event) always goes to
 // the network.
-const CACHE = 'mahvareh-v19-focus-ring';
+const CACHE = 'mahvareh-v20-tv-round2';
 // NOTE: subtitles-worker.js and the Whisper model are deliberately
 // NOT precached — live subtitles load lazily on first tap only.
 const SHELL = [
@@ -13,6 +13,7 @@ const SHELL = [
   './data.js',
   './quality.json',
   './styles.css',
+  './fonts/vazirmatn-vf.woff2',
   './hls.min.js',
   './mp4-muxer.js',
   './rec-mp4.js',

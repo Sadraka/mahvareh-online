@@ -10,6 +10,16 @@
   font-weight: 100 1000;
   font-display: swap;
 }
+/* Vazirmatn fallback, bundled locally (OFL, fonts/OFL.txt): if the
+   Worker fonts fail to load (offline APK, filtered host), Persian
+   text falls back to Vazirmatn instead of a system font. It sits
+   after SiteBody/SiteHeadings in every stack below. */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn-vf.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
 @font-face {
   font-family: 'SiteHeadings';
   src: url('https://mahvareh-online.reza-shakeri.workers.dev/fonts/headings-vf.woff2') format('woff2-variations');
@@ -39,7 +49,9 @@ body {
   line-height: 1.5;
   overflow-x: hidden;
 }
-.app { max-width: 1920px; margin: 0 auto; padding: 36px 56px 48px; }
+/* Overscan-safe page padding (~5% of a 960x540 CSS-px TV viewport)
+   so header/chips/grid never sit in the TV's cropped edge zone. */
+.app { max-width: 1920px; margin: 0 auto; padding: 48px 64px 64px; }
 .topbar { display: flex; align-items: center; padding-bottom: 28px; }
 .brand { display: flex; flex-direction: column; margin-inline-end: 32px; }
 .brand-title { font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif; font-size: 44px; font-weight: 800; line-height: 1.2; }
@@ -223,7 +235,12 @@ body {
   display: flex; flex-direction: column;
 }
 .video-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.video-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+/* flex:1 + min-height:0 (NOT height:100%): height:100% made the
+   video as tall as the whole wrap and pushed the player bar half
+   off the bottom edge (Reza's TV, 2026-12-13). */
+.video-wrap video { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; display: block; }
+/* No native controls overlay on TV — the player bar is the UI. */
+.video-wrap video::-webkit-media-controls { display: none !important; }
 /* Dormant iframe-embed player: in-flow flex child where the video
    sits, so the player bar stays visible below it. */
 .video-wrap .embed-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #000; }
@@ -233,7 +250,7 @@ body {
    out. It sits 32px in from the edges (overscan-safe) and is part
    of the D-pad player zone. */
 .player-exit {
-  position: absolute; top: 32px; left: 32px; z-index: 10;
+  position: absolute; top: 48px; left: 48px; z-index: 10;
   width: 72px; height: 72px; border-radius: 50%;
   border: 3px solid rgba(255, 255, 255, 0.6);
   background: rgba(13, 13, 15, 0.75);
@@ -247,8 +264,10 @@ body {
 .player-exit.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.08); }
 .player-bar {
   display: flex; align-items: center;
-  /* Overscan-safe: keep the bar clear of the TV's cropped edges. */
-  padding: 20px 40px 32px;
+  flex: 0 0 auto;
+  /* Overscan-safe: generous bottom/side padding keeps every button
+     clear of the TV's cropped edges. */
+  padding: 24px 56px 48px;
   background: rgba(13, 13, 15, 0.95);
   border-top: 1px solid var(--border);
 }

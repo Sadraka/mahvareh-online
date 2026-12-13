@@ -195,17 +195,27 @@ check('cols is 6 at 1920px wide', ev('cols') === 6, 'got ' + ev('cols'));
 check('initial focus: grid, first tile', ev('focusZone') === 'grid' && ev('focusIndex') === 0);
 check('focused tile has the focus ring', gridEl.children[0].children[0].classList.contains('focused'));
 
-// D-pad: Right / Down / Left / Up across the grid.
-key('ArrowRight');
-check('ArrowRight moves focus to tile 1', ev('focusIndex') === 1);
+// D-pad across the grid. Language is fa (RTL): index 0 is the
+// RIGHTMOST tile, so ArrowLeft (visually left) is index+1 and
+// ArrowRight is index-1. (Reza's TV 2026-12-13: arrows were
+// reversed — left went right.)
+key('ArrowLeft');
+check('RTL ArrowLeft moves focus visually left to tile 1', ev('focusIndex') === 1);
 key('ArrowDown');
 check('ArrowDown moves one row (tile 7)', ev('focusIndex') === 7, 'got ' + ev('focusIndex'));
-key('ArrowLeft');
-check('ArrowLeft moves focus to tile 6', ev('focusIndex') === 6);
+key('ArrowRight');
+check('RTL ArrowRight moves focus visually right to tile 6', ev('focusIndex') === 6);
 key('ArrowUp');
 check('ArrowUp moves back to tile 0', ev('focusIndex') === 0);
+key('ArrowRight');
+check('RTL ArrowRight clamps at the rightmost tile (focus never lost)', ev('focusZone') === 'grid' && ev('focusIndex') === 0);
+// LTR is the mirror image: ArrowRight is index+1, ArrowLeft index-1.
+ev("applyLang('en')");
+key('ArrowRight');
+check('LTR ArrowRight moves focus to tile 1', ev('focusIndex') === 1);
 key('ArrowLeft');
-check('ArrowLeft clamps at the first tile (focus never lost)', ev('focusZone') === 'grid' && ev('focusIndex') === 0);
+check('LTR ArrowLeft moves focus back to tile 0', ev('focusIndex') === 0);
+ev("applyLang('fa')");
 
 // Up from the first row reaches the chips, then the language select.
 key('ArrowUp');
@@ -265,13 +275,13 @@ check('exit button exists in the player', !!exitBtnEl);
 key('Enter');
 check('player re-opens for the exit test', ev('playerOpen') === true);
 check('player focus still defaults to Back', ev('focusZone') === 'player' && ev('focusedElement()') === getEl('backBtn'));
-key('ArrowRight');
-check('ArrowRight from Back reaches the sleep button', ev('focusedElement()') === getEl('sleepBtn'));
+key('ArrowLeft');
+check('RTL ArrowLeft from Back reaches the sleep button (visually left)', ev('focusedElement()') === getEl('sleepBtn'));
 key('Enter');
 check('sleep timer arms from the player bar', ev('sleepEndsAt') > Date.now());
 ev('clearSleep()');
-key('ArrowRight');
-check('ArrowRight from sleep reaches the exit button', ev('focusedElement()') === exitBtnEl);
+key('ArrowLeft');
+check('RTL ArrowLeft from sleep reaches the exit button', ev('focusedElement()') === exitBtnEl);
 key('Enter');
 check('Enter on the exit button closes the player', ev('playerOpen') === false && overlayEl.hidden === true);
 
@@ -413,8 +423,8 @@ await waitQualityFetch(calls, 'TV quality button appears for a 3-level stream');
 check('TV quality button appears for a 3-level stream', qBtn.hidden === false);
 check('TV quality starts at Auto', qBtn.textContent === 'خودکار', JSON.stringify(qBtn.textContent));
 check('TV focus stays on Back when the quality button appears', ev('focusedElement()') === getEl('backBtn'));
-key('ArrowLeft');
-check('TV ArrowLeft from Back reaches the quality button', ev('focusedElement()') === qBtn);
+key('ArrowRight');
+check('TV RTL ArrowRight from Back reaches the quality button (visually right)', ev('focusedElement()') === qBtn);
 key('Enter');
 check('TV Enter cycles to 1080p (variant URL loaded)', qBtn.textContent === '1080p' && lastHls().loadedUrl === variantUrl('1080p.m3u8'), 'label=' + qBtn.textContent + ' url=' + lastHls().loadedUrl);
 key('Enter');
@@ -443,8 +453,8 @@ check('TV native HLS creates no hls.js instance', FakeHls.instances.length === 0
 await waitQualityFetch(calls, 'TV quality button appears with native HLS');
 check('TV quality button APPEARS with native HLS (variant URLs)', qBtn.hidden === false, 'hidden=' + qBtn.hidden);
 check('TV focus stays on Back when the button appears (native)', ev('focusedElement()') === getEl('backBtn'));
-key('ArrowLeft');
-check('TV ArrowLeft from Back reaches the quality button (native)', ev('focusedElement()') === qBtn);
+key('ArrowRight');
+check('TV RTL ArrowRight from Back reaches the quality button (native)', ev('focusedElement()') === qBtn);
 key('Enter');
 check('TV native Enter cycles to 1080p (video.src reloaded)', qBtn.textContent === '1080p' && videoEl.src === variantUrl('1080p.m3u8'), 'label=' + qBtn.textContent + ' src=' + videoEl.src);
 key('Enter');
@@ -615,6 +625,50 @@ check('TV quality badge: rendered in grid tiles', (() => {
   ev('NATIVE_HLS = false');
   videoEl.error = null;
   videoEl.networkState = 0;
+}
+
+
+// --- TV round 2 (Reza's Android TV, 2026-12-13) ---
+// Focus restore: play a channel beyond the first rendered page
+// (index 150 > PAGE_SIZE 60); play() re-renders page 1, so exit must
+// expand pagination and land focus back on tile 150, not clamp to 59.
+{
+  if (ev('playerOpen')) key('Escape');
+  check('round2 seed: fas list longer than 150', ev('channels.length') > 150, 'got ' + ev('channels.length'));
+  ev('play(channels[150])');
+  check('round2: player opens for tile 150', ev('playerOpen') === true && ev('lastGridIndex') === 150);
+  key('Escape');
+  check('round2: exit restores focus to tile 150', ev('focusZone') === 'grid' && ev('focusIndex') === 150,
+    'zone=' + ev('focusZone') + ' index=' + ev('focusIndex'));
+  check('round2: pagination expanded to include tile 150', ev('renderedCount') > 150 && ev('tileEls.length') > 150);
+  // Alternate source must not steal the return position.
+  ev('play(channels[150])');
+  sandbox.__altCh = { id: 'x|alt', feed: 'fas', name: 'Alt', url: 'https://example.com/alt.m3u8', logo: '', group: '', tvgId: null };
+  ev('play(__altCh, true)');
+  check('round2: alternate keeps return index 150', ev('lastGridIndex') === 150);
+  key('Escape');
+  check('round2: exit after alternate returns to tile 150', ev('focusIndex') === 150);
+  // Android Back handler: player -> grid (true), search -> feed
+  // (true), root -> false (Android exits).
+  check('round2: back handler installed', typeof sandbox.window.__mahvarehHandleBack === 'function');
+  ev('play(channels[3])');
+  check('round2: back in player closes player, consumed', sandbox.window.__mahvarehHandleBack() === true && ev('playerOpen') === false);
+  check('round2: back at root not consumed (app may exit)', sandbox.window.__mahvarehHandleBack() === false);
+  ev('searchQuery = "شبکه"');
+  check('round2: back in search clears search, consumed', sandbox.window.__mahvarehHandleBack() === true && ev('searchQuery') === '');
+  await waitFor(() => ev('channels.length') > 100, 30000, 'feed restored after back-clear search');
+  // Player bar layout guards (half-cut buttons): video must not be
+  // height:100% of the wrap, native controls hidden, bar padded.
+  check('round2: video is flex-sized, not height:100%',
+    tvCss.includes('.video-wrap video { flex: 1; min-height: 0;'));
+  check('round2: native video controls hidden in CSS',
+    tvCss.includes('video::-webkit-media-controls'));
+  check('round2: player bar overscan padding',
+    tvCss.includes('padding: 24px 56px 48px;'));
+  const tvHtml = readFileSync(join(TV, 'index.html'), 'utf-8');
+  check('round2: TV video has no controls attribute', !/<video[^>]*\scontrols[\s>]/.test(tvHtml));
+  check('round2: TV Vazirmatn bundled locally, no Google Fonts',
+    tvCss.includes("url('../fonts/vazirmatn-vf.woff2')") && !tvHtml.includes('fonts.googleapis.com'));
 }
 
 server.close();

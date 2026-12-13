@@ -307,6 +307,7 @@ let triedUrls = new Set();
 let favorites = new Map();
 let currentChannel = null;
 let lastGridIndex = 0;
+let returnScrollY = 0; // page scroll when the player was opened
 let playerOpen = false;
 // Search state: when a query is active the grid shows search results
 // across ALL feeds (searchAllClient); clearing restores the feed.
@@ -352,7 +353,8 @@ function playerBtns() {
   out.push(backBtn);
   if (sleepBtn) out.push(sleepBtn);
   // The floating top-corner exit button is last in the zone: from
-  // the Back button, one more Right reaches it.
+  // the Back button, moving visually toward it (Left in RTL, Right
+  // in LTR) past Sleep reaches it.
   out.push(exitBtn);
   return out;
 }
@@ -395,22 +397,31 @@ function setFocus(zone, index) {
   renderFocus();
 }
 
+// Horizontal D-pad movement is VISUAL: ArrowLeft must move the ring
+// to the element physically on the left. In RTL the DOM order runs
+// right-to-left (index 0 is rightmost), so visually-left is index+1;
+// in LTR it is index-1. (Reza's TV, 2026-12-13: left went right.)
+function horizDelta(dir) {
+  const rtl = RTL_LANGS.has(lang);
+  if (dir === 'left') return rtl ? 1 : -1;
+  if (dir === 'right') return rtl ? -1 : 1;
+  return 0;
+}
+
 function moveFocus(dir) {
   if (focusZone === 'lang') {
     if (dir === 'down') setFocus('chips', 0);
     return;
   }
   if (focusZone === 'chips') {
-    if (dir === 'left') setFocus('chips', Math.max(0, focusIndex - 1));
-    else if (dir === 'right') setFocus('chips', Math.min(chipEls.length - 1, focusIndex + 1));
+    if (dir === 'left' || dir === 'right') setFocus('chips', Math.max(0, Math.min(chipEls.length - 1, focusIndex + horizDelta(dir))));
     else if (dir === 'up') setFocus('lang', 0);
     else if (dir === 'down') setFocus('search', 0);
     return;
   }
   if (focusZone === 'search') {
     const els = searchEls();
-    if (dir === 'left') setFocus('search', Math.max(0, focusIndex - 1));
-    else if (dir === 'right') setFocus('search', Math.min(els.length - 1, focusIndex + 1));
+    if (dir === 'left' || dir === 'right') setFocus('search', Math.max(0, Math.min(els.length - 1, focusIndex + horizDelta(dir))));
     else if (dir === 'up') setFocus('chips', Math.min(focusIndex, chipEls.length - 1));
     else if (dir === 'down') {
       if (tileEls.length > 0) setFocus('grid', Math.min(focusIndex, tileEls.length - 1));
@@ -419,10 +430,10 @@ function moveFocus(dir) {
   }
   if (focusZone === 'grid') {
     const last = tileEls.length - 1;
-    if (dir === 'left') setFocus('grid', Math.max(0, focusIndex - 1));
-    else if (dir === 'right') {
-      if (focusIndex === last && hasMore) loadMoreRows();
-      setFocus('grid', Math.min(tileEls.length - 1, focusIndex + 1));
+    if (dir === 'left' || dir === 'right') {
+      const d = horizDelta(dir);
+      if (d > 0 && focusIndex === last && hasMore) loadMoreRows();
+      setFocus('grid', Math.max(0, Math.min(tileEls.length - 1, focusIndex + d)));
     } else if (dir === 'up') {
       if (focusIndex < cols) setFocus('search', Math.min(focusIndex, searchEls().length - 1));
       else setFocus('grid', focusIndex - cols);
@@ -443,8 +454,7 @@ function moveFocus(dir) {
   }
   if (focusZone === 'player') {
     const btns = playerBtns();
-    if (dir === 'left') setFocus('player', Math.max(0, focusIndex - 1));
-    else if (dir === 'right') setFocus('player', Math.min(btns.length - 1, focusIndex + 1));
+    if (dir === 'left' || dir === 'right') setFocus('player', Math.max(0, Math.min(btns.length - 1, focusIndex + horizDelta(dir))));
     return;
   }
 }
@@ -534,7 +544,9 @@ function onKey(e) {
   else if (k === 'ArrowDown') { moveFocus('down'); if (e.preventDefault) e.preventDefault(); }
   else if (k === 'Enter' || k === 'NumpadEnter') { activateFocused(); if (e.preventDefault) e.preventDefault(); }
   else if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') {
+    // One step back at a time: player -> grid, search -> feed.
     if (playerOpen) { exitPlayer(); if (e.preventDefault) e.preventDefault(); }
+    else if (searchQuery) { clearSearch(); if (e.preventDefault) e.preventDefault(); }
   }
 }
 
@@ -1274,8 +1286,28 @@ function exitPlayer() {
   playerOverlay.hidden = true;
   altBtn.hidden = true;
   setPlayerStatus('');
+  // Return to the channel that was playing: renderGrid() in play()
+  // reset pagination to the first page, so expand rows until the
+  // tile exists again instead of clamping focus to some other tile
+  // (Reza's TV, 2026-12-13: ✕ landed elsewhere in the list).
+  while (renderedCount <= lastGridIndex && hasMore) loadMoreRows();
   lastGridIndex = Math.max(0, Math.min(lastGridIndex, tileEls.length - 1));
   setFocus('grid', lastGridIndex);
+  // Restore the exact scroll position from before the player opened
+  // (the focused tile was visible there); scrollIntoView in
+  // renderFocus already brought it on screen as a fallback.
+  try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, returnScrollY); } catch (e) { /* stub */ }
+}
+
+// Android hardware/remote Back (Capacitor shell): MainActivity asks
+// the page first; return true when a step back was taken (player ->
+// grid, search -> feed), false at the root so Android exits the app.
+if (typeof window !== 'undefined') {
+  window.__mahvarehHandleBack = function () {
+    if (playerOpen) { exitPlayer(); return true; }
+    if (searchQuery) { clearSearch(); return true; }
+    return false;
+  };
 }
 
 // --- Playback quality (variant URLs — works on every player) ---
@@ -1519,7 +1551,16 @@ function cycleQuality() {
 function play(c, keepTried) {
   const seq = ++playSeq;
   currentChannel = c;
-  lastGridIndex = Math.max(0, channels.findIndex((x) => x.id === c.id));
+  if (!keepTried) {
+    // Fresh play from the grid: remember where to return on exit.
+    // «منبع دیگه» (keepTried) must NOT overwrite this — the alternate
+    // may not even be in the current list, and exit must land back
+    // on the tile the user originally picked.
+    const idx = channels.indexOf(c) >= 0 ? channels.indexOf(c)
+      : channels.findIndex((x) => x.url === c.url);
+    if (idx >= 0) lastGridIndex = idx;
+    try { returnScrollY = (typeof window !== 'undefined' && window.scrollY) || 0; } catch (e) { returnScrollY = 0; }
+  }
   if (keepTried) triedUrls.add(c.url);
   else triedUrls = new Set([c.url]);
   altBtn.hidden = true;

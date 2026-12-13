@@ -3,7 +3,7 @@
 // can be installed. Playlists and video streams are NEVER cached —
 // they are live network data, and analytics (/event) always goes to
 // the network.
-const CACHE = 'mahvareh-v24-tv-tile-badge';
+const CACHE = 'mahvareh-v25-tv-banner-top';
 // NOTE: subtitles-worker.js and the Whisper model are deliberately
 // NOT precached — live subtitles load lazily on first tap only.
 const SHELL = [

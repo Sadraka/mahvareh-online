@@ -135,6 +135,9 @@ sandbox.window = {
   innerHeight: 1080,
   open() {},
   Hls: undefined,
+  scrollY: 0,
+  __scrollToCalls: [],
+  scrollTo(x, y) { this.__scrollToCalls.push([x, y]); this.scrollY = y; },
 };
 sandbox.window.window = sandbox.window;
 sandbox.self = sandbox.window;
@@ -230,6 +233,28 @@ key('ArrowDown');
 check('ArrowDown from chips moves to search', ev('focusZone') === 'search');
 key('ArrowDown');
 check('ArrowDown from search returns to grid', ev('focusZone') === 'grid' && ev('focusIndex') === 0);
+
+// Round 5 scroll-to-top (Reza's TV 2026-12-13: go down in the
+// grid, come back up, header title/subtitle stay cropped at the
+// top edge). Deep focus, then up into the top zones / first row,
+// must pin the page to scrollY 0.
+ev("setFocus('grid', 59)");
+sandbox.window.scrollY = 2400;
+sandbox.window.__scrollToCalls.length = 0;
+ev("setFocus('chips', 0)");
+check('round5: focus into chips pins page to top', sandbox.window.scrollY === 0
+  && sandbox.window.__scrollToCalls.some(([x, y]) => x === 0 && y === 0),
+  'scrollY=' + sandbox.window.scrollY);
+sandbox.window.scrollY = 2400;
+ev("setFocus('grid', 3)"); // first row
+check('round5: first grid row pins page to top', sandbox.window.scrollY === 0,
+  'scrollY=' + sandbox.window.scrollY);
+sandbox.window.scrollY = 2400;
+sandbox.window.__scrollToCalls.length = 0;
+ev("setFocus('grid', 30)"); // deep row: no forced top
+check('round5: deep grid row does not force page top',
+  !sandbox.window.__scrollToCalls.some(([x, y]) => x === 0 && y === 0));
+ev("setFocus('grid', 0)");
 
 // Search: typing in the field searches ALL feeds; clearing it
 // restores the current feed. (The input listener is a no-op in the
@@ -837,6 +862,19 @@ check('TV quality badge: under group in tile DOM, not in name row', (() => {
     patchSrc.includes('windowSplashScreenAnimatedIcon">@drawable/splash_icon_transparent')
     && patchSrc.includes('windowSplashScreenBackground">#0d0d0f')
     && patchSrc.includes("splash_icon_transparent.xml"));
+  // Round 5: full-bleed TV banner (gradient expanded to the
+  // edges, no dark side bars) + scroll-padding so focus
+  // scrolling never crops the header.
+  check('round5: banner is full-bleed gradient, no dark canvas',
+    patchSrc.includes('makeBanner(320, 180')
+    && patchSrc.includes('stop-color="#f2403c"')
+    && patchSrc.includes('stop-color="#a51036"')
+    && patchSrc.includes("blend: 'dest-in'")
+    && !patchSrc.includes('bannerArt'));
+  check('round5: banner density variants generated',
+    patchSrc.includes("['xhdpi', 320, 180]") && patchSrc.includes("['xxxhdpi', 640, 360]"));
+  check('round5: TV CSS scroll-padding-top guards the header',
+    tvCss.includes('html { scroll-padding-top: 48px; }'));
 }
 
 server.close();

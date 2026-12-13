@@ -84,13 +84,53 @@ const bgPath = join(main, 'res', 'values', 'ic_launcher_background.xml');
 writeFileSync(bgPath,
   '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#C8102E</color>\n</resources>\n');
 
-// TV banner 320x180: logo centered on app dark background.
+// TV banner: FULL-BLEED 16:9 (Reza, 2026-12-13: «لوگوی
+// اپلیکیشن هم بساز و جوری که کادر رو پر کنه و کناره هاش رو
+// expand کن» — the old banner was the square logo centered on
+// dark, leaving dark bars on both sides of the launcher tile).
+// The canvas is the logo's own vertical red gradient extended
+// edge to edge (stops sampled from icon-512.png: 242,64,60 at
+// the top to 165,16,54 at the bottom), and the square artwork
+// is composited full-height in the center with its left/right
+// edges alpha-faded into that gradient, so there is no square
+// seam, no dark bar, and the baked white rounded corners of
+// the icon fade out instead of showing as white triangles.
 const drawable = join(main, 'res', 'drawable');
 mkdirSync(drawable, { recursive: true });
-const bannerArt = await sharp(logo).resize(180, 180).png().toBuffer();
-await sharp({ create: { width: 320, height: 180, channels: 4, background: { r: 13, g: 13, b: 15, alpha: 1 } } })
-  .composite([{ input: bannerArt, gravity: 'center' }]).png()
-  .toFile(join(drawable, 'tv_banner.png'));
+async function makeBanner(w, h, outPath) {
+  const bgSvg = `<svg width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">` +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#f2403c"/>' +
+    '<stop offset="0.25" stop-color="#e1343a"/>' +
+    '<stop offset="0.5" stop-color="#cd2838"/>' +
+    '<stop offset="0.75" stop-color="#b91c39"/>' +
+    '<stop offset="1" stop-color="#a51036"/>' +
+    `</linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/></svg>`;
+  // Horizontal alpha mask: transparent at both edges, opaque in
+  // the middle 70% — the artwork melts into the gradient.
+  const maskSvg = `<svg width="${h}" height="${h}" xmlns="http://www.w3.org/2000/svg">` +
+    '<defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="#000"/>' +
+    '<stop offset="0.15" stop-color="#fff"/>' +
+    '<stop offset="0.85" stop-color="#fff"/>' +
+    '<stop offset="1" stop-color="#000"/>' +
+    `</linearGradient></defs><rect width="${h}" height="${h}" fill="url(#m)"/></svg>`;
+  const art = await sharp(logo).resize(h, h).ensureAlpha()
+    .composite([{ input: Buffer.from(maskSvg), blend: 'dest-in' }])
+    .png().toBuffer();
+  await sharp(Buffer.from(bgSvg))
+    .composite([{ input: art, gravity: 'center' }]).png()
+    .toFile(outPath);
+}
+// 320x180 is the xhdpi banner size; ship density variants so
+// the big launcher tile is not an upscaled blur, plus the
+// plain drawable/ fallback.
+await makeBanner(320, 180, join(drawable, 'tv_banner.png'));
+for (const [d, w, h] of [['xhdpi', 320, 180], ['xxhdpi', 480, 270], ['xxxhdpi', 640, 360]]) {
+  const dir = join(main, 'res', `drawable-${d}`);
+  mkdirSync(dir, { recursive: true });
+  await makeBanner(w, h, join(dir, 'tv_banner.png'));
+}
 
 // --- No splash: plain dark drawables, no logo ---
 // Overwrite Capacitor's default white splash.png wherever it

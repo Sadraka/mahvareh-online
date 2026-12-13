@@ -396,7 +396,20 @@ function renderFocus() {
   focusedEl = el;
   if (el) {
     if (el.classList) el.classList.add('focused');
+    // Top zones (lang/chips/search) and the first grid row live
+    // under the header: scroll the page FULLY to the top so the
+    // title/subtitle are whole again. scrollIntoView('nearest')
+    // alone left the page scrolled just enough to show the chip
+    // with the header cropped at the top edge (Reza's TV,
+    // 2026-12-13: go down, come back up, header stays cut).
+    // scrollIntoView first so the chips row still scrolls
+    // horizontally to the focused chip, then pin the page top.
+    const atTop = focusZone === 'lang' || focusZone === 'chips' ||
+      focusZone === 'search' || (focusZone === 'grid' && focusIndex < cols);
     try { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* stub */ }
+    if (atTop) {
+      try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0); } catch (e) { /* stub */ }
+    }
   }
 }
 
@@ -1968,6 +1981,9 @@ function detectLang() {
 }
 
 (async function init() {
+  // Always start at the very top (header whole), never restored
+  // mid-page by the WebView.
+  try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0); } catch (e) { /* stub */ }
   applyLang(detectLang());
   sendEvent('app_open');
   if (searchClearBtn) searchClearBtn.hidden = true;

@@ -78,6 +78,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; padding: 0; }
+/* Focus scrollIntoView must never park the page with the header
+   cropped at the top edge (Reza's TV, 2026-12-13). */
+html { scroll-padding-top: 48px; }
 body {
   background: var(--bg);
   color: var(--text);

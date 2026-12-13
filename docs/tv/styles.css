@@ -96,8 +96,8 @@ body {
 .brand { display: flex; flex-direction: column; margin-inline-end: 32px; }
 .brand-title { font-family: Vazirmatn, 'SiteHeadings', 'SiteBody', sans-serif; font-size: 44px; font-weight: 800; line-height: 1.2; }
 .brand-sub { font-size: 24px; color: var(--muted); }
+.lang-wrap { margin-inline-start: auto; }
 .lang-select {
-  margin-inline-start: auto;
   padding: 12px 20px;
   border-radius: 999px;
   border: 2px solid var(--border);
@@ -107,8 +107,48 @@ body {
   font-size: 24px;
   cursor: pointer;
   outline: none;
+  white-space: nowrap;
 }
+.lang-chevron { margin-inline-start: 10px; color: var(--muted); }
 .lang-select.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); }
+/* Custom language menu (replaces the native select dropdown,
+   which never opens for D-pad Enter in the Android TV WebView).
+   Backdrop click closes; the panel sits under the language button
+   (physical left in RTL, right in LTR — where the button is). */
+.lang-menu-backdrop {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1100;
+  background: rgba(0, 0, 0, 0.55);
+}
+.lang-menu {
+  position: absolute; top: 140px;
+  width: 380px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+[dir="rtl"] .lang-menu { left: 64px; }
+[dir="ltr"] .lang-menu { right: 64px; }
+.lang-option {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 18px 24px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  background: var(--surface2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 26px;
+  text-align: start;
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+}
+.lang-option:last-child { margin-bottom: 0; }
+.lang-option.current { border-color: var(--accent); font-weight: 700; }
+.lang-option.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.03); }
 
 /* Feed chips: one horizontal row, scrolls with focus.
    Spacing is via margins, NOT the `gap` property — old TV browsers

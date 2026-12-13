@@ -257,7 +257,10 @@ const statusEl = document.getElementById('status');
 const countEl = document.getElementById('count');
 const emptyEl = document.getElementById('empty');
 const hintEl = document.getElementById('hint');
-const langSelect = document.getElementById('langSelect');
+const langBtn = document.getElementById('langBtn');
+const langBtnLabel = document.getElementById('langBtnLabel');
+const langMenu = document.getElementById('langMenu');
+const langMenuList = document.getElementById('langMenuList');
 const searchInput = document.getElementById('searchInput');
 const searchClearBtn = document.getElementById('searchClear');
 const playerOverlay = document.getElementById('playerOverlay');
@@ -329,12 +332,93 @@ let searchSeq = 0;
 let feedPhase = 'loading';
 let searchPhase = 'ready';
 
+// --- Language menu (custom overlay, not a native select element) ---
+// The Android TV WebView never opens a native select dropdown for
+// a D-pad Enter press (activateFocused only focused it), so the
+// language button looked dead on Reza's TV (2026-12-13). This menu
+// is plain buttons the D-pad model drives like every other zone.
+const LANG_OPTIONS = [
+  { code: 'fa', label: '🇮🇷 فارسی' },
+  { code: 'en', label: '🇬🇧 English' },
+  { code: 'zh', label: '🇨🇳 中文' },
+  { code: 'ar', label: '🇸🇦 العربية' },
+  { code: 'ru', label: '🇷🇺 Русский' },
+];
+let langMenuOpen = false;
+let langMenuEls = [];
+
+function langOptionIndex(code) {
+  const i = LANG_OPTIONS.findIndex((o) => o.code === code);
+  return i < 0 ? 0 : i;
+}
+
+function updateLangButton() {
+  if (langBtnLabel) langBtnLabel.textContent = LANG_OPTIONS[langOptionIndex(lang)].label;
+  if (langBtn && langBtn.setAttribute) {
+    langBtn.setAttribute('aria-expanded', langMenuOpen ? 'true' : 'false');
+  }
+}
+
+function renderLangMenu() {
+  if (!langMenuList) return;
+  langMenuList.innerHTML = '';
+  langMenuEls = [];
+  LANG_OPTIONS.forEach((opt) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lang-option' + (opt.code === lang ? ' current' : '');
+    if (b.classList) {
+      b.classList.add('lang-option');
+      if (opt.code === lang) b.classList.add('current');
+    }
+    b.textContent = opt.label + (opt.code === lang ? ' ✓' : '');
+    b._langCode = opt.code;
+    if (b.setAttribute) {
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', opt.code === lang ? 'true' : 'false');
+    }
+    b.addEventListener('click', () => chooseLang(opt.code));
+    langMenuList.appendChild(b);
+    langMenuEls.push(b);
+  });
+}
+
+function openLangMenu() {
+  if (!langMenu || playerOpen) return;
+  renderLangMenu();
+  langMenuOpen = true;
+  langMenu.hidden = false;
+  updateLangButton();
+  setFocus('langMenu', langOptionIndex(lang));
+}
+
+function closeLangMenu() {
+  if (!langMenuOpen) return;
+  langMenuOpen = false;
+  if (langMenu) langMenu.hidden = true;
+  updateLangButton();
+  // Focus returns to the language button, ring visible.
+  setFocus('lang', 0);
+  try { if (langBtn && langBtn.focus) langBtn.focus(); } catch (e) { /* stub */ }
+}
+
+function chooseLang(code) {
+  applyLang(code);
+  closeLangMenu();
+}
+
+function toggleLangMenu() {
+  if (langMenuOpen) closeLangMenu();
+  else openLangMenu();
+}
+
 // --- Focus model (D-pad) ---
 // One focus ring, always visible, never lost. Zones: 'lang' (the
-// language select, one item), 'chips' (feed chips), 'grid' (channel
-// tiles), 'player' (the player bar buttons). focusIndex is the index
-// within the current zone. Edges clamp — focus never wraps around
-// and never leaves the screen.
+// language button, one item), 'langMenu' (the open language menu),
+// 'chips' (feed chips), 'grid' (channel tiles), 'player' (the
+// player bar buttons). focusIndex is the index within the current
+// zone. Edges clamp — focus never wraps around and never leaves
+// the screen.
 let focusZone = 'grid';
 let focusIndex = 0;
 let focusedEl = null;
@@ -375,7 +459,8 @@ function searchEls() {
 }
 
 function focusedElement() {
-  if (focusZone === 'lang') return langSelect;
+  if (focusZone === 'lang') return langBtn;
+  if (focusZone === 'langMenu') return langMenuEls[focusIndex] || null;
   if (focusZone === 'chips') return chipEls[focusIndex] || null;
   if (focusZone === 'search') return searchEls()[focusIndex] || null;
   if (focusZone === 'grid') return tileEls[focusIndex] || null;
@@ -391,6 +476,7 @@ function renderFocus() {
   if (focusZone === 'search') focusIndex = Math.max(0, Math.min(focusIndex, searchEls().length - 1));
   if (focusZone === 'grid') focusIndex = Math.max(0, Math.min(focusIndex, tileEls.length - 1));
   if (focusZone === 'player') focusIndex = Math.max(0, Math.min(focusIndex, playerBtns().length - 1));
+  if (focusZone === 'langMenu') focusIndex = Math.max(0, Math.min(focusIndex, langMenuEls.length - 1));
   if (focusZone === 'lang') focusIndex = 0;
   const el = focusedElement();
   focusedEl = el;
@@ -404,7 +490,7 @@ function renderFocus() {
     // 2026-12-13: go down, come back up, header stays cut).
     // scrollIntoView first so the chips row still scrolls
     // horizontally to the focused chip, then pin the page top.
-    const atTop = focusZone === 'lang' || focusZone === 'chips' ||
+    const atTop = focusZone === 'lang' || focusZone === 'langMenu' || focusZone === 'chips' ||
       focusZone === 'search' || (focusZone === 'grid' && focusIndex < cols);
     try { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* stub */ }
     if (atTop) {
@@ -431,6 +517,11 @@ function horizDelta(dir) {
 }
 
 function moveFocus(dir) {
+  if (focusZone === 'langMenu') {
+    if (dir === 'down') setFocus('langMenu', Math.min(langMenuEls.length - 1, focusIndex + 1));
+    else if (dir === 'up') setFocus('langMenu', Math.max(0, focusIndex - 1));
+    return;
+  }
   if (focusZone === 'lang') {
     if (dir === 'down') setFocus('chips', 0);
     return;
@@ -485,7 +576,11 @@ function activateFocused() {
   const el = focusedElement();
   if (!el) return;
   if (focusZone === 'lang') {
-    try { if (el.focus) el.focus(); } catch (e) { /* stub */ }
+    openLangMenu();
+    return;
+  }
+  if (focusZone === 'langMenu') {
+    if (el._langCode) chooseLang(el._langCode);
     return;
   }
   if (focusZone === 'chips') {
@@ -552,6 +647,17 @@ function onKey(e) {
   lastKey = k;
   lastKeyAt = now;
   lastKeyType = type;
+  // Open language menu captures the remote: up/down walk the
+  // options, Enter applies, Back/Escape closes unchanged. Number
+  // keys and grid navigation must not leak through the overlay.
+  if (langMenuOpen) {
+    if (k === 'ArrowDown') moveFocus('down');
+    else if (k === 'ArrowUp') moveFocus('up');
+    else if (k === 'Enter' || k === 'NumpadEnter') activateFocused();
+    else if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') closeLangMenu();
+    if (e.preventDefault) e.preventDefault();
+    return;
+  }
   // Fullscreen with auto-hidden controls: Back still exits
   // fullscreen (handled below); any other key first just brings
   // the controls back, so a blind OK press cannot hit ✕/Back.
@@ -724,7 +830,8 @@ function applyLang(l) {
   hintEl.textContent = S('hint');
   if (searchInput) searchInput.placeholder = S('searchPh');
   if (searchClearBtn) { searchClearBtn.textContent = '✕ ' + S('searchClear'); searchClearBtn.setAttribute('aria-label', S('searchClear')); }
-  if (langSelect) langSelect.value = l;
+  updateLangButton();
+  if (langMenuOpen) renderLangMenu();
   if (!currentChannel) setStatus(S('statusPick'));
   try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* storage unavailable */ }
   renderChips();
@@ -1508,6 +1615,7 @@ function exitPlayer() {
 // grid, search -> feed), false at the root so Android exits the app.
 if (typeof window !== 'undefined') {
   window.__mahvarehHandleBack = function () {
+    if (langMenuOpen) { closeLangMenu(); return true; }
     if (playerOpen && isFullscreen()) { exitFullscreen(); return true; }
     if (playerOpen) { exitPlayer(); return true; }
     if (searchQuery) { clearSearch(); return true; }
@@ -1966,9 +2074,18 @@ qualityBtn.addEventListener('click', () => { cycleQuality(); });
 backBtn.addEventListener('click', () => { exitPlayer(); });
 exitBtn.addEventListener('click', () => { exitPlayer(); });
 if (fullscreenBtn) fullscreenBtn.addEventListener('click', () => { toggleFullscreen(); });
-if (langSelect) {
-  langSelect.addEventListener('change', () => {
-    applyLang(langSelect.value);
+if (langBtn) {
+  langBtn.addEventListener('click', () => {
+    // Mouse/air-mouse: sync the D-pad ring to the button, then
+    // toggle the same menu Enter opens.
+    if (!langMenuOpen) setFocus('lang', 0);
+    toggleLangMenu();
+  });
+}
+if (langMenu) {
+  // Backdrop click (outside the panel) closes without a change.
+  langMenu.addEventListener('click', (e) => {
+    if (e && e.target === langMenu) closeLangMenu();
   });
 }
 

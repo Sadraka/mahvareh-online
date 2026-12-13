@@ -5,7 +5,7 @@
 // Asserts: init loads the fas feed end-to-end (real fetch + parse),
 // the grid renders, D-pad keys move focus (ArrowRight/Down/Left/Up,
 // Up from the first row reaches the chips, Up again reaches the
-// language select), Enter plays a channel (player overlay opens),
+// language button), Enter plays a channel (player overlay opens),
 // Back/Escape returns to the grid, number keys jump to a feed chip,
 // and «منبع دیگه» switches to the sdm alternate for شبکه 1.
 
@@ -220,19 +220,71 @@ key('ArrowLeft');
 check('LTR ArrowLeft moves focus back to tile 0', ev('focusIndex') === 0);
 ev("applyLang('fa')");
 
-// Up from the first row reaches the chips, then the language select.
+// Up from the first row reaches the chips, then the language button.
 key('ArrowUp');
 check('ArrowUp from first row moves to search', ev('focusZone') === 'search' && ev('focusIndex') === 0);
 key('ArrowUp');
 check('ArrowUp from search moves to chips', ev('focusZone') === 'chips');
 key('ArrowUp');
-check('ArrowUp from chips moves to language select', ev('focusZone') === 'lang');
+check('ArrowUp from chips moves to language button', ev('focusZone') === 'lang');
 key('ArrowDown');
-check('ArrowDown from language select returns to chips', ev('focusZone') === 'chips');
+check('ArrowDown from language button returns to chips', ev('focusZone') === 'chips');
 key('ArrowDown');
 check('ArrowDown from chips moves to search', ev('focusZone') === 'search');
 key('ArrowDown');
 check('ArrowDown from search returns to grid', ev('focusZone') === 'grid' && ev('focusIndex') === 0);
+
+// Language menu (Reza's TV 2026-12-13: the native <select> never
+// opened for D-pad Enter, button looked dead). Enter on the
+// language button opens the custom menu on the current language;
+// up/down walk it, Enter applies + persists, Back closes unchanged,
+// focus returns to the language button every time.
+{
+  const langMenuEl = getEl('langMenu');
+  ev("setFocus('lang', 0)");
+  key('Enter');
+  check('lang menu: Enter opens menu with 5 options', ev('langMenuOpen') === true
+    && langMenuEl.hidden === false && ev('langMenuEls.length') === 5);
+  check('lang menu: focus starts on current language (fa)', ev('focusZone') === 'langMenu'
+    && ev('focusIndex') === 0 && ev('langMenuEls[0].classList.contains("current")')
+    && ev('langMenuEls[0].classList.contains("focused")'));
+  key('ArrowDown');
+  check('lang menu: ArrowDown moves to English', ev('focusIndex') === 1
+    && ev('langMenuEls[1].classList.contains("focused")'));
+  key('Enter');
+  check('lang menu: Enter applies English and closes', ev('lang') === 'en'
+    && ev('langMenuOpen') === false && langMenuEl.hidden === true);
+  check('lang menu: focus returns to language button, label updated',
+    ev('focusZone') === 'lang' && getEl('langBtnLabel').textContent.includes('English')
+    && store.get('msat_lang') === 'en' && sandbox.document.documentElement.dir === 'ltr');
+  key('Enter');
+  check('lang menu: reopening highlights English', ev('focusIndex') === 1
+    && ev('langMenuEls[1].classList.contains("current")'));
+  key('ArrowUp');
+  key('Enter');
+  check('lang menu: back to Persian', ev('lang') === 'fa' && ev('langMenuOpen') === false
+    && getEl('langBtnLabel').textContent.includes('فارسی') && store.get('msat_lang') === 'fa');
+  // Back/Escape closes without changing the language.
+  key('Enter');
+  key('ArrowDown');
+  key('Escape');
+  check('lang menu: Escape closes unchanged, focus on button', ev('lang') === 'fa'
+    && ev('langMenuOpen') === false && ev('focusZone') === 'lang');
+  // Android hardware Back routes through __mahvarehHandleBack.
+  key('Enter');
+  check('lang menu: Android Back closes menu, consumed',
+    sandbox.window.__mahvarehHandleBack() === true && ev('langMenuOpen') === false
+    && ev('focusZone') === 'lang');
+  // Mouse / air-mouse: button click toggles, option click applies.
+  getEl('langBtn')._listeners.click[0]();
+  check('lang menu: button click opens menu', ev('langMenuOpen') === true);
+  ev('langMenuEls[1]._listeners.click[0]()');
+  check('lang menu: option click applies English', ev('lang') === 'en' && ev('langMenuOpen') === false);
+  getEl('langBtn')._listeners.click[0]();
+  ev('langMenuEls[0]._listeners.click[0]()');
+  check('lang menu: option click back to Persian', ev('lang') === 'fa' && ev('focusZone') === 'lang');
+  ev("setFocus('grid', 0)");
+}
 
 // Round 5 scroll-to-top (Reza's TV 2026-12-13: go down in the
 // grid, come back up, header title/subtitle stay cropped at the
@@ -875,6 +927,15 @@ check('TV quality badge: under group in tile DOM, not in name row', (() => {
     patchSrc.includes("['xhdpi', 320, 180]") && patchSrc.includes("['xxxhdpi', 640, 360]"));
   check('round5: TV CSS scroll-padding-top guards the header',
     tvCss.includes('html { scroll-padding-top: 48px; }'));
+  // Round 6: custom language menu — no native <select> left in the
+  // TV shell (its dropdown never opens for D-pad Enter in the
+  // Android TV WebView), menu overlay + option styles present.
+  check('round6: TV shell has custom language menu, no native select',
+    !tvHtml.includes('<select') && tvHtml.includes('id="langBtn"')
+    && tvHtml.includes('id="langMenu"') && tvHtml.includes('id="langMenuList"'));
+  check('round6: language menu CSS (backdrop, panel, current, focus ring)',
+    tvCss.includes('.lang-menu-backdrop') && tvCss.includes('.lang-option.current')
+    && tvCss.includes('.lang-option.focused'));
 }
 
 server.close();

@@ -10,6 +10,50 @@
   font-weight: 100 1000;
   font-display: swap;
 }
+/* Vazirmatn, bundled locally (OFL, fonts/OFL.txt), FIRST in every
+   TV stack below — guaranteed to load offline in the APK and on
+   old TV WebViews, unlike the Worker's variable fonts. */
+/* Static weights FIRST: old TV WebViews (pre-variable-font
+   Chromium) reject format('woff2-variations') and the 100-900
+   weight-range syntax, so a variable-only face never loads there
+   (Reza's Panoramic TV, 2026-12-13: generic system font). Static
+   woff2 (Chrome 36+) with a ttf fallback loads everywhere. */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn-regular.woff2') format('woff2'),
+       url('fonts/vazirmatn-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn-bold.woff2') format('woff2'),
+       url('fonts/vazirmatn-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+/* Header weights: brand-title uses 800 — map 800/900 to the Bold
+   file with single-weight faces (no range syntax for old WebViews). */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn-bold.woff2') format('woff2'),
+       url('fonts/vazirmatn-bold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn-bold.woff2') format('woff2'),
+       url('fonts/vazirmatn-bold.ttf') format('truetype');
+  font-weight: 900;
+  font-display: swap;
+}
+/* No variable Vazirmatn face: an @supports-gated variable face
+   can pass the @supports test on old TV WebViews yet fail to
+   load (woff2-variations unsupported), shadowing the static
+   faces above at every weight — header title AND subtitle
+   fell back to a system font (Reza's TV, 2026-12-13). Static
+   faces only; they load on every Chromium. */
 @font-face {
   font-family: 'SiteHeadings';
   src: url('https://mahvareh-online.reza-shakeri.workers.dev/fonts/headings-vf.woff2') format('woff2-variations');

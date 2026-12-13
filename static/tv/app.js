@@ -1,4 +1,4 @@
-// ماهواره آنلاین — TV version (smart TVs, D-pad / remote only).
+// Mahvareh Online — TV version (smart TVs, D-pad / remote only).
 // Fully static, no backend, no Telegram. Same data as the phone app:
 // data.js (FEEDS + parseM3u + buildFeedRows + filters) is shared, and
 // the playlists are fetched directly in the browser (iptv-org,
@@ -71,6 +71,7 @@ const I18N = {
     qualityAuto: 'خودکار',
     continueTitle: 'ادامه‌ی تماشا',
     sleepLabel: 'تایمر خواب',
+    fullscreenLabel: 'تمام‌صفحه',
     sleepOff: 'خاموش',
     sleepDone: 'تایمر خواب تموم شد — پخش متوقف شد.',
     radioLabel: '📻 رادیو',
@@ -96,7 +97,7 @@ const I18N = {
     hintItems: [['▲▼◄►', 'حرکت'], ['OK', 'پخش'], ['►', 'منو'], ['Back', 'خروج']],
   },
   en: {
-    brandTitle: 'Watch Satellite TV',
+    brandTitle: 'Mahvareh Online',
     brandSub: 'Live satellite TV channels, no dish',
     statusPick: 'Pick a channel',
     favChip: '⭐ Favorites',
@@ -118,6 +119,7 @@ const I18N = {
     qualityAuto: 'Auto',
     continueTitle: 'Continue watching',
     sleepLabel: 'Sleep timer',
+    fullscreenLabel: 'Fullscreen',
     sleepOff: 'Off',
     sleepDone: 'Sleep timer finished — playback stopped.',
     radioLabel: '📻 Radio',
@@ -143,7 +145,7 @@ const I18N = {
     hintItems: [['▲▼◄►', 'Move'], ['OK', 'Play'], ['◄', 'Menu'], ['Back', 'Exit']],
   },
   zh: {
-    brandTitle: '卫星直播',
+    brandTitle: '卫星在线',
     brandSub: '卫星电视频道直播，无需卫星锅',
     statusPick: '选择一个频道',
     favChip: '⭐ 收藏',
@@ -165,6 +167,7 @@ const I18N = {
     qualityAuto: '自动',
     continueTitle: '继续观看',
     sleepLabel: '睡眠定时',
+    fullscreenLabel: '全屏',
     sleepOff: '关闭',
     sleepDone: '睡眠定时结束——已停止播放。',
     radioLabel: '📻 广播',
@@ -190,7 +193,7 @@ const I18N = {
     hintItems: [['▲▼◄►', '移动'], ['OK', '播放'], ['◄', '菜单'], ['Back', '退出']],
   },
   ar: {
-    brandTitle: 'البث الفضائي المباشر',
+    brandTitle: 'البث الفضائي عبر الإنترنت',
     brandSub: 'قنوات فضائية مباشرة، بدون طبق',
     statusPick: 'اختر قناة',
     favChip: '⭐ المفضلة',
@@ -212,6 +215,7 @@ const I18N = {
     qualityAuto: 'تلقائي',
     continueTitle: 'متابعة المشاهدة',
     sleepLabel: 'مؤقت النوم',
+    fullscreenLabel: 'ملء الشاشة',
     sleepOff: 'إيقاف',
     sleepDone: 'انتهى مؤقت النوم — توقف التشغيل.',
     radioLabel: '📻 راديو',
@@ -237,7 +241,7 @@ const I18N = {
     hintItems: [['▲▼◄►', 'تنقل'], ['OK', 'تشغيل'], ['►', 'القائمة'], ['Back', 'خروج']],
   },
   ru: {
-    brandTitle: 'Спутниковое ТВ',
+    brandTitle: 'Спутник онлайн',
     brandSub: 'Спутниковые каналы в прямом эфире, без антенны',
     statusPick: 'Выберите канал',
     favChip: '⭐ Избранное',
@@ -259,6 +263,7 @@ const I18N = {
     qualityAuto: 'Авто',
     continueTitle: 'Продолжить просмотр',
     sleepLabel: 'Таймер сна',
+    fullscreenLabel: 'Во весь экран',
     sleepOff: 'Выкл',
     sleepDone: 'Таймер сна завершён — воспроизведение остановлено.',
     radioLabel: '📻 Радио',
@@ -369,6 +374,7 @@ const favBtn = document.getElementById('favBtn');
 const qualityBtn = document.getElementById('qualityBtn');
 const backBtn = document.getElementById('backBtn');
 const exitBtn = document.getElementById('exitBtn');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
 const sleepBtn = document.getElementById('sleepBtn');
 const npEpgEl = document.getElementById('npEpg');
 const audioOverlay = document.getElementById('audioOverlay');
@@ -396,9 +402,9 @@ let clockTimer = null;
 
 // Native HLS support decides the no-CORS filter: TV browsers that
 // play HLS natively (like iOS) can play no-CORS hosts; the rest go
-// through hls.js and cannot. Unlike the phone app (which keys this
-// off the Android platform), the TV app keys it off the capability
-// itself — TV browsers vary too much to guess from the UA.
+// through hls.js and cannot. Keyed off the capability itself, not
+// the UA — TV browsers vary too much to guess (the phone app uses
+// the same capability rule since 2026-12-12).
 let NATIVE_HLS = false;
 try { NATIVE_HLS = !!video.canPlayType && video.canPlayType('application/vnd.apple.mpegurl') !== ''; } catch (e) { NATIVE_HLS = false; }
 
@@ -410,6 +416,21 @@ let nativePlaying = false;
 // --- State ---
 let hls = null;
 let playSeq = 0;
+// Per-load generation token (same sticky-error fix as the phone
+// app): an error queued by the previous channel/reset can dispatch
+// after the next channel installed its handlers; handlers and
+// play() rejections only act while their load token is active.
+let loadSeq = 0;
+let activeLoad = null;
+function invalidateActiveLoad() {
+  if (activeLoad && activeLoad.onLoadStart && video.removeEventListener) {
+    video.removeEventListener('loadstart', activeLoad.onLoadStart);
+  }
+  loadSeq++;
+  activeLoad = null;
+  video.onerror = null;
+  video.onplaying = null;
+}
 let currentFeed = 'fas';
 let channels = [];
 const PAGE_SIZE = 60;
@@ -622,6 +643,17 @@ function closeLangModal() {
   setFocus('lang', 0);
 }
 
+// Horizontal D-pad movement is VISUAL: ArrowLeft must move the ring
+// to the element physically on the left. In RTL the DOM order runs
+// right-to-left (index 0 is rightmost), so visually-left is index+1;
+// in LTR it is index-1. (Reza's TV, 2026-12-13: left went right.)
+function horizDelta(dir) {
+  const rtl = RTL_LANGS.has(lang);
+  if (dir === 'left') return rtl ? 1 : -1;
+  if (dir === 'right') return rtl ? -1 : 1;
+  return 0;
+}
+
 function moveFocus(dir) {
   // Visual directions adapt cleanly to RTL (sidebar on RIGHT) vs LTR (sidebar on LEFT).
   const towardSidebar = isRtl() ? 'right' : 'left';
@@ -812,6 +844,7 @@ function activateFocused() {
     else if (el === sleepBtn) { cycleSleep(); showPlayerHud(true); }
     else if (el === backBtn) exitPlayer();
     else if (el === exitBtn) exitPlayer();
+    else if (el === fullscreenBtn) toggleFullscreen();
     return;
   }
 }
@@ -1020,7 +1053,7 @@ function saveFavorites() {
 
 function toggleFav(c) {
   if (favorites.has(c.id)) favorites.delete(c.id);
-  else favorites.set(c.id, { id: c.id, feed: c.feed, name: c.name, logo: c.logo || '', group: c.group || '', url: c.url });
+  else favorites.set(c.id, { id: c.id, feed: c.feed, name: c.name, logo: c.logo || '', group: c.group || '', url: c.url, embed: c.embed || null });
   favBtn.textContent = favorites.has(c.id) ? '★' : '☆';
   favBtn.classList.toggle('fav', favorites.has(c.id));
   saveFavorites();
@@ -1363,8 +1396,6 @@ function makeTile(c) {
 
   const body = document.createElement('div');
   body.className = 'tile-body';
-  const nameRow = document.createElement('div');
-  nameRow.className = 'tile-name-row';
   const name = document.createElement('div');
   name.className = 'tile-name';
   name.textContent = displayChannelName(c);
@@ -1372,8 +1403,17 @@ function makeTile(c) {
   const group = document.createElement('div');
   group.className = 'tile-group';
   group.textContent = c.group || '';
-  body.appendChild(nameRow);
+  body.appendChild(name);
   body.appendChild(group);
+  // Badge on its own small row under the category (اخبار/موزیک…),
+  // aligned with the text start — never beside the name.
+  const badge = qualityBadge(c);
+  if (badge) {
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'tile-badge-row';
+    badgeRow.appendChild(badge);
+    body.appendChild(badgeRow);
+  }
   const epg = document.createElement('div');
   epg.className = 'tile-epg';
   epg.hidden = true;
@@ -1553,7 +1593,7 @@ function pushHistory(c) {
   try {
     const hadHistory = watchHistory.length > 0;
     watchHistory = watchHistory.filter((x) => x.url !== c.url);
-    watchHistory.unshift({ id: c.id, feed: c.feed, name: c.name, logo: c.logo || '', group: c.group || '', url: c.url, tvgId: c.tvgId || null, ts: Date.now() });
+    watchHistory.unshift({ id: c.id, feed: c.feed, name: c.name, logo: c.logo || '', group: c.group || '', url: c.url, tvgId: c.tvgId || null, embed: c.embed || null, ts: Date.now() });
     if (watchHistory.length > HIST_CAP) watchHistory.length = HIST_CAP;
     try { localStorage.setItem(HIST_KEY, JSON.stringify(watchHistory)); } catch (e) { /* storage unavailable */ }
     if (!hadHistory) renderChips();
@@ -1883,6 +1923,39 @@ function fillEpgLines() {
 }
 
 // --- Player ---
+// Native-playback attempt watchdog for no-CORS channels (same as
+// the phone app): success is 'playing' or buffered data by the
+// deadline; failure is an error, a play() rejection, or
+// NATIVE_ATTEMPT_TIMEOUT_MS with no progress — then the fail state
+// shows «منبع دیگه» focused. No VLC on TV. `let` so tests can
+// shrink the window.
+let NATIVE_ATTEMPT_TIMEOUT_MS = 8000;
+let nativeAttempt = null; // { timer } of the in-flight attempt
+function clearNativeAttempt() {
+  if (nativeAttempt) { clearTimeout(nativeAttempt.timer); nativeAttempt = null; }
+}
+
+// Dormant iframe-embed player (same mechanism as the phone app):
+// only used if a channel row ever carries an embed URL. The iframe
+// is never focused programmatically, so the D-pad focus model is
+// untouched; note a clicked/focused iframe can swallow remote keys
+// (known limitation of a dormant path).
+function channelEmbedUrl(c) {
+  return (c && typeof c.embed === 'string' && /^https:\/\//i.test(c.embed)) ? c.embed : null;
+}
+function showEmbedPlayer(c) {
+  if (!embedFrame) return;
+  video.hidden = true;
+  embedFrame.src = channelEmbedUrl(c);
+  embedFrame.hidden = false;
+}
+function hideEmbedPlayer() {
+  if (!embedFrame || embedFrame.hidden) return;
+  embedFrame.hidden = true;
+  embedFrame.removeAttribute('src');
+  video.hidden = false;
+}
+
 // Full reset before every channel switch (same reason as the phone
 // app: a failed load leaves the <video> element in an error state
 // and every later play() rejects until the element is reset).
@@ -2024,6 +2097,163 @@ function openPlayer() {
   showPlayerHud(true);
 }
 
+// --- Fullscreen (top-right ⛶, mirror of the top-left ✕) ---
+// Three layers, because each one fails somewhere (Reza's Android
+// TV, 2026-12-13: ⛶ did nothing at all — Capacitor's default
+// BridgeWebChromeClient.onShowCustomView() instantly calls
+// callback.onCustomViewHidden(), cancelling element fullscreen
+// before it starts; patch-android.mjs now installs a subclass
+// that really shows the custom view):
+//   1. real fullscreen on the player overlay (bar + corner
+//      buttons stay reachable),
+//   2. real fullscreen on the <video> (engines that only allow
+//      media fullscreen; webkit prefix for old TV WebViews),
+//   3. pseudo-fullscreen: a class that hides the bar + corner
+//      buttons so the video fills the viewport. Always works.
+// A watchdog covers engines that neither reject nor enter
+// fullscreen (silent no-op): if no fullscreenElement appears
+// shortly after a request, the next layer is tried.
+let pseudoFullscreen = false;
+let fsAttempt = 0;        // generation guard for async fallbacks
+let fsPending = false;    // a real-fullscreen request is in flight
+let controlsTimer = null; // auto-hide timer (fullscreen only)
+let controlsHidden = false;
+
+function isRealFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function isFullscreen() {
+  return isRealFullscreen() || pseudoFullscreen;
+}
+function updateFullscreenBtn() {
+  if (!fullscreenBtn) return;
+  const on = isFullscreen();
+  fullscreenBtn.classList.toggle('is-fullscreen', on);
+  fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
+// Controls auto-hide after 3s idle in (pseudo-)fullscreen; any
+// D-pad key brings them back (first press only shows, see onKey).
+function showControls() {
+  controlsHidden = false;
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.remove('controls-hidden');
+  }
+  if (controlsTimer) { clearTimeout(controlsTimer); controlsTimer = null; }
+  if (playerOpen && isFullscreen()) {
+    controlsTimer = setTimeout(() => {
+      controlsTimer = null;
+      if (playerOpen && isFullscreen()) {
+        controlsHidden = true;
+        if (playerOverlay && playerOverlay.classList) {
+          playerOverlay.classList.add('controls-hidden');
+        }
+      }
+    }, 3000);
+  }
+}
+
+function enterPseudoFullscreen() {
+  fsPending = false;
+  pseudoFullscreen = true;
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.add('pseudo-fullscreen');
+  }
+  updateFullscreenBtn();
+  showControls();
+}
+
+function exitPseudoFullscreen() {
+  pseudoFullscreen = false;
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.remove('pseudo-fullscreen');
+  }
+  updateFullscreenBtn();
+  showControls();
+}
+
+function resetFullscreenState() {
+  fsAttempt++;
+  fsPending = false;
+  pseudoFullscreen = false;
+  controlsHidden = false;
+  if (controlsTimer) { clearTimeout(controlsTimer); controlsTimer = null; }
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.remove('pseudo-fullscreen');
+    playerOverlay.classList.remove('controls-hidden');
+  }
+  updateFullscreenBtn();
+}
+
+function exitFullscreen() {
+  fsAttempt++;
+  fsPending = false;
+  if (pseudoFullscreen) { exitPseudoFullscreen(); return; }
+  try {
+    const p = document.exitFullscreen ? document.exitFullscreen()
+      : (document.webkitExitFullscreen && document.webkitExitFullscreen());
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* not fullscreen */ }
+  showControls();
+}
+
+// Try one fullscreen request; on rejection, throw, missing API,
+// or a silent no-op (watchdog), run `next`.
+function tryFullscreenRequest(el, gen, next) {
+  if (!el) { next(); return; }
+  const req = el.requestFullscreen || el.webkitRequestFullscreen
+    || el.webkitEnterFullscreen;
+  if (!req) { next(); return; }
+  let settled = false;
+  const fail = () => {
+    if (settled || gen !== fsAttempt || !playerOpen) return;
+    settled = true;
+    next();
+  };
+  try {
+    const p = req.call(el);
+    if (p && p.catch) p.catch(fail);
+  } catch (e) { fail(); return; }
+  // Silent no-op watchdog: some WebViews resolve (or return
+  // undefined) without ever entering fullscreen.
+  setTimeout(() => {
+    if (gen !== fsAttempt || !playerOpen) return;
+    if (!isRealFullscreen()) fail();
+  }, 800);
+}
+
+function toggleFullscreen() {
+  if (isFullscreen()) { exitFullscreen(); return; }
+  if (fsPending) {
+    // Second press while a request is in flight cancels it.
+    fsAttempt++;
+    fsPending = false;
+    return;
+  }
+  fsPending = true;
+  const gen = ++fsAttempt;
+  tryFullscreenRequest(playerOverlay, gen, () => {
+    tryFullscreenRequest(video, gen, () => {
+      if (gen === fsAttempt && playerOpen) enterPseudoFullscreen();
+    });
+  });
+}
+
+function onFullscreenChange() {
+  if (isRealFullscreen()) {
+    // Real fullscreen landed: cancel pending fallbacks and start
+    // the controls auto-hide countdown.
+    fsAttempt++;
+    fsPending = false;
+  }
+  updateFullscreenBtn();
+  showControls();
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+}
+
 function exitPlayer() {
   if (!playerOpen) return;
   playSeq++;
@@ -2155,10 +2385,63 @@ async function fetchQualityLevels(masterUrl, seq) {
   if (seq === playSeq) updateQualityBtn();
 }
 
-// The fail handler of the current play() — loadStream routes its
-// errors through it, so a variant reload fails exactly like the
-// original play (same message, same «منبع دیگه» button).
+// The fail/playing handlers of the current play() — loadStream
+// routes its errors through them, so a variant reload fails (and
+// recovers) exactly like the original play (same message, same
+// «منبع دیگه» button).
 let currentFail = null;
+let currentPlaying = null;
+
+// Per-load event attribution (same as the phone app): handlers are
+// installed before the resource is assigned and only accept an
+// error once THIS load's loadstart has fired (a stale error queued
+// by the previous channel/reset dispatches first and is ignored),
+// or when the element is terminally no-source for exactly this URL.
+function normalizedMediaUrl(url) {
+  try { return new URL(url, location.href).href; } catch (e) { return String(url || ''); }
+}
+function isActiveLoad(load) {
+  return !!load && activeLoad === load && load.seq === playSeq;
+}
+function failLoad(load, msg) {
+  if (isActiveLoad(load) && currentFail) currentFail(msg);
+}
+function beginLoad(url, seq, nativeSrc) {
+  if (activeLoad && activeLoad.onLoadStart && video.removeEventListener) {
+    video.removeEventListener('loadstart', activeLoad.onLoadStart);
+  }
+  const load = {
+    id: ++loadSeq,
+    seq,
+    url: normalizedMediaUrl(url),
+    nativeSrc: !!nativeSrc,
+    armed: false,
+    onLoadStart: null,
+  };
+  activeLoad = load;
+  load.onLoadStart = () => {
+    if (video.removeEventListener) video.removeEventListener('loadstart', load.onLoadStart);
+    if (activeLoad === load) load.armed = true;
+  };
+  if (video.addEventListener) video.addEventListener('loadstart', load.onLoadStart);
+  video.onplaying = () => {
+    if (!isActiveLoad(load)) return;
+    if (!load.armed && video.readyState < 3) return;
+    load.armed = true;
+    if (currentPlaying) currentPlaying();
+  };
+  video.onerror = () => {
+    if (!isActiveLoad(load)) return;
+    if (!load.armed) {
+      const terminalForThisUrl = !!video.error && video.networkState === 3
+        && (!load.nativeSrc
+          || normalizedMediaUrl(video.currentSrc || video.src) === load.url);
+      if (!terminalForThisUrl) return;
+    }
+    failLoad(load, S('playFail'));
+  };
+  return load;
+}
 
 // Loads a stream URL into the <video> element — native HLS where
 // the TV browser supports it, hls.js elsewhere, direct otherwise.
@@ -2183,23 +2466,52 @@ function loadStream(url, seq) {
     return;
   }
   const isHls = url.toLowerCase().includes('.m3u8');
-  const failShort = () => { if (currentFail) currentFail(S('playFailShort')); };
+  const useHls = isHls && !NATIVE_HLS && window.Hls && window.Hls.isSupported();
+  // Token + handlers first, resource second (see beginLoad).
+  const load = beginLoad(url, seq, !useHls);
+  const failShort = () => failLoad(load, S('playFailShort'));
   if (isHls && NATIVE_HLS) {
     video.src = url;
     video.load();
-    video.play().catch(failShort);
-  } else if (isHls && window.Hls && window.Hls.isSupported()) {
+    if (isNoCorsUrl(url)) {
+      // No-CORS channel on the native stack: judge the attempt with
+      // a watchdog (some TV browsers hang silently instead of
+      // erroring) so the user lands on «منبع دیگه», not on a frozen
+      // «در حال پخش…» forever.
+      const attempt = { timer: null };
+      nativeAttempt = attempt;
+      const onPlaying = () => {
+        if (video.removeEventListener) video.removeEventListener('playing', onPlaying);
+        if (nativeAttempt === attempt && isActiveLoad(load)) clearNativeAttempt();
+      };
+      if (video.addEventListener) video.addEventListener('playing', onPlaying);
+      attempt.timer = setTimeout(() => {
+        if (video.removeEventListener) video.removeEventListener('playing', onPlaying);
+        if (nativeAttempt === attempt) nativeAttempt = null;
+        if (!isActiveLoad(load)) return;
+        if (video.readyState >= 3) return; // buffered = it works
+        failLoad(load, S('playFail'));
+      }, NATIVE_ATTEMPT_TIMEOUT_MS);
+      video.play().catch(() => {
+        if (!isActiveLoad(load)) return;
+        clearNativeAttempt();
+        failLoad(load, S('playFail'));
+      });
+    } else {
+      video.play().catch(failShort);
+    }
+  } else if (useHls) {
     hls = new window.Hls({ maxBufferLength: 30 });
     const inst = hls;
     hls.loadSource(url);
     hls.attachMedia(video);
     hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-      if (seq !== playSeq) return;
+      if (!isActiveLoad(load)) return;
       video.play().catch(() => {});
     });
     hls.on(window.Hls.Events.ERROR, (_e, data) => {
-      if (data.fatal && seq === playSeq) {
-        if (currentFail) currentFail(S('playFail'));
+      if (data.fatal && isActiveLoad(load)) {
+        failLoad(load, S('playFail'));
         try { inst.destroy(); } catch (e) { /* already dead */ }
         if (hls === inst) hls = null;
       }
@@ -2263,6 +2575,17 @@ function play(c, keepTried) {
   applyAspectMode();
   const url = c.url;
   const isHls = url.toLowerCase().includes('.m3u8');
+  // Dormant iframe embed: the network's official player page owns
+  // playback; no stream is loaded into the video element.
+  if (channelEmbedUrl(c)) {
+    currentFail = null;
+    currentPlaying = null;
+    if (audioOverlay) audioOverlay.hidden = true;
+    showEmbedPlayer(c);
+    setPlayerStatus(S('nowPlaying') + c.name);
+    return;
+  }
+  let failed = false;
   const fail = (msg) => {
     if (seq !== playSeq || !playerOpen) return;
     playerErrorPinned = true;
@@ -2270,7 +2593,7 @@ function play(c, keepTried) {
     showPlayerHud(false);
     setPlayerStatus(msg, true);
     altBtn.hidden = false;
-    setFocus('player', 0);
+    setFocus('player', playerBtns().indexOf(altBtn));
   };
   currentFail = fail;
   loadStream(url, seq);
@@ -2441,9 +2764,19 @@ favBtn.addEventListener('click', () => { if (currentChannel) toggleFav(currentCh
 qualityBtn.addEventListener('click', () => { cycleQuality(); });
 backBtn.addEventListener('click', () => { exitPlayer(); });
 exitBtn.addEventListener('click', () => { exitPlayer(); });
-if (langSelect) {
-  langSelect.addEventListener('change', () => {
-    applyLang(langSelect.value);
+if (fullscreenBtn) fullscreenBtn.addEventListener('click', () => { toggleFullscreen(); });
+if (langBtn) {
+  langBtn.addEventListener('click', () => {
+    // Mouse/air-mouse: sync the D-pad ring to the button, then
+    // toggle the same menu Enter opens.
+    if (!langMenuOpen) setFocus('lang', 0);
+    toggleLangMenu();
+  });
+}
+if (langMenu) {
+  // Backdrop click (outside the panel) closes without a change.
+  langMenu.addEventListener('click', (e) => {
+    if (e && e.target === langMenu) closeLangMenu();
   });
 }
 if (langBtn) {

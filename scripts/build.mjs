@@ -43,7 +43,14 @@ for (const f of ['data.js', 'native-bridge.js', 'hls.min.js', 'hidden.json', 'qu
   const src = existsSync(join(root, 'static', f)) ? join(root, 'static', f) : join(root, 'web', f);
   if (existsSync(src)) copyFileSync(src, join(pagesTv, f));
 }
-for (const f of ['index.html', 'manifest.webmanifest', 'app.js']) {
+// Bundled Vazirmatn fallback font (TV styles.css references
+// ../fonts/... in the source tree; docs/tv gets its own copy).
+mkdirSync(join(pagesTv, 'fonts'), { recursive: true });
+for (const f of ['vazirmatn-vf.woff2', 'vazirmatn-regular.woff2', 'vazirmatn-bold.woff2',
+                 'vazirmatn-regular.ttf', 'vazirmatn-bold.ttf', 'OFL.txt']) {
+  copyFileSync(join(root, 'static', 'fonts', f), join(pagesTv, 'fonts', f));
+}
+for (const f of ['index.html', 'manifest.webmanifest', 'app.js', 'styles.css']) {
   const p = join(pagesTv, f);
   const text = readFileSync(p, 'utf-8')
     .replaceAll('../data.js', 'data.js')
@@ -52,7 +59,8 @@ for (const f of ['index.html', 'manifest.webmanifest', 'app.js']) {
     .replaceAll('../hidden.json', 'hidden.json')
     .replaceAll('../quality.json', 'quality.json')
     .replaceAll('../icon-192.png', 'icon-192.png')
-    .replaceAll('../icon-512.png', 'icon-512.png');
+    .replaceAll('../icon-512.png', 'icon-512.png')
+    .replaceAll('../fonts/', 'fonts/');
   writeFileSync(p, text);
 }
 console.log('build: static/tv/ -> docs/tv/ done');

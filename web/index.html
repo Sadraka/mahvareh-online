@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="ماهواره آنلاین">
+  <meta name="apple-mobile-web-app-title" content="Mahvareh Online">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <!-- Fully static build (2026-12-01): no backend, no /api, no Telegram
@@ -85,6 +85,13 @@
           <span class="audio-live" id="audioLiveLabel">پخش زنده رادیو</span>
           <span class="audio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         </div>
+        <!-- Live subtitles (prototype): text is Persian by design,
+             whatever the UI language. Nothing for this feature is
+             loaded until the button below is tapped. -->
+        <div class="subtitle-overlay" id="subtitleOverlay" dir="rtl" lang="fa" aria-live="polite" hidden>
+          <span class="subtitle-text" id="subtitleText"></span>
+          <span class="subtitle-progress" id="subtitleProgress" hidden><i id="subtitleProgressBar"></i></span>
+        </div>
       </div>
       <div class="now-playing" id="nowPlaying" hidden>
         <div class="np-head">
@@ -94,7 +101,10 @@
         <!-- Control bar: two justified rows of equal-width pills (see
              .np-tools in styles.css). DOM order puts the short labels
              (star, quality, sleep, PiP) in row 1 and the longer ones
-             (audio-only, share, record) in the wider 3-button row 2. -->
+             (audio-only, share, record, live subtitles) in row 2.
+             The VLC button only appears for no-CORS channels (where
+             record/subtitles hide — no data access), so the visible
+             count stays at 8 and the rows stay 4+4. -->
         <div class="np-tools">
           <button type="button" class="icon-btn" id="favBtn" aria-label="علاقه‌مندی">☆</button>
           <button type="button" class="quality-btn" id="qualityBtn" hidden></button>
@@ -103,13 +113,23 @@
           <button type="button" class="quality-btn tool-btn" id="audioBtn"></button>
           <button type="button" class="quality-btn tool-btn" id="shareBtn"></button>
           <button type="button" class="quality-btn tool-btn rec-btn" id="recBtn"></button>
+          <button type="button" class="quality-btn tool-btn subtitle-btn" id="subtitleBtn" aria-pressed="false"></button>
+          <button type="button" class="quality-btn tool-btn vlc-btn" id="vlcBtn" hidden></button>
         </div>
         <button type="button" class="report-btn" id="reportBtn">پخش نمی‌شه؟ گزارش بده</button>
       </div>
       <p class="np-epg" id="npEpg" hidden></p>
       <p class="status" id="status">یه شبکه رو از لیست پایین انتخاب کن 👇</p>
+      <!-- Failure panel: «منبع دیگه» always; for no-CORS channels also
+           [پخش با پروکسی] (only once the proxy Worker is deployed
+           and PROXY_BASE is set in app.js), [VLC] and [گزارش], since
+           native playback was the last in-app chance for those
+           streams. -->
       <div class="fail-actions" id="failActions" hidden>
+        <button type="button" class="fail-btn" id="proxyFailBtn" hidden></button>
+        <button type="button" class="fail-btn" id="vlcFailBtn" hidden></button>
         <button type="button" class="fail-btn" id="altBtn"></button>
+        <button type="button" class="fail-btn" id="reportFailBtn" hidden></button>
       </div>
     </section>
 

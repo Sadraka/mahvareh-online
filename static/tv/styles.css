@@ -1,9 +1,12 @@
-/* ماهواره آنلاین — Lightweight Android TV / Google TV 10-Foot Leanback UI.
-   Optimized for fast, low-overhead rendering on Android TV WebView (960x540dp):
-   - Zero heavy blur shadows, zero mask-image compositing, zero per-card radial gradients.
-   - Fixed non-scrolling start-edge sidebar (all destinations + Language always reachable).
-   - Dedicated 4-column Countries catalog view in the main stage.
-   - Compact 4-column channel grid (5 columns on 1560px+ 1080p) with CSS paint containment. */
+/* Mahvareh Online — TV version (10-foot UI).
+   Designed for a remote control, not a mouse or touch screen:
+   large text everywhere (nothing below 24px), large tiles, and a
+   high-contrast focus ring — the focused element is always obvious
+   from across the room. Vazirmatn (bundled locally) is FIRST in
+   every stack on TV: after two rounds of the Worker fonts /
+   variable-font fallback leaving Reza's TV header in a system
+   font (2026-12-13), the local static Vazirmatn faces are the
+   primary TV font and SiteBody/SiteHeadings only follow it. */
 @font-face {
   font-family: 'SiteBody';
   src: url('https://mahvareh-online.reza-shakeri.workers.dev/fonts/body-vf.woff2') format('woff2-variations');
@@ -60,1266 +63,355 @@
   font-weight: 100 1000;
   font-display: swap;
 }
-
 :root {
-  --bg: #0c0d10;
-  --rail-bg: #121319;
-  --surface: #181a22;
-  --surface2: #222633;
-  --text: #f8f9fc;
-  --muted: #a6aab8;
-  --accent: #e52028;
-  --accent2: #b8151c;
-  --border: rgba(255, 255, 255, 0.09);
+  --bg: #0d0d0f;
+  --surface: #1c1c22;
+  --surface2: #26262e;
+  --text: #ffffff;
+  --muted: #b8b8c4;
+  --accent: #ff0000;
+  --accent2: #cc0000;
+  --border: #3a3a44;
   --focus: #ffffff;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
-  /* Compact base tokens calibrated for Android TV 960x540dp (4 cards per row) */
-  --sidebar-w: 186px;
-  --overscan-x: 16px;
-  --overscan-y: 14px;
+  --focus-glow: rgba(255, 255, 255, 0.35);
 }
-
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+html, body { margin: 0; padding: 0; }
+/* Focus scrollIntoView must never park the page with the header
+   cropped at the top edge (Reza's TV, 2026-12-13). */
+html { scroll-padding-top: 48px; }
+body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'SiteBody', Vazirmatn, system-ui, -apple-system, sans-serif;
-  font-size: 13px;
-  line-height: 1.35;
-  -webkit-font-smoothing: antialiased;
+  font-family: Vazirmatn, 'SiteBody', system-ui, -apple-system, sans-serif;
+  font-size: 24px;
+  line-height: 1.5;
+  overflow-x: hidden;
 }
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* --- Main 10-Foot TV Shell --- */
-.tv-shell {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
-}
-
-/* --- Fixed Non-Scrolling Start-Edge Navigation Drawer --- */
-.tv-sidebar {
-  flex: 0 0 var(--sidebar-w);
-  width: var(--sidebar-w);
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--rail-bg);
-  border-inline-end: 1px solid var(--border);
-  padding-top: calc(var(--overscan-y) + var(--safe-top));
-  padding-bottom: calc(var(--overscan-y) + var(--safe-bottom));
-  padding-inline-start: calc(var(--overscan-x) + var(--safe-right));
-  padding-inline-end: 10px;
-  z-index: 20;
-}
-[dir="ltr"] .tv-sidebar {
-  padding-inline-start: calc(var(--overscan-x) + var(--safe-left));
-}
-.tv-sidebar.is-focused {
-  background: #161821;
-}
-
-.tv-brand {
-  display: flex;
-  align-items: center;
-  padding: 0 2px 10px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-  flex: 0 0 auto;
-}
-.tv-brand-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  flex: 0 0 auto;
-  object-fit: cover;
-}
-[dir="rtl"] .tv-brand-icon { margin-left: 9px; }
-[dir="ltr"] .tv-brand-icon { margin-right: 9px; }
-.tv-brand-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.brand-title {
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.brand-sub { display: none; }
-
-/* Fixed 6-item Navigation List — always fits without vertical scrolling */
-.chips.tv-nav {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 2px 2px 4px;
-}
-
-.nav-divider {
-  height: 1px;
-  background: var(--border);
-  margin: 5px 6px;
-  flex: 0 0 auto;
-}
-
-.chip {
-  flex: 0 0 auto;
-  width: 100%;
-  min-height: 36px;
-  margin-bottom: 4px;
-  padding: 4px 8px;
-  border-radius: 10px;
-  border: 2px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-  text-align: start;
-  white-space: nowrap;
-  transition: transform 90ms ease-out, background-color 90ms ease-out, color 90ms ease-out;
-}
-.chip:last-child { margin-bottom: 0; }
-.chip-inner {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.chip-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  font-size: 15px;
-  line-height: 1;
-}
-[dir="rtl"] .chip-icon { margin-left: 8px; }
-[dir="ltr"] .chip-icon { margin-right: 8px; }
-.chip-icon svg {
-  width: 15px;
-  height: 15px;
-}
-.chip-label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chip:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text);
-}
-
-.chip.active {
-  background: rgba(229, 32, 40, 0.16);
-  border-color: rgba(229, 32, 40, 0.45);
-  color: var(--text);
-  font-weight: 700;
-}
-.chip.active .chip-icon {
-  background: var(--accent);
-  color: #ffffff;
-}
-
-.chip.focused {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #0d0e12;
-  font-weight: 800;
-  transform: scale(1.03);
-}
-.chip.focused .chip-icon {
-  background: rgba(13, 14, 18, 0.12);
-  color: #0d0e12;
-}
-.chip.active.focused .chip-icon {
-  background: var(--accent);
-  color: #ffffff;
-}
-
-/* Sidebar Footer: Language Switcher (always visible & reachable) */
-.tv-sidebar-footer {
-  flex: 0 0 auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
+/* Overscan-safe page padding (~5% of a 960x540 CSS-px TV viewport)
+   so header/chips/grid never sit in the TV's cropped edge zone. */
+.app { max-width: 1920px; margin: 0 auto; padding: 48px 64px 64px; }
+.topbar { display: flex; align-items: center; padding-bottom: 28px; }
+.brand { display: flex; flex-direction: column; margin-inline-end: 32px; }
+.brand-title { font-family: Vazirmatn, 'SiteHeadings', 'SiteBody', sans-serif; font-size: 44px; font-weight: 800; line-height: 1.2; }
+.brand-sub { font-size: 24px; color: var(--muted); }
+.lang-wrap { margin-inline-start: auto; }
 .lang-select {
-  width: 100%;
-  min-height: 35px;
-  padding: 5px 10px;
-  border-radius: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
   border: 2px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 24px;
   cursor: pointer;
   outline: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: transform 90ms ease-out, background-color 90ms ease-out, color 90ms ease-out;
-}
-.lang-btn-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lang-btn-arrow {
-  font-size: 11px;
-  opacity: 0.7;
-  flex: 0 0 auto;
-  margin-inline-start: 6px;
+.lang-chevron { margin-inline-start: 10px; color: var(--muted); }
+.lang-select.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); }
+/* Custom language menu (replaces the native select dropdown,
+   which never opens for D-pad Enter in the Android TV WebView).
+   Backdrop click closes; the panel sits under the language button
+   (physical left in RTL, right in LTR — where the button is). */
+.lang-menu-backdrop {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1100;
+  background: rgba(0, 0, 0, 0.55);
 }
-.lang-select.focused {
-  background: #ffffff;
-  color: #0d0e12;
-  border-color: #ffffff;
-  transform: scale(1.03);
-}
-
-/* --- 10-Foot D-Pad Language Picker Modal --- */
-.lang-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 950;
-  background: rgba(6, 7, 10, 0.84);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.lang-modal-card {
-  width: 100%;
-  max-width: 330px;
-  background: #171922;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 18px;
+.lang-menu {
+  position: absolute; top: 140px;
+  width: 380px;
   padding: 16px;
-}
-.lang-modal-title {
-  margin: 0 0 12px;
-  padding: 0 6px;
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--text);
-}
-.lang-list {
-  display: flex;
-  flex-direction: column;
-}
-.lang-option {
-  width: 100%;
-  min-height: 42px;
-  margin-bottom: 6px;
-  padding: 7px 12px;
-  border-radius: 11px;
-  border: 2px solid transparent;
+  border-radius: 24px;
+  border: 2px solid var(--border);
   background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+[dir="rtl"] .lang-menu { left: 64px; }
+[dir="ltr"] .lang-menu { right: 64px; }
+.lang-option {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 18px 24px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  background: var(--surface2);
   color: var(--text);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 26px;
+  text-align: start;
   cursor: pointer;
   outline: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  white-space: nowrap;
 }
 .lang-option:last-child { margin-bottom: 0; }
-.lang-option-main {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.lang-option-flag {
-  font-size: 19px;
-  line-height: 1;
-  flex: 0 0 auto;
-}
-[dir="rtl"] .lang-option-flag { margin-left: 10px; }
-[dir="ltr"] .lang-option-flag { margin-right: 10px; }
-.lang-option-check {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--accent);
-  opacity: 0;
-}
-.lang-option.active {
-  background: rgba(229, 32, 40, 0.18);
-  border-color: rgba(229, 32, 40, 0.5);
-}
-.lang-option.active .lang-option-check { opacity: 1; }
-.lang-option.focused {
-  background: #ffffff;
-  color: #0d0e12;
-  border-color: #ffffff;
-  font-weight: 800;
-  transform: scale(1.03);
-}
-.lang-option.focused .lang-option-check { color: var(--accent2); }
+.lang-option.current { border-color: var(--accent); font-weight: 700; }
+.lang-option.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.03); }
 
-/* --- Main 10-Foot Content Stage --- */
-.tv-stage {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding-top: calc(var(--overscan-y) + var(--safe-top));
-  padding-bottom: calc(10px + var(--safe-bottom));
-  padding-inline-start: 14px;
-  padding-inline-end: calc(var(--overscan-x) + var(--safe-left));
-}
-[dir="ltr"] .tv-stage {
-  padding-inline-end: calc(var(--overscan-x) + var(--safe-right));
-}
-
-.stage-header {
+/* Feed chips: one horizontal row, scrolls with focus.
+   Spacing is via margins, NOT the `gap` property — old TV browsers
+   ignore `gap` in flexbox, which is why the buttons touched each
+   other no matter how large the gap was set. */
+.chips { display: flex; overflow-x: auto; padding: 8px 4px 20px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
   flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 10px;
-}
-.stage-heading {
-  display: flex;
-  align-items: baseline;
-  min-width: 0;
-}
-.stage-title {
-  margin: 0;
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.count {
-  margin: 0;
-  margin-inline-start: 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.stage-tools {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-}
-.tv-clock {
-  flex: 0 0 auto;
-  margin-inline-start: 12px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  direction: ltr;
-  unicode-bidi: isolate;
-  white-space: nowrap;
-}
-.search-row {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-  width: 210px;
-  position: relative;
-}
-.search-icon {
-  position: absolute;
-  inset-inline-start: 10px;
-  width: 16px;
-  height: 16px;
-  color: var(--muted);
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.search-icon svg { width: 15px; height: 15px; }
-.search-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 34px;
-  padding-inline-start: 32px;
-  padding-inline-end: 10px;
-  border-radius: 10px;
+  margin-inline-end: 28px;
+  padding: 16px 32px;
+  border-radius: 999px;
   border: 2px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 26px;
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+}
+.chip.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; font-weight: 700; }
+.chip:last-child { margin-inline-end: 0; }
+.chip.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.05); }
+
+/* Search: a full-width field under the chips. On a TV the remote
+   opens the on-screen keyboard when the field is focused. */
+.search-row { display: flex; margin: 8px 4px 20px; }
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 28px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 26px;
   outline: none;
 }
 .search-input::placeholder { color: var(--muted); }
-.search-input.focused {
-  border-color: var(--focus);
-  background: var(--surface2);
-}
+.search-input.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); }
 .search-clear {
   flex: 0 0 auto;
-  height: 34px;
-  margin-inline-start: 6px;
-  padding: 0 10px;
-  border-radius: 10px;
+  margin-inline-start: 20px;
+  padding: 18px 28px;
+  border-radius: 999px;
   border: 2px solid var(--border);
   background: var(--surface2);
   color: var(--text);
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 26px;
   cursor: pointer;
   outline: none;
-  white-space: nowrap;
 }
-.search-clear.focused {
-  background: #ffffff;
-  color: #0d0e12;
-  border-color: #ffffff;
-}
+.search-clear.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); }
 
-/* Lightweight Scrollable Viewport (no mask-image software compositing!) */
-.stage-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 10px 10px 20px;
-  scrollbar-width: none;
-}
-.stage-scroll::-webkit-scrollbar { display: none; }
-
-/* --- Compact 4-Column Android TV Channel Grid --- */
+.count { font-size: 24px; color: var(--muted); margin: 12px 4px 20px; }
+/* Grid spacing is via margins on the tiles, NOT `gap` — old TV
+   browsers ignore grid `gap` too, which left the tiles touching.
+   Each tile carries half the spacing (18px) on every side, and the
+   grid's negative margin keeps the outer edges aligned. */
 .grid {
   list-style: none;
-  margin: -5px;
+  margin: -18px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
 }
-.grid > li {
-  margin: 5px;
-  min-width: 0;
-  contain: layout style;
-}
-
+.grid > li { margin: 18px; }
 .tile {
-  position: relative;
   display: block;
   width: 100%;
+  height: 100%;
+  /* Fits logo (112px) and a 2-line title + group + badge row
+     (+ EPG line when present) without clipping. */
+  min-height: 192px;
   text-align: start;
   background: var(--surface);
-  border: 2px solid transparent;
-  border-radius: 12px;
-  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 24px 32px;
   color: var(--text);
   font-family: inherit;
   cursor: pointer;
   outline: none;
-  overflow: hidden;
-  contain: layout style paint;
-  transition: transform 90ms ease-out, border-color 90ms ease-out;
 }
-.tile-inner {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
-
-.tile-media {
-  position: relative;
-  width: 100%;
-  height: 74px;
-  background: #14161e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-  overflow: hidden;
-}
-
-.tile-logo-wrap {
-  width: 52px;
-  height: 52px;
-  border-radius: 11px;
-  background: #3a3f52;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.tile-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
+/* The flex row lives here (a plain <div>), not on the <button>:
+   old TV browsers do not lay out flexbox correctly inside a
+   <button>, so the logo and the text collapsed together. The logo
+   margin is a physical margin, not a logical one, so it works even
+   where logical properties are unsupported. */
+.tile-inner { display: flex; align-items: center; }
+.tile-logo { width: 112px; height: 112px; border-radius: 14px; object-fit: contain; background: #fff; flex: 0 0 auto; }
 .tile-play {
-  width: 48px;
-  height: 48px;
-  border-radius: 11px;
-  background: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 112px; height: 112px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
 }
-.tile-play svg {
-  width: 24px;
-  height: 24px;
-  fill: #ffffff;
-  margin-inline-start: 2px;
-}
-
-.quality-badge {
-  position: absolute;
-  top: 5px;
-  inset-inline-end: 5px;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  padding: 2px 5px;
-  border-radius: 5px;
-  background: rgba(12, 13, 16, 0.8);
-  color: var(--muted);
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-variant-numeric: tabular-nums;
-}
-.quality-badge.hd {
-  color: #ffffff;
-  background: rgba(229, 32, 40, 0.9);
-}
-
-.tile-body {
-  padding: 7px 9px 8px;
-  min-width: 0;
-}
-.tile-name-row {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
+[dir="rtl"] .tile-logo, [dir="rtl"] .tile-play { margin-left: 32px; }
+[dir="ltr"] .tile-logo, [dir="ltr"] .tile-play { margin-right: 32px; }
+.tile-play svg { width: 48px; height: 48px; fill: #fff; margin-inline-start: 4px; }
+.tile-body { flex: 1; min-width: 0; }
+/* Smaller title + wrap to 2 lines before ellipsis: at 30px
+   nowrap, names like "TV Afghanistan 1" truncated to
+   "...nistan 1" on Reza's TV (2026-12-13); at 26px with the
+   badge beside it, «ایران اینترنشنال» still broke mid-word.
+   22px with the full text width shows names like «ایران
+   اینترنشنال (سرور خارج)» cleanly over 2 lines; max-height
+   caps engines without -webkit-line-clamp at the same 2 lines. */
 .tile-name {
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.25;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
+  font-family: Vazirmatn, 'SiteHeadings', 'SiteBody', sans-serif;
+  font-weight: 700; font-size: 22px; line-height: 1.3;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  max-height: 2.6em;
+  overflow: hidden; text-overflow: ellipsis; overflow-wrap: break-word;
 }
-.tile-group {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.tile-group { font-size: 24px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Quality badge small, on its own row UNDER the category line
+   (Reza 2026-12-13), aligned with the text start. */
+.tile-badge-row { margin-top: 8px; }
+.quality-badge {
+  display: inline-block;
+  font-size: 16px; font-weight: 700; line-height: 1;
+  padding: 4px 10px; border-radius: 999px;
+  border: 2px solid var(--border); color: var(--muted);
+  direction: ltr; unicode-bidi: isolate;
 }
-.tile-epg {
-  font-size: 10.5px;
-  color: #cfd3e0;
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tile:hover { background: var(--surface2); }
-
+.quality-badge.hd { color: var(--text); border-color: var(--accent); background: rgba(255, 0, 0, .12); }
 .tile.playing { border-color: var(--accent); }
-.tile.playing .tile-media::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--accent);
-}
-
-/* Crisp GPU-friendly Focus State (no heavy blurred box-shadow!) */
+/* The focus ring: bright white outline + glow + slight scale, so the
+   focused tile is unmissable from the couch. */
 .tile.focused {
-  z-index: 5;
   border-color: var(--focus);
+  box-shadow: 0 0 0 4px var(--focus-glow), 0 0 28px rgba(255, 255, 255, 0.25);
+  transform: scale(1.03);
   background: var(--surface2);
-  transform: scale(1.03);
 }
-.tile.focused .tile-media {
-  background: #1c202d;
-}
-
-/* --- Dedicated Countries Grid Component (4 Columns in Main Stage) --- */
-.countries-grid {
-  list-style: none;
-  margin: -5px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.countries-grid > li {
-  margin: 5px;
-  min-width: 0;
-  contain: layout style;
-}
-.country-tile {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 52px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  border: 2px solid transparent;
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  text-align: start;
-  cursor: pointer;
-  outline: none;
-  contain: layout style paint;
-  transition: transform 90ms ease-out, border-color 90ms ease-out, background-color 90ms ease-out;
-}
-.country-tile:hover { background: var(--surface2); }
-.country-flag {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  font-size: 19px;
-  line-height: 1;
-}
-[dir="rtl"] .country-flag { margin-left: 9px; }
-[dir="ltr"] .country-flag { margin-right: 9px; }
-.country-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-size: 13.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.country-tile.active {
-  background: rgba(229, 32, 40, 0.16);
-  border-color: rgba(229, 32, 40, 0.55);
-}
-.country-tile.focused {
-  z-index: 5;
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #0d0e12;
-  transform: scale(1.03);
-}
-.country-tile.focused .country-flag {
-  background: rgba(13, 14, 18, 0.1);
-}
-
-@media (max-width: 640px) {
-  :root { --sidebar-w: 164px; }
-  .grid, .countries-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* Lightweight Skeleton Loader Tiles matching compact 4-column card geometry */
-.skel-tile {
-  cursor: default;
-  border-color: transparent;
-}
-.skel {
-  background: #232735;
-}
-.skel-media {
-  width: 100%;
-  height: 74px;
-  background: #14161e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.skel-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 11px;
-}
-.skel-line {
-  height: 12px;
-  border-radius: 6px;
-}
-.skel-line + .skel-line { margin-top: 6px; }
-.skel-w60 { width: 65%; }
-.skel-w35 { width: 40%; }
-
-@media (prefers-reduced-motion: reduce) {
-  .chip, .tile, .country-tile, .lang-select, .player-btn, .player-exit { transition: none; }
-}
-
-.empty {
-  text-align: center;
-  color: var(--muted);
-  padding: 48px 0;
-  font-size: 16px;
-}
-.status {
-  margin: 10px 4px 0;
-  font-size: 12.5px;
-  color: var(--muted);
-  min-height: 18px;
-}
+.empty { text-align: center; color: var(--muted); padding: 80px 0; font-size: 28px; }
+/* Skeleton loader tiles (initial load / uncached feed / search):
+   same box and logo shape as a real .tile, so the grid doesn't
+   jump when the channels arrive. Margins, not gap (old TV
+   browsers). Shimmer disabled under prefers-reduced-motion. */
+.skel-tile { cursor: default; }
+.skel { background: linear-gradient(100deg, var(--surface2) 40%, #34343f 50%, var(--surface2) 60%); background-size: 200% 100%; animation: skel-shimmer 1.4s ease-in-out infinite; }
+.skel-logo { width: 112px; height: 112px; border-radius: 14px; flex: 0 0 auto; }
+[dir="rtl"] .skel-logo { margin-left: 32px; }
+[dir="ltr"] .skel-logo { margin-right: 32px; }
+.skel-line { height: 26px; border-radius: 13px; }
+.skel-line + .skel-line { margin-top: 18px; }
+.skel-w60 { width: 60%; }
+.skel-w35 { width: 35%; }
+@keyframes skel-shimmer { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+.status { margin: 28px 4px 0; font-size: 24px; color: var(--muted); min-height: 36px; }
 .status.error { color: #ff9a9a; }
-
 .hint {
-  flex: 0 0 auto;
-  margin: 0;
-  padding-top: 7px;
+  margin: 32px 4px 0;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
-  font-size: 11.5px;
+  font-size: 24px;
   color: var(--muted);
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.hint-item {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  margin-inline-end: 14px;
-}
-.hint-item:last-child { margin-inline-end: 0; }
-.hint kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 19px;
-  padding: 0 5px;
-  margin-inline-end: 5px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e4e6f0;
-  font-family: inherit;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1;
-  direction: ltr;
-  unicode-bidi: isolate;
 }
 
-/* --- Cinematic 10-Foot Player Overlay --- */
+/* Player: a fixed fullscreen overlay. The video fills the screen;
+   the bar at the bottom holds the channel name, status, and the
+   three remote-navigable buttons (alternate source / favorite /
+   back). The overlay itself is the fullscreen — no dependency on the
+   browser's fullscreen API, which many TV browsers lack.
+   Position is set with explicit top/right/bottom/left (NOT the
+   `inset` shorthand) because older TV browsers do not support it. */
 .player-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  z-index: 1000;
-  background: #000000;
-  display: flex;
-  flex-direction: column;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000;
+  background: #000;
+  display: flex; flex-direction: column;
 }
-.video-wrap {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.video-wrap video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #000000;
-  display: block;
-}
-
-.player-exit {
-  position: absolute;
-  top: calc(16px + var(--safe-top));
-  left: calc(18px + var(--safe-left));
-  z-index: 10;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(12, 13, 16, 0.78);
-  color: #ffffff;
+.video-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* flex:1 + min-height:0 (NOT height:100%): height:100% made the
+   video as tall as the whole wrap and pushed the player bar half
+   off the bottom edge (Reza's TV, 2026-12-13). */
+.video-wrap video { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; display: block; }
+/* No native controls overlay on TV — the player bar is the UI. */
+.video-wrap video::-webkit-media-controls { display: none !important; }
+/* Dormant iframe-embed player: in-flow flex child where the video
+   sits, so the player bar stays visible below it. */
+.video-wrap .embed-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #000; }
+/* Exit button: a large floating ✕ in the top corner of the video.
+   TVs crop the edges (overscan), so the bottom player bar can sit
+   below the visible area — this button is the always-visible way
+   out. It sits 32px in from the edges (overscan-safe) and is part
+   of the D-pad player zone. */
+.player-exit, .player-fullscreen {
+  position: absolute; top: 48px; left: 48px; z-index: 10;
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  background: rgba(13, 13, 15, 0.75);
+  color: #fff;
   font-family: inherit;
-  font-size: 20px;
-  line-height: 1;
+  font-size: 36px; line-height: 1;
   cursor: pointer;
   outline: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 200ms ease, transform 120ms ease-out;
+  display: flex; align-items: center; justify-content: center;
 }
-.player-exit.focused {
-  background: #ffffff;
-  color: #0d0e12;
-  border-color: #ffffff;
-  transform: scale(1.06);
+.player-exit.focused, .player-fullscreen.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.08); }
+/* Fullscreen toggle: mirror of the exit ✕ — top-RIGHT corner, same
+   row, same overscan-safe 48px inset (Reza, 2026-12-13). Physical
+   right, not inline-end, so it stays right in RTL and LTR alike. */
+.player-fullscreen { left: auto; right: 48px; }
+.player-fullscreen.is-fullscreen { background: rgba(255, 0, 0, 0.75); }
+/* Pseudo-fullscreen fallback (engines where real fullscreen is
+   unavailable, e.g. a WebView without custom-view handling): the
+   overlay is already fixed to the viewport, so hiding the bar
+   lets the video fill the whole screen. Controls auto-hide after
+   3s idle in real AND pseudo fullscreen (.controls-hidden, set
+   from app.js); any D-pad key brings them back. display:none on
+   the bar (not just opacity) so the video reclaims its height. */
+.player-overlay.controls-hidden .player-bar { display: none; }
+.player-overlay.controls-hidden .player-exit,
+.player-overlay.controls-hidden .player-fullscreen {
+  opacity: 0;
+  pointer-events: none;
 }
-
 .player-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 9;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding-top: 36px;
-  padding-right: calc(22px + var(--safe-right));
-  padding-bottom: calc(16px + var(--safe-bottom));
-  padding-left: calc(22px + var(--safe-left));
-  background: linear-gradient(to top, rgba(8, 9, 12, 0.99) 0%, rgba(8, 9, 12, 0.94) 50%, rgba(8, 9, 12, 0.65) 78%, transparent 100%);
-  transition: opacity 200ms ease, transform 200ms ease-out;
-}
-.player-overlay.hud-hidden .player-bar {
-  opacity: 0;
-  transform: translateY(20px);
-  pointer-events: none;
-}
-.player-overlay.hud-hidden .player-exit {
-  opacity: 0;
-  pointer-events: none;
-}
-.player-meta {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin-inline-end: 14px;
-}
-.player-title-row {
-  display: flex;
-  align-items: baseline;
-  min-width: 0;
-}
-.np-name {
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-weight: 800;
-  font-size: 19px;
-  line-height: 1.25;
-  color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.np-sep {
-  margin: 0 7px;
-  color: var(--muted);
-  font-size: 15px;
-}
-.np-group {
-  font-size: 13.5px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.player-sub-row {
-  display: flex;
-  align-items: center;
-  margin-top: 4px;
-  min-width: 0;
-}
-.player-status {
-  font-size: 12.5px;
-  color: #d4d7e2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.player-status.error { color: #ff9a9a; }
-.np-epg {
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-inline-start: 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.player-actions {
-  display: flex;
-  align-items: center;
+  display: flex; align-items: center;
   flex: 0 0 auto;
+  /* Overscan-safe: generous bottom/side padding keeps every button
+     clear of the TV's cropped edges. */
+  padding: 24px 56px 48px;
+  background: rgba(13, 13, 15, 0.95);
+  border-top: 1px solid var(--border);
 }
-.player-actions > * { margin-inline-end: 7px; }
-.player-actions > *:last-child { margin-inline-end: 0; }
-
+.player-bar > * { margin-inline-end: 20px; }
+.player-bar > *:last-child { margin-inline-end: 0; }
+.np-name { font-family: Vazirmatn, 'SiteHeadings', 'SiteBody', sans-serif; font-weight: 800; font-size: 32px; }
+.np-group { font-size: 24px; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 16px; }
+.player-status { font-size: 24px; color: var(--muted); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-status.error { color: #ff9a9a; }
 .player-btn {
   flex: 0 0 auto;
-  min-height: 36px;
-  padding: 5px 11px;
-  border-radius: 10px;
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  background: rgba(24, 26, 34, 0.9);
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
   color: var(--text);
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 26px;
   cursor: pointer;
   outline: none;
   white-space: nowrap;
-  transition: transform 90ms ease-out;
 }
-.player-btn.icon-only {
-  min-width: 38px;
-  padding: 5px 9px;
-  font-size: 15px;
-}
-.player-btn.primary {
-  background: var(--accent);
-  border-color: transparent;
-  font-weight: 700;
-}
-.player-btn.fav { color: #ffd166; }
-.player-btn.focused {
-  background: #ffffff;
-  color: #0d0e12;
-  border-color: #ffffff;
-  transform: scale(1.05);
-}
-.player-btn.fav.focused { color: #b8151c; }
+.player-btn.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.05); }
+.player-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; font-weight: 700; }
+.player-btn.fav { color: var(--accent); }
+/* Radio overlay (logo + name; radio has no picture) and EPG line.
+   Margins, not gap — old TV browsers ignore flex gap. */
+.audio-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; z-index: 2; pointer-events: none; }
+.audio-logo { width: 220px; height: 220px; border-radius: 24px; object-fit: contain; background: #fff; margin-bottom: 28px; }
+.audio-name { font-family: Vazirmatn, 'SiteHeadings', 'SiteBody', sans-serif; font-weight: 800; font-size: 44px; }
+.np-epg { font-size: 24px; color: var(--muted); }
+.tile-epg { font-size: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
 
-/* Real Centered TV Player Loading Indicator */
-.tv-spinner {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.tv-spinner-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 170px;
-  padding: 16px 22px;
-  border-radius: 16px;
-  background: rgba(12, 13, 18, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-.tv-spinner-ring {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 3.5px solid rgba(255, 255, 255, 0.18);
-  border-top-color: var(--accent);
-  animation: tv-spin 0.8s linear infinite;
-}
-.tv-spinner-text {
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #eceef5;
-  white-space: nowrap;
-}
-@keyframes tv-spin { to { transform: rotate(360deg); } }
-
-/* Top-Center Channel Zap OSD Toast */
-.zap-osd {
-  position: absolute;
-  top: calc(16px + var(--safe-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 12;
-  display: inline-flex;
-  align-items: center;
-  max-width: 68%;
-  padding: 7px 15px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(14, 15, 20, 0.9);
-  pointer-events: none;
-}
-.zap-num {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  margin-inline-end: 9px;
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-.zap-name {
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Centered 10-Foot Stream Error Card */
-.tv-error-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 11;
-  background: rgba(8, 9, 12, 0.84);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.tv-error-card {
-  width: 100%;
-  max-width: 420px;
-  background: #171922;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 18px;
-  padding: 20px 22px;
-  text-align: center;
-}
-.tv-error-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(229, 32, 40, 0.2);
-  border: 2px solid rgba(229, 32, 40, 0.6);
-  color: #ff8e93;
-  font-size: 20px;
-  font-weight: 800;
-  margin-bottom: 10px;
-}
-.tv-error-title {
-  margin: 0 0 8px;
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-size: 18px;
-  font-weight: 800;
-  color: #ffffff;
-}
-.tv-error-msg {
-  margin: 0 0 16px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #c8ccd8;
-}
-.tv-error-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: nowrap;
-}
-.tv-error-actions > * { margin-inline-end: 8px; }
-.tv-error-actions > *:last-child { margin-inline-end: 0; }
-
-/* Radio overlay */
-.audio-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #101118;
-  z-index: 2;
-  pointer-events: none;
-}
-.audio-logo {
-  width: 120px;
-  height: 120px;
-  border-radius: 22px;
-  object-fit: contain;
-  background: #3a3f52;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  padding: 12px;
-  margin-bottom: 14px;
-}
-.audio-name {
-  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
-  font-weight: 800;
-  font-size: 24px;
-  color: #ffffff;
-}
-.audio-live {
-  margin-top: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.audio-eq {
-  display: flex;
-  align-items: flex-end;
-  height: 24px;
-  margin-top: 12px;
-}
-.audio-eq i {
-  width: 5px;
-  margin: 0 3px;
-  background: var(--accent);
-  border-radius: 3px;
-  animation: tv-eq 0.9s ease-in-out infinite;
-}
-.audio-eq i:nth-child(1) { height: 40%; }
-.audio-eq i:nth-child(2) { height: 92%; animation-delay: 0.14s; }
-.audio-eq i:nth-child(3) { height: 64%; animation-delay: 0.28s; }
-.audio-eq i:nth-child(4) { height: 86%; animation-delay: 0.42s; }
-.audio-eq i:nth-child(5) { height: 48%; animation-delay: 0.56s; }
-@keyframes tv-eq { 0%, 100% { transform: scaleY(0.42); } 50% { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .tv-spinner-ring, .audio-eq i { animation: none; }
-}
-
-/* --- Progressive scale-up for 1x 720p (1280x720) viewports --- */
-@media (min-width: 1200px) {
-  :root {
-    --sidebar-w: 230px;
-    --overscan-x: 24px;
-    --overscan-y: 20px;
-  }
-  html, body { font-size: 16px; }
-  .tv-brand { padding: 2px 4px 14px; margin-bottom: 8px; }
-  .tv-brand-icon { width: 42px; height: 42px; border-radius: 11px; }
-  .brand-title { font-size: 20px; }
-  .chip { min-height: 46px; padding: 6px 12px; margin-bottom: 6px; border-radius: 12px; font-size: 15.5px; }
-  .chip-icon { width: 32px; height: 32px; border-radius: 9px; font-size: 18px; }
-  .chip-icon svg { width: 18px; height: 18px; }
-  .lang-select { min-height: 42px; font-size: 15px; border-radius: 12px; }
-  .tv-stage { padding-inline-start: 22px; }
-  .stage-header { padding-bottom: 14px; }
-  .stage-title { font-size: 26px; }
-  .count { font-size: 15px; }
-  .tv-clock { font-size: 17px; }
-  .search-row { width: 280px; }
-  .search-input, .search-clear { height: 42px; font-size: 15.5px; border-radius: 12px; }
-  .search-input { padding-inline-start: 40px; }
-  .grid, .countries-grid { margin: -7px; }
-  .grid > li, .countries-grid > li { margin: 7px; }
-  .tile { border-radius: 15px; }
-  .tile-media, .skel-media { height: 102px; }
-  .tile-logo-wrap { width: 70px; height: 70px; border-radius: 15px; padding: 8px; }
-  .tile-play { width: 64px; height: 64px; border-radius: 15px; }
-  .tile-body { padding: 10px 12px 11px; }
-  .tile-name { font-size: 16.5px; }
-  .tile-group { font-size: 13.5px; }
-  .country-tile { min-height: 64px; padding: 10px 14px; border-radius: 14px; }
-  .country-flag { width: 38px; height: 38px; font-size: 22px; }
-  .country-name { font-size: 16.5px; }
-  .hint { font-size: 14px; padding-top: 9px; }
-  .player-btn { min-height: 44px; padding: 8px 15px; font-size: 15.5px; }
-}
-
-/* --- Progressive scale-up for 1x 1080p (1920x1080) viewports (5 Columns) --- */
-@media (min-width: 1560px) {
-  :root {
-    --sidebar-w: 274px;
-    --overscan-x: 32px;
-    --overscan-y: 26px;
-  }
-  html, body { font-size: 20px; }
-  .tv-brand-icon { width: 50px; height: 50px; border-radius: 13px; }
-  .brand-title { font-size: 24px; }
-  .chip { min-height: 56px; padding: 8px 14px; margin-bottom: 7px; border-radius: 14px; font-size: 19px; }
-  .chip-icon { width: 38px; height: 38px; font-size: 22px; }
-  .lang-select { min-height: 50px; font-size: 18px; }
-  .stage-title { font-size: 32px; }
-  .grid, .countries-grid { margin: -9px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .grid > li, .countries-grid > li { margin: 9px; }
-  .tile-media, .skel-media { height: 126px; }
-  .tile-logo-wrap { width: 88px; height: 88px; border-radius: 18px; padding: 10px; }
-  .tile-name { font-size: 20px; }
-  .tile-group { font-size: 16px; }
-  .country-tile { min-height: 76px; padding: 12px 16px; }
-  .country-flag { width: 46px; height: 46px; font-size: 26px; }
-  .country-name { font-size: 20px; }
-  .player-btn { min-height: 52px; padding: 10px 20px; font-size: 19px; }
-}
-
-/* Native Android TV + Media3 ExoPlayer surface mode */
-html.native-playing, html.native-playing body { background: transparent !important; }
-html.native-playing #browseView { visibility: hidden; }
+/* Native Media3 ExoPlayer renders full-screen behind the transparent TV WebView while playing. */
+html.native-playing,
+html.native-playing body,
 html.native-playing .player-overlay { background: transparent !important; }
-html.native-playing .video-wrap video { background: transparent !important; opacity: 0; pointer-events: none; }
-
-/* Hide scrollbars cleanly in native Android TV WebView */
-html.native-android,
-html.native-android body,
-html.native-android * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-html.native-android::-webkit-scrollbar,
-html.native-android body::-webkit-scrollbar,
-html.native-android *::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
+html.native-playing .player-overlay video { opacity: 0 !important; }

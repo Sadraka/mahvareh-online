@@ -1,6 +1,5 @@
 node_modules/
 dist/
-dist-android/
 .tgcloud/
 tgcloud/lib/owner.js
 media-generation-*.json

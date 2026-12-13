@@ -1,6 +1,6 @@
-// Unit tests for the Capacitor Android / Android TV native bridge, stream
-// unlocking (NO_CORS_HOSTS, http://, DASH .mpd), MediaStore chunked writes,
-// and TV remote key mapping.
+// Unit tests for the Capacitor Android / Android TV native Media3 bridge,
+// stream unlocking (NO_CORS_HOSTS, http://, DASH .mpd), MediaStore chunked
+// writes, remote key mapping, and android-app/ v2 native integration integrity.
 // Run: node --test static/tests/native-bridge.test.mjs
 
 import test from 'node:test';
@@ -12,7 +12,7 @@ import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const STATIC = join(ROOT, 'static');
-const ANDROID = join(ROOT, 'android');
+const ANDROID_APP = join(ROOT, 'android-app');
 
 const dataSrc = readFileSync(join(STATIC, 'data.js'), 'utf-8');
 const bridgeSrc = readFileSync(join(STATIC, 'native-bridge.js'), 'utf-8');
@@ -70,7 +70,7 @@ test('Capacitor Android native mode unlocks DASH .mpd, http://, and NO_CORS_HOST
     getEnvironment: async () => ({
       isNative: true,
       isTv: false,
-      sdkInt: 35,
+      sdkInt: 34,
       supportsDash: true,
       supportsHttp: true,
       supportsNoCors: true,
@@ -90,12 +90,9 @@ test('Capacitor Android native mode unlocks DASH .mpd, http://, and NO_CORS_HOST
   assert.equal(classes.has('native-android'), true);
   assert.equal(classes.has('native-android-tv'), false);
 
-  // DASH .mpd is now playable via Media3 ExoPlayer, while dead URLs stay blocked
   assert.equal(ctx.isUnplayableUrl('https://stream.example.com/live.mpd'), false);
   assert.equal(ctx.isUnplayableUrl('https://ca-rt.onetv.app/hls/x.m3u8'), true);
-  assert.equal(ctx.isUnplayableUrl('https://ncdn.telewebion.ir/ifilm/live/playlist.m3u8'), true);
 
-  // buildFeedRows preserves both http:// and .mpd streams when native ExoPlayer is active
   const sampleM3u = [
     '#EXTM3U',
     '#EXTINF:-1 group-title="خبر",IRIB HTTP',
@@ -138,7 +135,6 @@ test('saveBlobToMediaStore streams large payloads in 512 KB chunks without data 
   };
   const { ctx } = createBridgeContext({ mockPlugin });
 
-  // 1.1 MB synthetic MP4 payload -> should split into 3 chunks (512K + 512K + remainder)
   const payload = new Uint8Array(1100 * 1024);
   for (let i = 0; i < payload.length; i++) payload[i] = i & 0xff;
 
@@ -185,16 +181,9 @@ test('Android TV remote key mapping and event forwarding work end-to-end', async
   assert.equal(ctx.NativeTv.supportsPip(), false);
   assert.equal(classes.has('native-android-tv'), true);
 
-  assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('DPAD_UP'), 'ArrowUp');
-  assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('DPAD_DOWN'), 'ArrowDown');
-  assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('DPAD_LEFT'), 'ArrowLeft');
-  assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('DPAD_RIGHT'), 'ArrowRight');
-  assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('DPAD_CENTER'), 'Enter');
-  assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('BACK'), 'Escape');
   assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('CHANNEL_UP'), 'ChannelUp');
   assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('CHANNEL_DOWN'), 'ChannelDown');
   assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('MEDIA_PLAY_PAUSE'), 'MediaPlayPause');
-  assert.equal(ctx.NativeTv.mapRemoteKeyToDomKey('5'), '5');
 
   const received = [];
   ctx.NativeTv.on('remoteKey', (e) => received.push(e.key));
@@ -210,188 +199,66 @@ test('measureElementBounds converts CSS pixels to physical pixels using devicePi
   assert.deepEqual({ ...bounds }, { x: 20, y: 40, width: 640, height: 360, dpr: 2 });
 });
 
-test('Android Capacitor + Kotlin native project integrity checks', () => {
+test('android-app v2 Media3 integration preserves v1 package ID, signing, and TV UI', () => {
   const requiredFiles = [
-    'capacitor.config.json',
-    'android/build.gradle',
-    'android/variables.gradle',
-    'android/app/build.gradle',
-    'android/app/src/main/AndroidManifest.xml',
-    'android/app/src/mobile/AndroidManifest.xml',
-    'android/app/src/tv/AndroidManifest.xml',
-    'android/app/src/tv/res/values/strings.xml',
-    'android/app/src/tv/res/drawable/tv_banner.png',
-    'android/app/src/tv/res/drawable/tv_icon_bg.xml',
-    'android/app/src/tv/res/drawable/splash_tv.xml',
-    'android/app/src/tv/res/drawable/splash_icon_tv.xml',
-    'android/app/src/tv/res/mipmap-anydpi-v26/ic_launcher.xml',
-    'android/app/src/tv/res/mipmap-anydpi-v26/ic_launcher_round.xml',
-    'android/app/src/tv/res/mipmap-xxxhdpi/ic_launcher.png',
-    'android/app/src/tv/res/mipmap-xxxhdpi/ic_launcher_round.png',
-    'android/app/src/tv/res/mipmap-xxxhdpi/ic_launcher_foreground.png',
-    'android/app/src/main/res/layout/native_player_view.xml',
-    'android/app/src/main/res/xml/network_security_config.xml',
-    'android/app/src/main/java/com/mahvarehonline/app/MainActivity.kt',
-    'android/app/src/main/java/com/mahvarehonline/app/PlaybackService.kt',
-    'android/app/src/main/java/com/mahvarehonline/app/NativeMediaPlugin.kt',
-    'android/app/src/main/java/com/mahvarehonline/app/MediaStoreWriter.kt',
-    'android/app/src/main/java/com/mahvarehonline/app/NativeHlsRecorder.kt',
+    'android-app/capacitor.config.ts',
+    'android-app/package.json',
+    'android-app/release.p12.enc',
+    'android-app/scripts/sync-www.mjs',
+    'android-app/scripts/patch-android.mjs',
+    'android-app/native/java/com/mahvareh/watchtv/MainActivity.kt',
+    'android-app/native/java/com/mahvareh/watchtv/NativeMediaPlugin.kt',
+    'android-app/native/java/com/mahvareh/watchtv/PlaybackService.kt',
+    'android-app/native/java/com/mahvareh/watchtv/MediaStoreWriter.kt',
+    'android-app/native/java/com/mahvareh/watchtv/NativeHlsRecorder.kt',
+    'android-app/native/res/layout/native_player_view.xml',
+    'android-app/native/res/xml/network_security_config.xml',
+    '.github/workflows/android.yml',
   ];
   for (const rel of requiredFiles) {
     assert.equal(existsSync(join(ROOT, rel)), true, `Missing required file: ${rel}`);
   }
-  assert.equal(
-    existsSync(join(ANDROID, 'app/src/main/java/com/mahvarehonline/app/MainActivity.java')),
-    false,
-    'Legacy MainActivity.java must be removed so MainActivity.kt does not collide',
-  );
-  assert.equal(
-    existsSync(join(ANDROID, 'app/src/main/java/io/github/mahvarehonline/app')),
-    false,
-    'Old io.github.mahvarehonline.app package directory must be removed',
-  );
 
-  const mainManifest = readFileSync(join(ANDROID, 'app/src/main/AndroidManifest.xml'), 'utf-8');
-  assert.match(mainManifest, /android:usesCleartextTraffic="true"/);
-  assert.match(mainManifest, /\.PlaybackService/);
-  assert.match(mainManifest, /\$\{applicationId\}\.fileprovider/);
+  const capConfig = readFileSync(join(ANDROID_APP, 'capacitor.config.ts'), 'utf-8');
+  assert.match(capConfig, /appId:\s*'com\.mahvareh\.watchtv'/);
 
-  const mobileManifest = readFileSync(join(ANDROID, 'app/src/mobile/AndroidManifest.xml'), 'utf-8');
-  assert.match(mobileManifest, /android\.intent\.category\.LAUNCHER/);
-  assert.match(mobileManifest, /android:supportsPictureInPicture="true"/);
-  assert.doesNotMatch(mobileManifest, /LEANBACK_LAUNCHER/);
+  const patchScript = readFileSync(join(ANDROID_APP, 'scripts/patch-android.mjs'), 'utf-8');
+  assert.match(patchScript, /mahvareh-release-signing/);
+  assert.match(patchScript, /mahvareh-media3-deps/);
+  assert.match(patchScript, /media3-exoplayer-hls/);
+  assert.match(patchScript, /media3-exoplayer-dash/);
+  assert.match(patchScript, /media3-session/);
+  assert.match(patchScript, /media3-datasource-okhttp/);
+  assert.match(patchScript, /org\.jetbrains\.kotlin\.android/);
+  assert.match(patchScript, /android:name="\.PlaybackService"/);
+  assert.match(patchScript, /android:supportsPictureInPicture="true"/);
+  assert.match(patchScript, /android:usesCleartextTraffic="true"/);
 
-  const tvManifest = readFileSync(join(ANDROID, 'app/src/tv/AndroidManifest.xml'), 'utf-8');
-  assert.match(tvManifest, /android\.intent\.category\.LEANBACK_LAUNCHER/);
-  assert.match(tvManifest, /android\.hardware\.touchscreen[\s\S]*android:required="false"/);
-  assert.match(tvManifest, /android:banner="@drawable\/tv_banner"/);
-  assert.match(tvManifest, /android:screenOrientation="landscape"/);
-
-  const appGradle = readFileSync(join(ANDROID, 'app/build.gradle'), 'utf-8');
-  assert.match(appGradle, /applicationId\s+"com\.mahvarehonline\.app"/);
-  assert.match(appGradle, /buildConfig\s+true/);
-  assert.match(appGradle, /productFlavors\s*\{/);
-  assert.match(appGradle, /applicationIdSuffix\s+"\.tv"/);
-  assert.match(appGradle, /IS_TV_FLAVOR/);
-  assert.match(appGradle, /org\.jetbrains\.kotlin\.android/);
-  assert.match(appGradle, /media3-exoplayer-hls/);
-  assert.match(appGradle, /media3-exoplayer-dash/);
-  assert.match(appGradle, /media3-session/);
-  assert.match(appGradle, /media3-datasource-okhttp/);
-  assert.match(appGradle, /tvImplementation\s+"androidx\.leanback:leanback/);
-
-  const mainKt = readFileSync(join(ANDROID, 'app/src/main/java/com/mahvarehonline/app/MainActivity.kt'), 'utf-8');
-  assert.match(mainKt, /package com\.mahvarehonline\.app/);
+  const mainKt = readFileSync(join(ANDROID_APP, 'native/java/com/mahvareh/watchtv/MainActivity.kt'), 'utf-8');
+  assert.match(mainKt, /package com\.mahvareh\.watchtv/);
   assert.match(mainKt, /registerPlugin\(NativeMediaPlugin::class\.java\)/);
-  assert.match(mainKt, /dispatchKeyEvent/);
-  assert.match(mainKt, /BuildConfig\.IS_TV_FLAVOR/);
-  assert.match(mainKt, /\/tv\/index\.html/);
-  assert.match(mainKt, /WindowCompat\.setDecorFitsSystemWindows/);
-  assert.match(mainKt, /BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE/);
-  assert.match(mainKt, /detectNavMode/);
-  assert.match(mainKt, /isVerticalScrollBarEnabled\s*=\s*false/);
-  assert.match(mainKt, /isHorizontalScrollBarEnabled\s*=\s*false/);
-  assert.match(mainKt, /CoordinatorLayout\.LayoutParams/);
-  assert.match(mainKt, /setTheme\(R\.style\.AppTheme_NoActionBar\)/);
+  assert.match(mainKt, /FEATURE_LEANBACK/);
+  assert.match(mainKt, /__mahvarehHandleBack/);
+  assert.match(mainKt, /installFullscreenChromeClient/);
   assert.match(mainKt, /R\.layout\.native_player_view/);
-  assert.match(mainKt, /textZoom\s*=\s*100/);
-  assert.match(mainKt, /SYSTEM_UI_FLAG_IMMERSIVE_STICKY/);
-  assert.match(mainKt, /fun setPlayerResizeMode\(/);
-  assert.match(mainKt, /clipToOutline/);
+  assert.doesNotMatch(mainKt, /VANILLA_ICE_CREAM/);
 
-  const playerLayoutXml = readFileSync(join(ANDROID, 'app/src/main/res/layout/native_player_view.xml'), 'utf-8');
-  assert.match(playerLayoutXml, /app:surface_type="texture_view"/);
-  assert.match(playerLayoutXml, /app:use_artwork="false"/);
-
-  const stylesXml = readFileSync(join(ANDROID, 'app/src/main/res/values/styles.xml'), 'utf-8');
-  assert.match(stylesXml, /android:windowBackground">@drawable\/splash/);
-  assert.doesNotMatch(stylesXml, /android:background">@drawable\/splash/);
-
-  const pluginKt = readFileSync(join(ANDROID, 'app/src/main/java/com/mahvarehonline/app/NativeMediaPlugin.kt'), 'utf-8');
-  assert.match(pluginKt, /ContextCompat\.getMainExecutor/);
-  assert.doesNotMatch(pluginKt, /MoreExecutors\.directExecutor/);
-  assert.match(pluginKt, /PlaybackService\.activePlayer/);
-  assert.match(pluginKt, /resolveRenderPlayer/);
+  const pluginKt = readFileSync(join(ANDROID_APP, 'native/java/com/mahvareh/watchtv/NativeMediaPlugin.kt'), 'utf-8');
+  assert.match(pluginKt, /package com\.mahvareh\.watchtv/);
   assert.match(pluginKt, /fun onRenderedFirstFrame\(/);
   assert.match(pluginKt, /notifyListeners\("firstFrame"/);
-  assert.match(pluginKt, /fun setResizeMode\(/);
-  assert.match(pluginKt, /fun setMuted\(/);
+  assert.match(pluginKt, /PlaybackService\.activePlayer/);
 
   const phoneHtml = readFileSync(join(STATIC, 'index.html'), 'utf-8');
   const tvHtml = readFileSync(join(STATIC, 'tv/index.html'), 'utf-8');
-  const phoneCss = readFileSync(join(STATIC, 'styles.css'), 'utf-8');
-  const tvCss = readFileSync(join(STATIC, 'tv/styles.css'), 'utf-8');
+  const phoneJs = readFileSync(join(STATIC, 'app.js'), 'utf-8');
   const tvJs = readFileSync(join(STATIC, 'tv/app.js'), 'utf-8');
-  assert.match(phoneHtml, /viewport-fit=cover/);
-  assert.match(phoneHtml, /id="mobHud"/);
-  assert.match(phoneHtml, /id="mobSpinner"/);
-  assert.match(phoneHtml, /id="mobErrorOverlay"/);
-  assert.match(phoneHtml, /id="langModal"/);
-  assert.match(tvHtml, /viewport-fit=cover/);
-  assert.match(tvHtml, /id="tvSidebar"/);
-  assert.match(tvHtml, /id="tvStage"/);
-  assert.match(tvHtml, /id="stageTitle"/);
-  assert.match(tvHtml, /id="countriesGrid"/);
-  assert.match(tvHtml, /id="tvSpinnerText"/);
-  assert.match(tvHtml, /id="tvErrorCard"/);
-  assert.match(tvHtml, /id="zapOsd"/);
-  assert.match(tvHtml, /id="tvClock"/);
-  assert.doesNotMatch(tvHtml, /<video[^>]*\bcontrols\b/);
-  assert.match(phoneCss, /html\.native-android[\s\S]*scrollbar-width:\s*none/);
-  assert.match(tvCss, /html\.native-android[\s\S]*scrollbar-width:\s*none/);
-  assert.match(tvCss, /\.tv-shell[\s\S]*display:\s*flex/);
-  assert.match(tvCss, /\.tv-sidebar[\s\S]*flex:\s*0 0 var\(--sidebar-w\)/);
-  assert.match(tvCss, /\.grid[\s\S]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(tvCss, /\.countries-grid[\s\S]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(tvCss, /\.tile[\s\S]*contain:\s*layout style paint/);
-  assert.doesNotMatch(tvCss, /mask-image:/);
-  assert.match(tvCss, /\.player-overlay\.hud-hidden\s+\.player-bar/);
-  assert.match(tvJs, /towardSidebar\s*=\s*isRtl\(\)\s*\?\s*'right'\s*:\s*'left'/);
-  assert.match(tvJs, /activeChipIndex/);
-  assert.match(tvJs, /function openCountriesView\(/);
-  assert.match(tvJs, /savedStageScrollTop/);
-  assert.match(tvJs, /function syncPlayingTileClass\(/);
-  assert.match(tvJs, /window\.NativeTv\.on\('firstFrame'/);
-  assert.match(tvJs, /function showPlayerHud\(/);
-  assert.match(tvJs, /function hidePlayerHud\(/);
-  assert.match(tvJs, /function exitPlayer\(\)\s*\{\s*if \(!playerOpen\) return;\s*playSeq\+\+;/);
-});
-
-test('safe-area insets sync across gesture, 3-button, landscape side-nav, and immersive fullscreen', async () => {
-  const pluginListeners = new Map();
-  const mockPlugin = {
-    addListener: async (ev, cb) => { pluginListeners.set(ev, cb); return { remove: async () => {} }; },
-    getEnvironment: async () => ({
-      isNative: true,
-      isTv: false,
-      insets: { top: 36, bottom: 20, left: 0, right: 0, navMode: 'gesture', isFullscreen: false },
-    }),
-  };
-  const { ctx, cssVars, attrs } = createBridgeContext({ mockPlugin });
-  await ctx.NativeTv.init();
-
-  assert.equal(cssVars.get('--safe-top'), '36px');
-  assert.equal(cssVars.get('--safe-bottom'), '20px');
-  assert.equal(attrs.get('data-nav-mode'), 'gesture');
-
-  const updates = [];
-  ctx.NativeTv.on('insetsChange', (ev) => updates.push(ev));
-
-  // Switch to 3-button navigation (portrait)
-  pluginListeners.get('insetsChange')({ top: 36, bottom: 48, left: 0, right: 0, navMode: 'three-button' });
-  assert.equal(cssVars.get('--safe-bottom'), '48px');
-  assert.equal(attrs.get('data-nav-mode'), 'three-button');
-
-  // Rotate to landscape with 3-button nav on right edge + invalid negative top clamped
-  pluginListeners.get('insetsChange')({ top: -5, bottom: 0, left: 32, right: 48, navMode: 'three-button' });
-  assert.equal(cssVars.get('--safe-top'), '0px');
-  assert.equal(cssVars.get('--safe-left'), '32px');
-  assert.equal(cssVars.get('--safe-right'), '48px');
-
-  // Swipe-up / immersive fullscreen hides system bars
-  pluginListeners.get('insetsChange')({ top: 0, bottom: 0, left: 0, right: 0, navMode: 'none', isFullscreen: true });
-  assert.equal(cssVars.get('--safe-bottom'), '0px');
-  assert.equal(attrs.get('data-nav-mode'), 'none');
-  assert.equal(updates.length, 3);
-  assert.equal(ctx.NativeTv.getSafeInsets().isFullscreen, true);
+  assert.match(phoneHtml, /native-bridge\.js/);
+  assert.match(tvHtml, /\.\.\/native-bridge\.js/);
+  assert.match(phoneJs, /window\.NativeTv\.startNativeRecording/);
+  assert.match(phoneJs, /window\.NativeTv\.saveBlobToMediaStore/);
+  assert.match(phoneJs, /window\.NativeTv\.enterPip/);
+  assert.match(tvJs, /window\.NativeTv\.play\(/);
+  assert.match(tvJs, /window\.NativeTv\.setQuality\(/);
+  assert.match(tvJs, /window\.__mahvarehHandleBack/);
 });

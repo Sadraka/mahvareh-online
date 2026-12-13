@@ -32,7 +32,6 @@
 - 🚩 **گزارش شبکه‌ی خراب** — شبکه‌های مرده بررسی و حذف می‌شن
 - 💬 **پیام به پشتیبانی** — از داخل ربات تلگرام، به ۵ زبان
 - 📱 **روی هر دستگاه** — توی مرورگر هر گوشی و کامپیوتر کار می‌کنه؛ چیزی نصب نمی‌شه
-- 📺 **اپ اندروید و Android TV** — نسخه‌ی نیتیو با Capacitor + AndroidX Media3 (ExoPlayer)؛ پشتیبانی از کانال‌های بدون CORS، سرورهای جایگزین تلوبیون، رادیو، `http://` و `.mpd`، تصویر در تصویر (PiP)، ضبط در گالری (MediaStore) و ریموت تلویزیون (Leanback)
 
 ## 📊 آمار
 
@@ -46,10 +45,9 @@
 
 ## 🏗 چطور کار می‌کنه؟
 
-پروژه سه بخش داره — همگی بدون سرور و بدون هزینه:
+پروژه دو بخش داره — هر دو بدون سرور و بدون هزینه:
 
 - **وب‌اپ (استاتیک):** فرانت‌اند کاملاً استاتیک که روی GitHub Pages میزبانی می‌شه و از طریق یک Cloudflare Worker سرو می‌شه. بدون دیتابیس، بدون توکن، بدون بک‌اند — پلی‌لیست‌ها مستقیم توی مرورگر خونده و پارس می‌شن و پخش مستقیم از دستگاه کاربر به منبع استریمه. کدش توی `static/` و `docs/app/`ـه.
-- **اپ اندروید و Android TV:** همون رابط کاربری وب و تلویزیون توی یک پروژه‌ی Capacitor بسته‌بندی شده و کنارش یک لایه‌ی سبک نیتیو با Kotlin (`android/`) قرار داره که پخش رو به AndroidX Media3 (ExoPlayer)، ذخیره ضبط رو به MediaStore و کلیدهای ریموت TV و نوارهای سیستم (Gesture / سه‌دکمه‌ای / Immersive) رو نیتیو هندل می‌کنه. روی مرورگر و مینی‌اپ تلگرام این لایه بی‌صدا غیرفعاله و رفتار نسخه وب تغییری نمی‌کنه.
 - **ربات تلگرام:** با [Telegram Serverless (tgcloud)](https://tgcloud.ai) — پنل ادمین، آمار، پیام همگانی و صندوق پشتیبانی. کدش توی `tgcloud/`ـه.
 
 ویدیو هیچ‌وقت از سرور ما رد نمی‌شه؛ گوشی مستقیم به CDN کانال وصل می‌شه.
@@ -62,30 +60,6 @@ cd mahvareh-online
 npm install
 npm run build
 ```
-
-### اپلیکیشن اندروید و Android TV
-
-پروژه دو فایل APK مجزا تولید می‌کنه:
-- **نسخه‌ی موبایل و تبلت (`mobile` — `com.mahvarehonline.app`):** رابط لمسی، تصویر در تصویر (PiP) و مدیریت نوارهای سیستم (Gesture / سه‌دکمه‌ای / تمام‌صفحه).
-- **نسخه‌ی اندروید TV (`tv` — `com.mahvarehonline.app.tv`):** رابط ۱۰ فوتی `/tv/`، لانچر و بنر Leanback، نمایش افقی و کنترل کامل با ریموت (سازگار با Android TV، Google TV و باکس‌های AOSP).
-
-**بیلد خودکار با GitHub Actions (بدون نیاز به نصب Android Studio):**
-1. بعد از Push روی شاخه‌ی `main`، تگ نسخه‌ای مثل `v1.0.0`، یا اجرای دستی از تب **Actions ← Build Android & Android TV APK ← Run workflow**، هر دو نسخه‌ی موبایل و Android TV به‌صورت خودکار با JDK 21 و Android SDK ساخته می‌شن.
-2. هر دو فایل APK مستقیم توی بخش **Releases** مخزن (زیر تگ `latest` یا تگ نسخه‌ای که پوش کردی) منتشر می‌شن و علاوه بر اون تا ۳۰ روز توی بخش **Artifacts** همون اجرا (`mahvareh-online-mobile-apk` و `mahvareh-online-android-tv-apk`) هم در دسترس هستن.
-3. برای بیلد `release` امضاشده می‌تونی سکرت‌های `ANDROID_KEYSTORE_BASE64`، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS` و `ANDROID_KEY_PASSWORD` رو توی تنظیمات مخزن ست کنی.
-
-**بیلد محلی (Android Studio / Gradle — نیازمند JDK 21 و Node 22+):**
-
-```bash
-npm install
-npm run test:native        # اجرای تست‌های واحد پل نیتیو
-npm run android:sync       # بیلد وب/TV و همگام‌سازی با پوشه android/
-cd android && ./gradlew assembleMobileDebug assembleTvDebug
-```
-
-فایل‌های خروجی توی این مسیرها ساخته می‌شن (یا می‌تونی پوشه‌ی `android/` رو مستقیم توی Android Studio باز کنی و flavor مورد نظرت رو انتخاب کنی):
-- موبایل: `android/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk`
-- اندروید TV: `android/app/build/outputs/apk/tv/debug/app-tv-debug.apk`
 
 ### ربات تلگرام (tgcloud)
 
@@ -108,7 +82,7 @@ TGCLOUD_TOKEN='<token>' npx tgcloud migrate --yes
 
 ## 🤝 مشارکت
 
-پروژه متن‌بازه و مشارکت استقبال می‌شه — Issue باز کن یا Pull Request بفرست. قبل از ارسال، `npm run build` و `npm run test:native` رو اجرا کن و مطمئن شو تست‌ها پاس می‌شن.
+پروژه متن‌بازه و مشارکت استقبال می‌شه — Issue باز کن یا Pull Request بفرست. قبل از ارسال، `npm run build` رو اجرا کن و مطمئن شو تست‌ها پاس می‌شن.
 
 ## ⚖️ نکته
 

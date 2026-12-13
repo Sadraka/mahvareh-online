@@ -40,8 +40,7 @@ rmSync(pagesTv, { recursive: true, force: true });
 mkdirSync(pagesTv, { recursive: true });
 cpSync(join(root, 'static', 'tv'), pagesTv, { recursive: true });
 for (const f of ['data.js', 'native-bridge.js', 'hls.min.js', 'hidden.json', 'quality.json', 'icon-192.png', 'icon-512.png']) {
-  const src = existsSync(join(root, 'static', f)) ? join(root, 'static', f) : join(root, 'web', f);
-  if (existsSync(src)) copyFileSync(src, join(pagesTv, f));
+  copyFileSync(join(root, 'static', f), join(pagesTv, f));
 }
 // Bundled Vazirmatn fallback font (TV styles.css references
 // ../fonts/... in the source tree; docs/tv gets its own copy).
@@ -74,16 +73,3 @@ if (existsSync(logo)) {
   console.warn('logo: current file not found, logo.webp not written');
 }
 console.log('build: web/ -> dist/ + docs/app/ done');
-
-// Capacitor Android + Android TV bundle (dist-android/):
-//   dist-android/index.html       -> Phone / Tablet app (from docs/app/)
-//   dist-android/tv/index.html    -> Android TV Leanback app (from docs/tv/)
-// MainActivity.kt detects FEATURE_LEANBACK / UI_MODE_TYPE_TELEVISION and
-// opens /tv/index.html on TVs or /index.html on phones automatically.
-const distAndroid = join(root, 'dist-android');
-rmSync(distAndroid, { recursive: true, force: true });
-mkdirSync(distAndroid, { recursive: true });
-cpSync(pagesApp, distAndroid, { recursive: true });
-cpSync(pagesTv, join(distAndroid, 'tv'), { recursive: true });
-console.log('build: docs/app/ + docs/tv/ -> dist-android/ done');
-

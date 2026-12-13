@@ -5,7 +5,8 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const SERVE_DIR = join(ROOT, 'dist-android');
+const APP_DIR = join(ROOT, 'docs', 'app');
+const TV_DIR = join(ROOT, 'docs', 'tv');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
@@ -26,9 +27,11 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
 };
 
-if (!existsSync(join(SERVE_DIR, 'index.html'))) {
+if (!existsSync(join(APP_DIR, 'index.html')) || !existsSync(join(TV_DIR, 'index.html'))) {
   execFileSync(process.execPath, [join(ROOT, 'scripts', 'build.mjs')], {
     cwd: ROOT,
     stdio: 'inherit',
@@ -47,11 +50,13 @@ function resolveFile(reqUrl) {
     return { redirect: '/tv/' };
   }
 
-  let rel = pathname.replace(/^\/+/, '');
+  const isTv = pathname.startsWith('/tv/');
+  const baseDir = isTv ? TV_DIR : APP_DIR;
+  let rel = (isTv ? pathname.slice(4) : pathname).replace(/^\/+/, '');
   if (!rel) rel = 'index.html';
 
-  let fullPath = resolve(SERVE_DIR, rel);
-  if (!fullPath.startsWith(SERVE_DIR)) return null;
+  let fullPath = resolve(baseDir, rel);
+  if (!fullPath.startsWith(baseDir)) return null;
 
   if (existsSync(fullPath) && statSync(fullPath).isDirectory()) {
     fullPath = join(fullPath, 'index.html');

@@ -35,13 +35,16 @@ const PLATFORM = (tg && typeof tg.platform === 'string' && tg.platform)
   ? tg.platform.toLowerCase()
   : (/android/i.test(navigator.userAgent || '') ? 'android' : '');
 
-function hasNativePlayer() {
-  return !!(typeof window !== 'undefined' && window.NativeTv && typeof window.NativeTv.isNative === 'function' && window.NativeTv.isNative());
-}
-let nativeFs = false;
-let nativePlaying = false;
-let nativeRecActive = false;
-let nativeRecTimer = null;
+// CORS proxy Worker (proxy-worker/, separate from the stats/fonts
+// Worker) — last-resort playback for no-CORS channels, offered ONLY
+// as a manual «پخش با پروکسی» button in the failure panel, never
+// automatically: the free tier holds ~55 viewing-hours/day across
+// all users (~1,800 requests/viewer-hour, 100k/day). Empty string =
+// disabled (zero UI/behavior change). After deploying the Worker,
+// set this to its origin, e.g.
+// 'https://mahvareh-proxy.reza-shakeri.workers.dev', sync
+// static/ -> web/, rebuild, and GitHub-sync.
+const PROXY_BASE = '';
 
 // --- Anonymous usage analytics (Cloudflare only) ---
 // The app reports exactly ONE event: 'app_open', once per tab. That
@@ -157,17 +160,6 @@ const I18N = {
     installIosStep3: 'دکمه‌ی Add رو بزن — آیکون Mahvareh Online میاد روی هوم‌اسکرین',
     installAndroidHint: 'برای نصب، از منوی مرورگر گزینه‌ی «Install app» رو بزن',
     installClose: 'باشه',
-    langTitle: 'انتخاب زبان',
-    retryLabel: 'تلاش مجدد',
-    aspectFit: 'عادی',
-    aspectZoom: 'زوم',
-    aspectFill: 'کشیده',
-    aspectLabel: 'نسبت تصویر',
-    playLabel: 'پخش',
-    pauseLabel: 'توقف',
-    muteLabel: 'قطع صدا',
-    unmuteLabel: 'وصل صدا',
-    radioLive: 'پخش زنده رادیو',
   },
   en: {
     brandTitle: 'Mahvareh Online',
@@ -236,17 +228,6 @@ const I18N = {
     installIosStep3: 'Tap Add — the Mahvareh Online icon appears on your home screen',
     installAndroidHint: 'To install, open the browser menu and choose “Install app”',
     installClose: 'Got it',
-    langTitle: 'Choose language',
-    retryLabel: 'Retry',
-    aspectFit: 'Fit',
-    aspectZoom: 'Zoom',
-    aspectFill: 'Fill',
-    aspectLabel: 'Aspect ratio',
-    playLabel: 'Play',
-    pauseLabel: 'Pause',
-    muteLabel: 'Mute',
-    unmuteLabel: 'Unmute',
-    radioLive: 'Live Radio',
   },
   zh: {
     brandTitle: '卫星在线',
@@ -315,17 +296,6 @@ const I18N = {
     installIosStep3: '点击“添加”——“Mahvareh Online”图标会出现在主屏幕上',
     installAndroidHint: '要安装，请打开浏览器菜单并选择“安装应用”',
     installClose: '知道了',
-    langTitle: '选择语言',
-    retryLabel: '重试',
-    aspectFit: '适应',
-    aspectZoom: '放大',
-    aspectFill: '拉伸',
-    aspectLabel: '画面比例',
-    playLabel: '播放',
-    pauseLabel: '暂停',
-    muteLabel: '静音',
-    unmuteLabel: '取消静音',
-    radioLive: '广播直播',
   },
   ar: {
     brandTitle: 'البث الفضائي عبر الإنترنت',
@@ -394,17 +364,6 @@ const I18N = {
     installIosStep3: 'اضغط «إضافة» — ستظهر أيقونة «Mahvareh Online» على شاشتك الرئيسية',
     installAndroidHint: 'للتثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق»',
     installClose: 'حسنًا',
-    langTitle: 'اختر اللغة',
-    retryLabel: 'إعادة المحاولة',
-    aspectFit: 'مناسب',
-    aspectZoom: 'تكبير',
-    aspectFill: 'ملء',
-    aspectLabel: 'نسبة العرض',
-    playLabel: 'تشغيل',
-    pauseLabel: 'إيقاف مؤقت',
-    muteLabel: 'كتم الصوت',
-    unmuteLabel: 'إلغاء الكتم',
-    radioLive: 'بث إذاعي مباشر',
   },
   ru: {
     brandTitle: 'Спутник онлайн',
@@ -473,17 +432,6 @@ const I18N = {
     installIosStep3: 'Нажмите «Добавить» — значок «Mahvareh Online» появится на главном экране',
     installAndroidHint: 'Чтобы установить, откройте меню браузера и выберите «Установить приложение»',
     installClose: 'Понятно',
-    langTitle: 'Выбор языка',
-    retryLabel: 'Повторить',
-    aspectFit: 'По размеру',
-    aspectZoom: 'Увеличить',
-    aspectFill: 'Заполнить',
-    aspectLabel: 'Соотношение сторон',
-    playLabel: 'Воспроизвести',
-    pauseLabel: 'Пауза',
-    muteLabel: 'Без звука',
-    unmuteLabel: 'Включить звук',
-    radioLive: 'Прямой радиоэфир',
   },
 };
 
@@ -557,147 +505,10 @@ const subtitleProgressBar = document.getElementById('subtitleProgressBar');
 const audioOverlay = document.getElementById('audioOverlay');
 const audioLogo = document.getElementById('audioLogo');
 const audioName = document.getElementById('audioName');
-const audioLiveLabel = document.getElementById('audioLiveLabel');
-const mobHud = document.getElementById('mobHud');
-const mobHudTitle = document.getElementById('mobHudTitle');
-const mobPlayBtn = document.getElementById('mobPlayBtn');
-const mobMuteBtn = document.getElementById('mobMuteBtn');
-const aspectBtn = document.getElementById('aspectBtn');
-const mobSpinner = document.getElementById('mobSpinner');
-const mobErrorOverlay = document.getElementById('mobErrorOverlay');
-const mobErrorMsg = document.getElementById('mobErrorMsg');
-const mobRetryBtn = document.getElementById('mobRetryBtn');
-const mobAltBtn = document.getElementById('mobAltBtn');
-const langBtn = document.getElementById('langBtn');
-const langBtnText = document.getElementById('langBtnText');
-const langModal = document.getElementById('langModal');
-const langModalTitle = document.getElementById('langModalTitle');
-const langModalList = document.getElementById('langModalList');
 const continueSection = document.getElementById('continueSection');
 const continueTitleEl = document.getElementById('continueTitle');
 const continueRow = document.getElementById('continueRow');
 const npEpgEl = document.getElementById('npEpg');
-
-// Unified auto-hiding touch Player HUD state
-const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
-const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
-const ICON_VOL_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>';
-const ICON_VOL_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>';
-const ASPECT_MODES = ['fit', 'zoom', 'fill'];
-let aspectIdx = 0;
-let mobPaused = false;
-let mobMuted = false;
-let mobHudTimer = null;
-
-function setMobSpinner(on) {
-  if (mobSpinner) mobSpinner.hidden = !on;
-}
-
-function hideMobError() {
-  if (mobErrorOverlay) mobErrorOverlay.hidden = true;
-}
-
-function showMobError(msg) {
-  setMobSpinner(false);
-  hideMobHud(true);
-  if (mobErrorMsg) mobErrorMsg.textContent = msg || S('playFailShort');
-  if (mobRetryBtn) mobRetryBtn.textContent = S('retryLabel');
-  if (mobAltBtn) mobAltBtn.textContent = S('tryOther');
-  if (mobErrorOverlay) mobErrorOverlay.hidden = false;
-}
-
-function syncMobPlayBtn() {
-  if (!mobPlayBtn) return;
-  mobPlayBtn.innerHTML = mobPaused ? ICON_PLAY : ICON_PAUSE;
-  mobPlayBtn.setAttribute('aria-label', mobPaused ? S('playLabel') : S('pauseLabel'));
-}
-
-function syncMobMuteBtn() {
-  if (!mobMuteBtn) return;
-  mobMuteBtn.innerHTML = mobMuted ? ICON_VOL_OFF : ICON_VOL_ON;
-  mobMuteBtn.setAttribute('aria-label', mobMuted ? S('unmuteLabel') : S('muteLabel'));
-}
-
-function syncAspectBtn() {
-  if (!aspectBtn) return;
-  const mode = ASPECT_MODES[aspectIdx];
-  const label = mode === 'zoom' ? S('aspectZoom') : (mode === 'fill' ? S('aspectFill') : S('aspectFit'));
-  aspectBtn.textContent = label;
-  aspectBtn.setAttribute('aria-label', S('aspectLabel') + ': ' + label);
-  aspectBtn.hidden = !currentChannel || !!audioOnly;
-}
-
-function applyAspectMode() {
-  const mode = ASPECT_MODES[aspectIdx];
-  const cssFit = mode === 'zoom' ? 'cover' : (mode === 'fill' ? 'fill' : 'contain');
-  if (video) video.style.objectFit = cssFit;
-  if (hasNativePlayer()) window.NativeTv.setResizeMode(mode);
-  syncAspectBtn();
-}
-
-function cycleAspectMode() {
-  aspectIdx = (aspectIdx + 1) % ASPECT_MODES.length;
-  applyAspectMode();
-  showMobHud(true);
-}
-
-function clearMobHudTimer() {
-  if (mobHudTimer) { clearTimeout(mobHudTimer); mobHudTimer = null; }
-}
-
-function hideMobHud(fullHide) {
-  clearMobHudTimer();
-  if (!mobHud) return;
-  if (fullHide) {
-    mobHud.hidden = true;
-    mobHud.classList.remove('hud-hidden');
-  } else {
-    mobHud.classList.add('hud-hidden');
-  }
-}
-
-function showMobHud(autoHide) {
-  if (!mobHud || !currentChannel || (mobErrorOverlay && !mobErrorOverlay.hidden)) return;
-  mobHud.hidden = false;
-  mobHud.classList.remove('hud-hidden');
-  if (mobHudTitle) mobHudTitle.textContent = displayChannelName(currentChannel);
-  syncMobPlayBtn();
-  syncMobMuteBtn();
-  syncAspectBtn();
-  if (fsBtn) fsBtn.hidden = !!audioOnly;
-  clearMobHudTimer();
-  if (autoHide !== false && !mobPaused) {
-    mobHudTimer = setTimeout(() => {
-      if (mobHud && !mobPaused) mobHud.classList.add('hud-hidden');
-    }, 3500);
-  }
-}
-
-function toggleMobPlayPause() {
-  if (!currentChannel) return;
-  if (hasNativePlayer() && nativePlaying) {
-    mobPaused = !mobPaused;
-    window.NativeTv.togglePlayPause();
-  } else {
-    if (video.paused) {
-      mobPaused = false;
-      video.play().catch(() => {});
-    } else {
-      mobPaused = true;
-      video.pause();
-    }
-  }
-  syncMobPlayBtn();
-  showMobHud(!mobPaused);
-}
-
-function toggleMobMute() {
-  mobMuted = !mobMuted;
-  if (video) video.muted = mobMuted;
-  if (hasNativePlayer()) window.NativeTv.setMuted(mobMuted);
-  syncMobMuteBtn();
-  showMobHud(true);
-}
 
 // Fullscreen: the native fullscreen button is dead inside Telegram's
 // Android WebView (the WebView never implements the fullscreen API, so
@@ -709,18 +520,13 @@ function toggleMobMute() {
 let pseudoFs = false;
 
 function syncFsBtn() {
-  const active = nativeFs || pseudoFs || !!document.fullscreenElement;
+  const active = pseudoFs || !!document.fullscreenElement;
   fsBtn.textContent = active ? '✕' : '⛶';
   fsBtn.setAttribute('aria-label', active ? S('fsExit') : S('fsEnter'));
 }
 
 async function enterRealFullscreen() {
   try {
-    if (videoWrap && videoWrap.requestFullscreen) {
-      const p = videoWrap.requestFullscreen();
-      if (p && p.catch) await p;
-      return !!document.fullscreenElement;
-    }
     if (video.requestFullscreen) {
       const p = video.requestFullscreen();
       if (p && p.catch) await p;
@@ -738,6 +544,10 @@ function enterPseudoFullscreen() {
   videoWrap.classList.add('fs-fallback');
   try { if (tg && tg.requestFullscreen) tg.requestFullscreen(); } catch (e) { /* optional */ }
   try { if (tg && tg.BackButton) tg.BackButton.show(); } catch (e) { /* optional */ }
+  if (hasNativePlayer() && nativePlaying) {
+    window.NativeTv.setFullscreen(true);
+    scheduleNativeBoundsSync();
+  }
   syncFsBtn();
 }
 
@@ -746,66 +556,31 @@ function exitPseudoFullscreen() {
   videoWrap.classList.remove('fs-fallback');
   try { if (tg && tg.exitFullscreen) tg.exitFullscreen(); } catch (e) { /* optional */ }
   try { if (tg && tg.BackButton) tg.BackButton.hide(); } catch (e) { /* optional */ }
+  if (hasNativePlayer() && nativePlaying) {
+    window.NativeTv.setFullscreen(false);
+    scheduleNativeBoundsSync();
+  }
   syncFsBtn();
 }
 
-function syncNativeSurfaceBounds() {
-  if (!hasNativePlayer() || !nativePlaying) return;
-  window.NativeTv.syncVideoBounds(videoWrap, {
-    visible: !audioOnly,
-    fullscreen: nativeFs,
-    behindWebView: true,
-  });
-}
-
 async function toggleFullscreen() {
-  if (hasNativePlayer()) {
-    nativeFs = !nativeFs;
-    try { document.documentElement.classList.toggle('native-fullscreen', nativeFs); } catch (e) { /* ignore */ }
-    await window.NativeTv.setFullscreen(nativeFs);
-    syncNativeSurfaceBounds();
-    syncFsBtn();
-    showMobHud(true);
+  if (pseudoFs) { exitPseudoFullscreen(); return; }
+  if (hasNativePlayer() && nativePlaying) {
+    enterPseudoFullscreen();
     return;
   }
-  if (pseudoFs) { exitPseudoFullscreen(); showMobHud(true); return; }
   if (document.fullscreenElement) {
     try { await document.exitFullscreen(); } catch (e) { /* already out */ }
-    showMobHud(true);
     return;
   }
   if (!(await enterRealFullscreen())) enterPseudoFullscreen();
   syncFsBtn();
-  showMobHud(true);
 }
 
 fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
-if (aspectBtn) aspectBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleAspectMode(); });
-if (mobPlayBtn) mobPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMobPlayPause(); });
-if (mobMuteBtn) mobMuteBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMobMute(); });
-if (mobRetryBtn) mobRetryBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  if (currentChannel) play(currentChannel, true);
-});
-if (mobAltBtn) mobAltBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  tryAlternate();
-});
-if (videoWrap) {
-  videoWrap.addEventListener('click', () => {
-    if (!currentChannel || (mobErrorOverlay && !mobErrorOverlay.hidden)) return;
-    if (mobHud && (mobHud.hidden || mobHud.classList.contains('hud-hidden'))) {
-      showMobHud(true);
-    } else if (!mobPaused) {
-      hideMobHud(false);
-    }
-  });
-}
 document.addEventListener('fullscreenchange', syncFsBtn);
 try { if (tg && tg.onEvent) tg.onEvent('backButtonClicked', () => { if (pseudoFs) exitPseudoFullscreen(); }); } catch (e) { /* optional */ }
 syncFsBtn();
-syncMobPlayBtn();
-syncMobMuteBtn();
 const langSelect = document.getElementById('langSelect');
 const failActionsEl = document.getElementById('failActions');
 const altBtn = document.getElementById('altBtn');
@@ -825,53 +600,6 @@ const reportFailBtn = document.getElementById('reportFailBtn');
 const NATIVE_HLS_CAPABLE = (() => {
   try { return !!video.canPlayType('application/vnd.apple.mpegurl'); } catch (e) { return false; }
 })();
-
-function syncLangModalUi() {
-  const activeOpt = langSelect && langSelect.options[langSelect.selectedIndex];
-  if (langBtnText && activeOpt) langBtnText.textContent = activeOpt.textContent;
-  if (langModalTitle) langModalTitle.textContent = S('langTitle');
-  if (langModalList) {
-    langModalList.querySelectorAll('.lang-option').forEach((btn) => {
-      const isCur = btn.dataset.lang === lang;
-      btn.classList.toggle('active', isCur);
-      btn.setAttribute('aria-pressed', isCur ? 'true' : 'false');
-    });
-  }
-}
-
-function openLangModal() {
-  if (!langModal) return;
-  syncLangModalUi();
-  langModal.hidden = false;
-  if (langBtn) langBtn.setAttribute('aria-expanded', 'true');
-  const active = langModalList && langModalList.querySelector('.lang-option.active');
-  if (active) active.focus();
-}
-
-function closeLangModal() {
-  if (!langModal) return;
-  langModal.hidden = true;
-  if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
-}
-
-if (langBtn) langBtn.addEventListener('click', openLangModal);
-if (langModal) {
-  langModal.addEventListener('click', (e) => {
-    if (e.target === langModal) closeLangModal();
-  });
-}
-if (langModalList) {
-  langModalList.querySelectorAll('.lang-option').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.lang;
-      if (next) applyLang(next);
-      closeLangModal();
-    });
-  });
-}
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && langModal && !langModal.hidden) closeLangModal();
-});
 
 let hls = null;
 let currentFeed = 'fas';
@@ -930,14 +658,12 @@ async function loadHidden() {
 // filtered here — the server didn't filter them either, and the user
 // chose them explicitly.
 function visibleRows(rows) {
-  const native = hasNativePlayer();
-  const allowHttp = native && window.NativeTv.supportsHttp();
-  const allowNoCors = native && window.NativeTv.supportsNoCors();
-  const android = PLATFORM === 'android';
+  const nativePlayer = typeof window !== 'undefined' && window.NativeTv && window.NativeTv.isNative();
   return rows.filter((c) => {
-    if (!allowHttp && c.tier !== 'https') return false;
     if (hiddenSet.has(c.feed + '|' + c.url)) return false;
-    if (!allowNoCors && android && isNoCorsUrl(c.url)) return false;
+    if (nativePlayer) return true;
+    if (c.tier !== 'https') return false;
+    if (!NATIVE_HLS_CAPABLE && isNoCorsUrl(c.url)) return false;
     return true;
   });
 }
@@ -1143,14 +869,6 @@ function applyLang(l) {
   emptyEl.textContent = S('empty');
   document.getElementById('noteText').textContent = S('note');
   if (langSelect) langSelect.value = l;
-  syncLangModalUi();
-  if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
-  if (mobRetryBtn) mobRetryBtn.textContent = S('retryLabel');
-  if (mobAltBtn) mobAltBtn.textContent = S('tryOther');
-  syncAspectBtn();
-  syncMobPlayBtn();
-  syncMobMuteBtn();
-  syncFsBtn();
   if (!currentChannel) setStatus(S('statusPick'));
   try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* storage unavailable */ }
   renderChips();
@@ -1365,6 +1083,41 @@ function clearNativeAttempt() {
   if (nativeAttempt) { clearTimeout(nativeAttempt.timer); nativeAttempt = null; }
 }
 
+let nativePlaying = false;
+let nativeBoundsRaf = null;
+let nativeRecActive = false;
+let nativeRecSessionId = null;
+
+function hasNativePlayer() {
+  return typeof window !== 'undefined' && !!window.NativeTv && window.NativeTv.isNative();
+}
+
+function syncNativeBoundsNow() {
+  if (!hasNativePlayer() || !nativePlaying || !videoWrap) return;
+  const visible = !audioOnly && (!idleOverlay || idleOverlay.hidden);
+  if (pseudoFs) {
+    window.NativeTv.setBounds({ x: 0, y: 0, width: 0, height: 0, visible, fullscreen: true, behindWebView: true });
+    return;
+  }
+  const b = window.NativeTv.measureElementBounds(videoWrap);
+  window.NativeTv.setBounds({ ...b, visible, fullscreen: false, behindWebView: true });
+}
+
+function scheduleNativeBoundsSync() {
+  if (!hasNativePlayer() || !nativePlaying) return;
+  if (nativeBoundsRaf != null && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(nativeBoundsRaf);
+  }
+  if (typeof requestAnimationFrame === 'function') {
+    nativeBoundsRaf = requestAnimationFrame(() => {
+      nativeBoundsRaf = null;
+      syncNativeBoundsNow();
+    });
+  } else {
+    syncNativeBoundsNow();
+  }
+}
+
 // Full player reset before every channel switch. Just assigning a new
 // video.src does NOT reliably recover a <video> element whose previous
 // load failed: on iOS (native HLS) the element stays in its error state
@@ -1373,19 +1126,19 @@ function clearNativeAttempt() {
 // Mini App was closed and reopened. pause + remove src + load() forces
 // the element back to NETWORK_EMPTY and clears the error.
 function resetPlayer() {
+  clearNativeAttempt();
+  // Detach the previous load's handlers BEFORE touching the element:
+  // pause/remove-src/load can queue an error event, and it must not
+  // be delivered to the next channel's handler as if that channel
+  // had failed. beginLoad() installs fresh, token-guarded handlers.
+  invalidateActiveLoad();
+  hideEmbedPlayer();
   nativePlaying = false;
-  mobPaused = false;
-  setMobSpinner(false);
-  hideMobError();
-  hideMobHud(true);
   try {
-    document.documentElement.classList.remove('native-playing');
-    if (nativeFs) {
-      nativeFs = false;
-      document.documentElement.classList.remove('native-fullscreen');
-      syncFsBtn();
+    if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
+      document.documentElement.classList.remove('native-playing');
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) { /* stub */ }
   if (hasNativePlayer()) {
     window.NativeTv.stop();
   }
@@ -1469,33 +1222,9 @@ function releaseWakeLock() {
   try { if (wakeLock) wakeLock.release(); } catch (e) { /* already gone */ }
   wakeLock = null;
 }
-video.addEventListener('playing', () => {
-  acquireWakeLock();
-  mobPaused = false;
-  setMobSpinner(false);
-  hideMobError();
-  syncMobPlayBtn();
-  showMobHud(true);
-});
-video.addEventListener('waiting', () => {
-  if (currentChannel && !audioOnly) setMobSpinner(true);
-});
-video.addEventListener('stalled', () => {
-  if (currentChannel && !audioOnly && !video.paused) setMobSpinner(true);
-});
-video.addEventListener('pause', () => {
-  releaseWakeLock();
-  if (currentChannel && !nativePlaying) {
-    mobPaused = true;
-    setMobSpinner(false);
-    syncMobPlayBtn();
-    showMobHud(false);
-  }
-});
-video.addEventListener('ended', () => {
-  releaseWakeLock();
-  setMobSpinner(false);
-});
+video.addEventListener('playing', () => { acquireWakeLock(); });
+video.addEventListener('pause', () => { releaseWakeLock(); });
+video.addEventListener('ended', () => { releaseWakeLock(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !video.paused && currentChannel) acquireWakeLock();
 });
@@ -1564,8 +1293,7 @@ if (sleepBtn) sleepBtn.addEventListener('click', cycleSleep);
 // webkitSetPresentationMode. The button stays hidden where neither
 // exists (e.g. Telegram's Android WebView).
 const PIP_SUPPORTED = !!((document.pictureInPictureEnabled && video.requestPictureInPicture)
-  || (video.webkitSupportsPresentationMode && typeof video.webkitSetPresentationMode === 'function')
-  || (hasNativePlayer() && window.NativeTv.supportsPip()));
+  || (video.webkitSupportsPresentationMode && typeof video.webkitSetPresentationMode === 'function'));
 if (pipBtn) {
   pipBtn.hidden = !PIP_SUPPORTED;
   pipBtn.textContent = '⧉';
@@ -2620,14 +2348,11 @@ function recWebmFixDuration(buf, durationMs) {
   } catch (e) { return null; }
 }
 function recSaveBlob(blob, name) {
+  if (typeof window !== 'undefined' && window.NativeTv && window.NativeTv.supportsMediaStore()) {
+    window.NativeTv.saveBlobToMediaStore(blob, name, (blob && blob.type) || 'video/mp4').catch(() => {});
+    return;
+  }
   try {
-    if (hasNativePlayer() && window.NativeTv.supportsMediaStore()) {
-      window.NativeTv.saveBlobToMediaStore(blob, name, blob && blob.type).then((res) => {
-        if (res && res.ok) setStatus(S('recSaved'));
-        else setStatus(S('recFail'), true);
-      }).catch(() => { setStatus(S('recFail'), true); });
-      return;
-    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -2744,22 +2469,31 @@ function recStopSegment(reason) {
   else if (reason === 'stop') setStatus(S('recSaved'));
   else if (reason === 'error') setStatus(S('recFail'), true);
 }
-function stopNativeRec(reason) {
+function stopNativeRecording(reason) {
   if (!nativeRecActive) return;
+  const sid = nativeRecSessionId;
   nativeRecActive = false;
-  if (nativeRecTimer) { clearInterval(nativeRecTimer); nativeRecTimer = null; }
+  nativeRecSessionId = null;
+  if (recTimer) { clearInterval(recTimer); recTimer = null; }
   recChannel = null;
   updateRecBtn();
-  window.NativeTv.stopNativeRecording().then((res) => {
-    if (reason === 'change') setStatus(S('recStoppedNewChannel'));
-    else if (reason === 'error' || (res && res.ok === false)) setStatus(S('recFail'), true);
-    else setStatus(S('recSaved'));
-  }).catch(() => {
-    setStatus(reason === 'change' ? S('recStoppedNewChannel') : S('recFail'), reason !== 'change');
-  });
+  if (hasNativePlayer() && sid) {
+    window.NativeTv.stopNativeRecording(sid).then((res) => {
+      if (reason === 'change') setStatus(S('recStoppedNewChannel'));
+      else if (reason === 'error') setStatus(S('recFail'), true);
+      else setStatus(res && res.ok !== false ? S('recSaved') : S('recFail'), !(res && res.ok !== false));
+    }).catch(() => {
+      setStatus(S('recFail'), true);
+    });
+  } else if (reason === 'change') {
+    setStatus(S('recStoppedNewChannel'));
+  } else if (reason === 'stop') {
+    setStatus(S('recSaved'));
+  }
 }
+
 function stopRecording(reason) {
-  if (nativeRecActive) { stopNativeRec(reason || 'stop'); return; }
+  if (nativeRecActive) { stopNativeRecording(reason || 'stop'); return; }
   if (recSegActive) { recStopSegment(reason || 'stop'); return; }
   // v4: cancel a pending v1 captureStream retry so it cannot start
   // a recording after the user stopped / changed channel.
@@ -2811,30 +2545,27 @@ function recSegAbortToV1() {
 }
 function startRecording() {
   if (recIsActive()) { stopRecording('stop'); return; }
-  if (!currentChannel || (!nativePlaying && video.paused)) { setStatus(S('recNoChannel'), true); return; }
+  const isPlayingNow = nativePlaying || !video.paused;
+  if (!currentChannel || !isPlayingNow) { setStatus(S('recNoChannel'), true); return; }
   const url = currentStreamUrl || (currentChannel && currentChannel.url) || '';
-  // Native Capacitor + Media3 path: record directly in Kotlin to MediaStore
-  // (bypasses WebView CORS and works for NO_CORS_HOSTS and http:// streams).
-  if (hasNativePlayer() && nativePlaying && url.toLowerCase().includes('.m3u8')) {
-    nativeRecActive = true;
+  if (hasNativePlayer() && nativePlaying) {
     recChannel = currentChannel;
-    recBytes = 0;
     recStartedAt = Date.now();
-    recPartStartedAt = recStartedAt;
+    recBytes = 0;
+    nativeRecActive = true;
+    const filename = recFileBase() + '.ts';
     updateRecBtn();
-    setStatus(S('recRecording') + ' — ' + (recChannel ? recChannel.name : ''));
-    if (nativeRecTimer) clearInterval(nativeRecTimer);
-    nativeRecTimer = setInterval(updateRecBtn, 1000);
-    window.NativeTv.startNativeRecording({
-      url,
-      filename: recFileBase() + '.ts',
-      channelName: recChannel ? recChannel.name : '',
-    }).then((res) => {
-      if (res && res.ok === false && nativeRecActive) {
-        stopNativeRec('error');
+    if (recTimer) clearInterval(recTimer);
+    recTimer = setInterval(updateRecBtn, 1000);
+    window.NativeTv.startNativeRecording({ url, filename }).then((res) => {
+      if (!nativeRecActive) return;
+      if (res && res.sessionId) {
+        nativeRecSessionId = res.sessionId;
+      } else {
+        stopNativeRecording('error');
       }
     }).catch(() => {
-      if (nativeRecActive) stopNativeRec('error');
+      stopNativeRecording('error');
     });
     return;
   }
@@ -3480,21 +3211,15 @@ let audioSwitchedStream = false;
 function showAudioOverlay(c) {
   if (!audioOverlay) return;
   if (audioName) audioName.textContent = c ? displayChannelName(c) : '';
-  if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
   if (audioLogo) {
-    audioLogo.onerror = () => { audioLogo.hidden = true; };
     if (c && c.logo) { audioLogo.src = c.logo; audioLogo.hidden = false; }
     else audioLogo.hidden = true;
   }
   audioOverlay.hidden = false;
-  syncAspectBtn();
-  if (fsBtn) fsBtn.hidden = true;
 }
 
 function hideAudioOverlay() {
   if (audioOverlay) audioOverlay.hidden = true;
-  syncAspectBtn();
-  if (fsBtn && currentChannel) fsBtn.hidden = false;
 }
 
 function setAudioOnly(on) {
@@ -3505,7 +3230,7 @@ function setAudioOnly(on) {
     if (audioOnly) showAudioOverlay(currentChannel);
     else hideAudioOverlay();
     window.NativeTv.setAudioOnly(audioOnly);
-    syncNativeSurfaceBounds();
+    scheduleNativeBoundsSync();
     return;
   }
   if (audioOnly) {
@@ -3846,6 +3571,7 @@ async function fetchQualityLevels(masterUrl, seq) {
     qualityLevels = parseMasterPlaylist(text, masterUrl);
     audioRenditions = parseAudioRenditions(text, masterUrl);
   } catch (e) {
+    if (seq !== playSeq) return;
     qualityLevels = [];
     audioRenditions = [];
   }
@@ -3976,10 +3702,15 @@ function startNativeAttempt(url, seq, failMsg, load) {
 
 function loadStream(url, seq) {
   currentStreamUrl = url;
+  clearNativeAttempt();
   if (hasNativePlayer()) {
     nativePlaying = true;
-    try { document.documentElement.classList.add('native-playing'); } catch (e) { /* ignore */ }
-    const bounds = window.NativeTv.measureElementBounds(videoWrap);
+    try {
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
+        document.documentElement.classList.add('native-playing');
+      }
+    } catch (e) { /* stub */ }
+    const b = videoWrap ? window.NativeTv.measureElementBounds(videoWrap) : { x: 0, y: 0, width: 0, height: 0, dpr: 1 };
     window.NativeTv.play({
       url,
       title: currentChannel ? displayChannelName(currentChannel) : '',
@@ -3987,16 +3718,18 @@ function loadStream(url, seq) {
       logo: (currentChannel && currentChannel.logo) || '',
       audioOnly: !!audioOnly,
       isTv: false,
-      bounds: bounds ? Object.assign(bounds, { visible: !audioOnly, fullscreen: nativeFs, behindWebView: true }) : null,
+      bounds: { ...b, visible: !audioOnly, fullscreen: !!pseudoFs, behindWebView: true },
     }).catch(() => {
       if (seq === playSeq && currentFail) currentFail(S('playFail'));
     });
-    // Re-sync bounds after .now-playing / native-playing class finishes reflowing
-    syncNativeSurfaceBounds();
+    scheduleNativeBoundsSync();
     return;
   }
-  const isHls = url.toLowerCase().includes('.m3u8');
-  const failShort = () => { if (currentFail) currentFail(S('playFailShort')); };
+  // proxyMode: the URL is a /p?u=… wrapper — still HLS underneath,
+  // and isNoCorsUrl() is false for it (Worker host), so hls.js
+  // plays it with full data access.
+  const isHls = url.toLowerCase().includes('.m3u8') || proxyMode;
+  const noCors = isNoCorsUrl(url);
   // Native HLS only where hls.js cannot run, or on Apple devices
   // (iOS Safari / WKWebView). Android Chrome and recent desktop Chrome
   // also answer canPlayType('…mpegurl') with "maybe", but native HLS
@@ -4132,11 +3865,13 @@ function play(c, keepTried) {
   // behaves exactly like a CORS channel.
   const noCors = isNoCorsUrl(c.url);
   const dataAccess = !noCors || proxyMode;
+  const nativeActive = hasNativePlayer();
   const isEmbed = !!channelEmbedUrl(c);
-  if (vlcBtn) vlcBtn.hidden = !noCors || proxyMode || isEmbed;
-  if (recBtn) recBtn.hidden = !dataAccess || isEmbed;
+  if (vlcBtn) vlcBtn.hidden = !noCors || proxyMode || nativeActive || isEmbed;
+  if (recBtn) recBtn.hidden = !(dataAccess || nativeActive) || isEmbed;
   if (subtitleBtn) subtitleBtn.hidden = !dataAccess || isEmbed;
-  if (pipBtn) pipBtn.hidden = !PIP_SUPPORTED || isEmbed;
+  const pipOk = nativeActive ? window.NativeTv.supportsPip() : PIP_SUPPORTED;
+  if (pipBtn) pipBtn.hidden = !pipOk || isEmbed;
   if (audioBtn) audioBtn.hidden = isEmbed;
   pushHistory(c);
   // Fresh channel: audio-only resets; radio stations show the
@@ -4150,13 +3885,6 @@ function play(c, keepTried) {
   renderList();
   resetQuality();
   resetPlayer();
-  setMobSpinner(!audioOnly);
-  showMobHud(true);
-  applyAspectMode();
-  if (mobMuted) {
-    if (video) video.muted = true;
-    if (hasNativePlayer()) window.NativeTv.setMuted(true);
-  }
   const url = c.url;
   const isHls = url.toLowerCase().includes('.m3u8');
   // Dormant iframe embed: the network's official player page owns
@@ -4187,9 +3915,8 @@ function play(c, keepTried) {
     if (subState === 'loading' || subState === 'on') stopSubtitles(false);
     if (pseudoFs) exitPseudoFullscreen();
     hideAudioOverlay();
-    idleOverlay.hidden = true;
+    idleOverlay.hidden = false;
     fsBtn.hidden = true;
-    showMobError(msg);
     setStatus(msg, true);
     // On failure only: show the failure panel — «منبع دیگه» (another
     // source for the same channel, if the client-side search finds
@@ -4207,8 +3934,8 @@ function play(c, keepTried) {
     if (seq !== playSeq) return;
     failed = false;
     failActionsEl.hidden = true;
-    hideMobError();
-    setMobSpinner(false);
+    idleOverlay.hidden = true;
+    fsBtn.hidden = false;
     setStatus(S('nowPlaying') + c.name);
   };
   const streamUrl = proxyMode ? proxiedUrl(url) : url;
@@ -4514,94 +4241,62 @@ function handleInstallDeepLink() {
   }
 }
 
-function bindNativeEvents() {
-  if (!hasNativePlayer()) return;
-  window.NativeTv.on('firstFrame', () => {
-    if (!currentChannel || !nativePlaying) return;
-    mobPaused = false;
-    failActionsEl.hidden = true;
-    hideMobError();
-    setMobSpinner(false);
-    setStatus(S('nowPlaying') + currentChannel.name);
-    syncMobPlayBtn();
-    showMobHud(true);
-    syncNativeSurfaceBounds();
-  });
-  window.NativeTv.on('stateChange', (ev) => {
-    if (!currentChannel || !nativePlaying) return;
+function setupNativeBridge() {
+  if (typeof window === 'undefined' || !window.NativeTv) return;
+  window.NativeTv.on('state', (ev) => {
+    if (!nativePlaying || !currentChannel) return;
     if (ev && ev.state === 'playing') {
-      mobPaused = false;
-      failActionsEl.hidden = true;
-      hideMobError();
-      setMobSpinner(false);
-      setStatus(S('nowPlaying') + currentChannel.name);
-      syncMobPlayBtn();
-      showMobHud(true);
-      syncNativeSurfaceBounds();
-    } else if (ev && ev.state === 'paused') {
-      mobPaused = true;
-      setMobSpinner(false);
-      syncMobPlayBtn();
-      showMobHud(false);
+      if (currentPlaying) currentPlaying();
     } else if (ev && ev.state === 'buffering') {
-      setMobSpinner(!audioOnly);
       setStatus(S('playing'));
     }
   });
+  window.NativeTv.on('firstFrame', () => {
+    if (!nativePlaying || !currentChannel) return;
+    if (currentPlaying) currentPlaying();
+  });
   window.NativeTv.on('tracks', (ev) => {
-    if (!currentChannel || !nativePlaying) return;
-    const levels = (ev && Array.isArray(ev.levels)) ? ev.levels : [];
+    if (!nativePlaying || !ev || !Array.isArray(ev.levels)) return;
+    const levels = ev.levels
+      .filter((l) => l && Number(l.height) > 0)
+      .map((l) => ({ height: Number(l.height), url: currentChannel ? currentChannel.url : '' }))
+      .sort((a, b) => b.height - a.height);
     if (levels.length > 1) {
-      qualityLevels = levels
-        .filter((l) => l && Number(l.height) > 0)
-        .map((l) => ({ height: Number(l.height), url: currentChannel.url }))
-        .sort((a, b) => b.height - a.height);
-      qualitySel = 0;
+      qualityLevels = levels;
+      if (qualitySel > qualityLevels.length) qualitySel = 0;
       updateQualityBtn();
     }
   });
   window.NativeTv.on('error', () => {
+    if (!nativePlaying) return;
     if (currentFail) currentFail(S('playFail'));
   });
-  window.NativeTv.on('fullscreenChange', (ev) => {
-    nativeFs = !!(ev && ev.fullscreen);
-    try { document.documentElement.classList.toggle('native-fullscreen', nativeFs); } catch (e) { /* ignore */ }
-    syncFsBtn();
-    syncNativeSurfaceBounds();
-  });
-  window.NativeTv.on('insetsChange', () => {
-    syncNativeSurfaceBounds();
-  });
   window.NativeTv.on('recordingProgress', (ev) => {
-    if (!nativeRecActive) return;
-    if (ev && typeof ev.bytes === 'number') recBytes = ev.bytes;
+    if (!nativeRecActive || !ev) return;
+    if (typeof ev.bytesWritten === 'number') recBytes = ev.bytesWritten;
     updateRecBtn();
   });
-  window.NativeTv.on('recordingError', () => {
-    if (nativeRecActive) stopNativeRec('error');
+  window.NativeTv.on('fullscreenChange', (ev) => {
+    if (!ev) return;
+    if (!ev.fullscreen && pseudoFs) {
+      pseudoFs = false;
+      videoWrap.classList.remove('fs-fallback');
+      syncFsBtn();
+      scheduleNativeBoundsSync();
+    }
   });
-  if (typeof window.addEventListener === 'function') {
-    window.addEventListener('resize', syncNativeSurfaceBounds);
-    window.addEventListener('orientationchange', syncNativeSurfaceBounds);
-    window.addEventListener('scroll', syncNativeSurfaceBounds, { passive: true });
-  }
-  if (typeof ResizeObserver === 'function' && videoWrap) {
-    try {
-      const ro = new ResizeObserver(() => syncNativeSurfaceBounds());
-      ro.observe(videoWrap);
-    } catch (e) { /* optional */ }
-  }
+  window.addEventListener('scroll', scheduleNativeBoundsSync, { passive: true });
+  window.addEventListener('resize', scheduleNativeBoundsSync, { passive: true });
 }
 
 (async function init() {
-  if (typeof window !== 'undefined' && window.NativeTv && typeof window.NativeTv.init === 'function') {
-    await window.NativeTv.init();
-    if (pipBtn && window.NativeTv.supportsPip()) pipBtn.hidden = false;
-    bindNativeEvents();
-  }
   applyLang(detectLang());
   handleInstallDeepLink();
   sendEvent('app_open');
+  if (typeof window !== 'undefined' && window.NativeTv) {
+    setupNativeBridge();
+    try { await window.NativeTv.init(); } catch (e) { /* web fallback */ }
+  }
   await Promise.all([loadHidden(), loadQualityMap()]);
   await loadFavorites();
   await loadFeed();

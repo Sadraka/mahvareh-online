@@ -77,24 +77,9 @@ const I18N = {
     radioLabel: '📻 رادیو',
     epgNow: 'الان',
     epgNext: 'بعدی',
-    hint: 'جهت‌ها: حرکت · OK: پخش · راست: منو · بازگشت: خروج',
+    hint: 'جهت‌ها: حرکت • OK: پخش • بازگشت: خروج',
     searchPh: 'جستجوی شبکه…',
-    searchNav: 'جستجو',
-    searchResults: 'نتایج جستجو',
-    searchClear: 'پاک کردن',
-    retryLabel: 'تلاش مجدد',
-    altShort: 'منبع جایگزین',
-    aspectFit: 'عادی',
-    aspectZoom: 'زوم',
-    aspectFill: 'کشیده',
-    aspectLabel: 'نسبت تصویر',
-    playLabel: 'پخش',
-    pauseLabel: 'توقف',
-    radioLive: 'پخش زنده رادیو',
-    countriesNav: 'کشورها',
-    connecting: 'در حال اتصال به پخش…',
-    buffering: 'در حال بافر…',
-    hintItems: [['▲▼◄►', 'حرکت'], ['OK', 'پخش'], ['►', 'منو'], ['Back', 'خروج']],
+    searchClear: 'پاک کردن جستجو',
   },
   en: {
     brandTitle: 'Mahvareh Online',
@@ -125,24 +110,9 @@ const I18N = {
     radioLabel: '📻 Radio',
     epgNow: 'Now',
     epgNext: 'Next',
-    hint: 'Arrows: move · OK: play · Left: menu · Back: exit',
+    hint: 'Arrows: move • OK: play • Back: exit',
     searchPh: 'Search channels…',
-    searchNav: 'Search',
-    searchResults: 'Search results',
-    searchClear: 'Clear',
-    retryLabel: 'Retry',
-    altShort: 'Other source',
-    aspectFit: 'Fit',
-    aspectZoom: 'Zoom',
-    aspectFill: 'Fill',
-    aspectLabel: 'Aspect ratio',
-    playLabel: 'Play',
-    pauseLabel: 'Pause',
-    radioLive: 'Live Radio',
-    countriesNav: 'Countries',
-    connecting: 'Connecting to stream…',
-    buffering: 'Buffering…',
-    hintItems: [['▲▼◄►', 'Move'], ['OK', 'Play'], ['◄', 'Menu'], ['Back', 'Exit']],
+    searchClear: 'Clear search',
   },
   zh: {
     brandTitle: '卫星在线',
@@ -173,24 +143,9 @@ const I18N = {
     radioLabel: '📻 广播',
     epgNow: '正在播出',
     epgNext: '接下来',
-    hint: '方向键：移动 · 确定：播放 · 左键：菜单 · 返回：退出',
+    hint: '方向键：移动 • 确定：播放 • 返回：退出',
     searchPh: '搜索频道…',
-    searchNav: '搜索',
-    searchResults: '搜索结果',
-    searchClear: '清除',
-    retryLabel: '重试',
-    altShort: '切换来源',
-    aspectFit: '适应',
-    aspectZoom: '放大',
-    aspectFill: '拉伸',
-    aspectLabel: '画面比例',
-    playLabel: '播放',
-    pauseLabel: '暂停',
-    radioLive: '广播直播',
-    countriesNav: '国家与地区',
-    connecting: '正在连接直播…',
-    buffering: '正在缓冲…',
-    hintItems: [['▲▼◄►', '移动'], ['OK', '播放'], ['◄', '菜单'], ['Back', '退出']],
+    searchClear: '清除搜索',
   },
   ar: {
     brandTitle: 'البث الفضائي عبر الإنترنت',
@@ -221,24 +176,9 @@ const I18N = {
     radioLabel: '📻 راديو',
     epgNow: 'الآن',
     epgNext: 'التالي',
-    hint: 'الأسهم: للتنقل · موافق: للتشغيل · يمين: القائمة · رجوع: للخروج',
+    hint: 'الأسهم: للتنقل • موافق: للتشغيل • رجوع: للخروج',
     searchPh: 'ابحث عن قناة…',
-    searchNav: 'بحث',
-    searchResults: 'نتائج البحث',
-    searchClear: 'مسح',
-    retryLabel: 'إعادة المحاولة',
-    altShort: 'مصدر بديل',
-    aspectFit: 'مناسب',
-    aspectZoom: 'تكبير',
-    aspectFill: 'ملء',
-    aspectLabel: 'نسبة العرض',
-    playLabel: 'تشغيل',
-    pauseLabel: 'إيقاف مؤقت',
-    radioLive: 'بث إذاعي مباشر',
-    countriesNav: 'الدول',
-    connecting: 'جارٍ الاتصال بالبث…',
-    buffering: 'جارٍ التخزين المؤقت…',
-    hintItems: [['▲▼◄►', 'تنقل'], ['OK', 'تشغيل'], ['►', 'القائمة'], ['Back', 'خروج']],
+    searchClear: 'مسح البحث',
   },
   ru: {
     brandTitle: 'Спутник онлайн',
@@ -269,24 +209,9 @@ const I18N = {
     radioLabel: '📻 Радио',
     epgNow: 'Сейчас',
     epgNext: 'Далее',
-    hint: 'Стрелки: навигация · OK: играть · Влево: меню · Назад: выход',
+    hint: 'Стрелки: перемещение • OK: играть • Назад: выход',
     searchPh: 'Поиск каналов…',
-    searchNav: 'Поиск',
-    searchResults: 'Результаты поиска',
-    searchClear: 'Очистить',
-    retryLabel: 'Повторить',
-    altShort: 'Другой источник',
-    aspectFit: 'По размеру',
-    aspectZoom: 'Увеличить',
-    aspectFill: 'Заполнить',
-    aspectLabel: 'Соотношение сторон',
-    playLabel: 'Воспроизвести',
-    pauseLabel: 'Пауза',
-    radioLive: 'Прямой радиоэфир',
-    countriesNav: 'Страны',
-    connecting: 'Подключение к потоку…',
-    buffering: 'Буферизация…',
-    hintItems: [['▲▼◄►', 'Навигация'], ['OK', 'Играть'], ['◄', 'Меню'], ['Back', 'Выход']],
+    searchClear: 'Очистить поиск',
   },
 };
 
@@ -324,43 +249,18 @@ function countText(n) {
   return s + ' شبکه';
 }
 
-function countriesCountText(n) {
-  const s = num(n);
-  if (lang === 'en') return n === 1 ? '1 country' : s + ' countries';
-  if (lang === 'zh') return s + ' 个国家/地区';
-  if (lang === 'ar') return s + ' دولة';
-  if (lang === 'ru') return s + ' стран';
-  return s + ' کشور';
-}
-
 // --- DOM ---
 const video = document.getElementById('video');
 const gridEl = document.getElementById('grid');
-const countriesGridEl = document.getElementById('countriesGrid');
-const stageScrollEl = document.getElementById('stageScroll');
 const chipsEl = document.getElementById('chips');
-const tvSidebarEl = document.getElementById('tvSidebar');
-const stageTitleEl = document.getElementById('stageTitle');
 const statusEl = document.getElementById('status');
 const countEl = document.getElementById('count');
 const emptyEl = document.getElementById('empty');
 const hintEl = document.getElementById('hint');
-const tvClockEl = document.getElementById('tvClock');
-const langSelect = document.getElementById('langSelect');
 const langBtn = document.getElementById('langBtn');
-const langBtnText = document.getElementById('langBtnText');
-const langModal = document.getElementById('langModal');
-const langModalTitle = document.getElementById('langModalTitle');
-const langListEl = document.getElementById('langList');
-const LANG_OPTIONS = [
-  { code: 'fa', flag: '🇮🇷', label: 'فارسی', title: 'انتخاب زبان' },
-  { code: 'en', flag: '🇬🇧', label: 'English', title: 'Select Language' },
-  { code: 'zh', flag: '🇨🇳', label: '中文', title: '选择语言' },
-  { code: 'ar', flag: '🇸🇦', label: 'العربية', title: 'اختر اللغة' },
-  { code: 'ru', flag: '🇷🇺', label: 'Русский', title: 'Выберите язык' },
-];
-let langOptionEls = [];
-let langModalOpen = false;
+const langBtnLabel = document.getElementById('langBtnLabel');
+const langMenu = document.getElementById('langMenu');
+const langMenuList = document.getElementById('langMenuList');
 const searchInput = document.getElementById('searchInput');
 const searchClearBtn = document.getElementById('searchClear');
 const playerOverlay = document.getElementById('playerOverlay');
@@ -368,8 +268,6 @@ const npNameEl = document.getElementById('npName');
 const npGroupEl = document.getElementById('npGroup');
 const playerStatusEl = document.getElementById('playerStatus');
 const altBtn = document.getElementById('altBtn');
-const playPauseBtn = document.getElementById('playPauseBtn');
-const aspectBtn = document.getElementById('aspectBtn');
 const favBtn = document.getElementById('favBtn');
 const qualityBtn = document.getElementById('qualityBtn');
 const backBtn = document.getElementById('backBtn');
@@ -380,25 +278,7 @@ const npEpgEl = document.getElementById('npEpg');
 const audioOverlay = document.getElementById('audioOverlay');
 const audioLogo = document.getElementById('audioLogo');
 const audioName = document.getElementById('audioName');
-const audioLiveLabel = document.getElementById('audioLiveLabel');
-const tvSpinner = document.getElementById('tvSpinner');
-const tvSpinnerText = document.getElementById('tvSpinnerText');
-const zapOsd = document.getElementById('zapOsd');
-const zapNum = document.getElementById('zapNum');
-const zapName = document.getElementById('zapName');
-const tvErrorCard = document.getElementById('tvErrorCard');
-const tvErrorTitle = document.getElementById('tvErrorTitle');
-const tvErrorMsg = document.getElementById('tvErrorMsg');
-const errRetryBtn = document.getElementById('errRetryBtn');
-const errAltBtn = document.getElementById('errAltBtn');
-const errBackBtn = document.getElementById('errBackBtn');
-
-const ASPECT_MODES = ['fit', 'zoom', 'fill'];
-let aspectIdx = 0;
-let tvPaused = false;
-let hasRenderedFrame = false;
-let zapTimer = null;
-let clockTimer = null;
+const embedFrame = document.getElementById('embedFrame');
 
 // Native HLS support decides the no-CORS filter: TV browsers that
 // play HLS natively (like iOS) can play no-CORS hosts; the rest go
@@ -407,11 +287,6 @@ let clockTimer = null;
 // the same capability rule since 2026-12-12).
 let NATIVE_HLS = false;
 try { NATIVE_HLS = !!video.canPlayType && video.canPlayType('application/vnd.apple.mpegurl') !== ''; } catch (e) { NATIVE_HLS = false; }
-
-function hasNativePlayer() {
-  return !!(typeof window !== 'undefined' && window.NativeTv && typeof window.NativeTv.isNative === 'function' && window.NativeTv.isNative());
-}
-let nativePlaying = false;
 
 // --- State ---
 let hls = null;
@@ -441,13 +316,7 @@ let triedUrls = new Set();
 let favorites = new Map();
 let currentChannel = null;
 let lastGridIndex = 0;
-let savedStageScrollTop = 0;
-let openedGridIndex = 0;
-let viewMode = 'channels'; // 'channels' | 'countries'
-let countryItems = [];
-let countryEls = [];
-let lastCountryIndex = 0;
-let countriesScrollTop = 0;
+let returnScrollY = 0; // page scroll when the player was opened
 let playerOpen = false;
 // Search state: when a query is active the grid shows search results
 // across ALL feeds (searchAllClient); clearing restores the feed.
@@ -463,59 +332,124 @@ let searchSeq = 0;
 let feedPhase = 'loading';
 let searchPhase = 'ready';
 
-// --- Focus model (Android TV 10-foot D-pad with RTL Spatial Awareness & Focus Memory) ---
-// Zones:
-//  - 'chips':     Fixed Navigation Drawer on the start edge (Right in RTL, Left in LTR)
-//  - 'lang':      Language selector pinned at bottom of the sidebar
-//  - 'search':    Search input + clear button in top-end of main stage
-//  - 'grid':      Compact 4-column channel cards grid
-//  - 'countries': Dedicated 4-column Countries catalog grid in main stage
-//  - 'player':    Fullscreen cinematic player HUD controls
+// --- Language menu (custom overlay, not a native select element) ---
+// The Android TV WebView never opens a native select dropdown for
+// a D-pad Enter press (activateFocused only focused it), so the
+// language button looked dead on Reza's TV (2026-12-13). This menu
+// is plain buttons the D-pad model drives like every other zone.
+const LANG_OPTIONS = [
+  { code: 'fa', label: '🇮🇷 فارسی' },
+  { code: 'en', label: '🇬🇧 English' },
+  { code: 'zh', label: '🇨🇳 中文' },
+  { code: 'ar', label: '🇸🇦 العربية' },
+  { code: 'ru', label: '🇷🇺 Русский' },
+];
+let langMenuOpen = false;
+let langMenuEls = [];
+
+function langOptionIndex(code) {
+  const i = LANG_OPTIONS.findIndex((o) => o.code === code);
+  return i < 0 ? 0 : i;
+}
+
+function updateLangButton() {
+  if (langBtnLabel) langBtnLabel.textContent = LANG_OPTIONS[langOptionIndex(lang)].label;
+  if (langBtn && langBtn.setAttribute) {
+    langBtn.setAttribute('aria-expanded', langMenuOpen ? 'true' : 'false');
+  }
+}
+
+function renderLangMenu() {
+  if (!langMenuList) return;
+  langMenuList.innerHTML = '';
+  langMenuEls = [];
+  LANG_OPTIONS.forEach((opt) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'lang-option' + (opt.code === lang ? ' current' : '');
+    if (b.classList) {
+      b.classList.add('lang-option');
+      if (opt.code === lang) b.classList.add('current');
+    }
+    b.textContent = opt.label + (opt.code === lang ? ' ✓' : '');
+    b._langCode = opt.code;
+    if (b.setAttribute) {
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', opt.code === lang ? 'true' : 'false');
+    }
+    b.addEventListener('click', () => chooseLang(opt.code));
+    langMenuList.appendChild(b);
+    langMenuEls.push(b);
+  });
+}
+
+function openLangMenu() {
+  if (!langMenu || playerOpen) return;
+  renderLangMenu();
+  langMenuOpen = true;
+  langMenu.hidden = false;
+  updateLangButton();
+  setFocus('langMenu', langOptionIndex(lang));
+}
+
+function closeLangMenu() {
+  if (!langMenuOpen) return;
+  langMenuOpen = false;
+  if (langMenu) langMenu.hidden = true;
+  updateLangButton();
+  // Focus returns to the language button, ring visible.
+  setFocus('lang', 0);
+  try { if (langBtn && langBtn.focus) langBtn.focus(); } catch (e) { /* stub */ }
+}
+
+function chooseLang(code) {
+  applyLang(code);
+  closeLangMenu();
+}
+
+function toggleLangMenu() {
+  if (langMenuOpen) closeLangMenu();
+  else openLangMenu();
+}
+
+// --- Focus model (D-pad) ---
+// One focus ring, always visible, never lost. Zones: 'lang' (the
+// language button, one item), 'langMenu' (the open language menu),
+// 'chips' (feed chips), 'grid' (channel tiles), 'player' (the
+// player bar buttons). focusIndex is the index within the current
+// zone. Edges clamp — focus never wraps around and never leaves
+// the screen.
 let focusZone = 'grid';
 let focusIndex = 0;
 let focusedEl = null;
-let cols = 4;
-
-function isRtl() {
-  return RTL_LANGS.has(lang);
-}
+let cols = 6;
 
 function computeCols() {
-  const w = (typeof window !== 'undefined' && window.innerWidth) || 960;
-  if (w >= 1560) return 5;
-  if (w <= 640) return 2;
-  return 4;
+  const w = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+  if (w >= 1800) return 6;
+  if (w >= 1400) return 5;
+  if (w >= 1000) return 4;
+  return 3;
 }
 
 let chipEls = [];
 let tileEls = [];
 
-function isPrimarySidebarFeed(feedKey) {
-  return feedKey === 'fas' || feedKey === 'radio' || feedKey === 'fav' || feedKey === 'recent';
-}
-
-function activeChipIndex() {
-  const targetKey = (viewMode === 'countries' || !isPrimarySidebarFeed(currentFeed))
-    ? '__countries__'
-    : currentFeed;
-  const idx = chipEls.findIndex((b) => b && b._feedKey === targetKey);
-  return idx >= 0 ? idx : 0;
-}
-
 function playerBtns() {
-  if (playerErrorPinned && tvErrorCard && !tvErrorCard.hidden) {
-    return [errRetryBtn, errAltBtn, errBackBtn].filter(Boolean);
-  }
-  const out = [];
-  if (!altBtn.hidden) out.push(altBtn);
-  if (playPauseBtn) out.push(playPauseBtn);
-  if (aspectBtn && !aspectBtn.hidden) out.push(aspectBtn);
-  out.push(favBtn);
-  if (qualityBtn && !qualityBtn.hidden) out.push(qualityBtn);
-  if (sleepBtn) out.push(sleepBtn);
-  out.push(backBtn);
-  out.push(exitBtn);
-  return out;
+  const bar = [];
+  if (!altBtn.hidden) bar.push(altBtn);
+  bar.push(favBtn);
+  if (qualityBtn && !qualityBtn.hidden) bar.push(qualityBtn);
+  bar.push(backBtn);
+  if (sleepBtn) bar.push(sleepBtn);
+  // Corner buttons join the zone in VISUAL order so ArrowLeft/Right
+  // walk the ring the way the eye sees it: fullscreen sits top-right,
+  // exit top-left. RTL reads right-to-left (fullscreen first, exit
+  // last); LTR reads left-to-right (exit first, fullscreen last).
+  if (!fullscreenBtn) return bar.concat([exitBtn]);
+  return RTL_LANGS.has(lang)
+    ? [fullscreenBtn].concat(bar, [exitBtn])
+    : [exitBtn].concat(bar, [fullscreenBtn]);
 }
 
 function searchEls() {
@@ -525,122 +459,50 @@ function searchEls() {
 }
 
 function focusedElement() {
-  if (focusZone === 'langModal') return langOptionEls[focusIndex] || null;
-  if (focusZone === 'lang') return langBtn || langSelect;
+  if (focusZone === 'lang') return langBtn;
+  if (focusZone === 'langMenu') return langMenuEls[focusIndex] || null;
   if (focusZone === 'chips') return chipEls[focusIndex] || null;
   if (focusZone === 'search') return searchEls()[focusIndex] || null;
-  if (focusZone === 'countries') return countryEls[focusIndex] || null;
   if (focusZone === 'grid') return tileEls[focusIndex] || null;
   if (focusZone === 'player') return playerBtns()[focusIndex] || null;
   return null;
 }
 
-function renderFocus(opts) {
-  const skipScroll = !!(opts && opts.skipScroll);
+function renderFocus() {
   if (focusedEl && focusedEl.classList) focusedEl.classList.remove('focused');
-  if (focusZone === 'langModal') focusIndex = Math.max(0, Math.min(focusIndex, Math.max(0, langOptionEls.length - 1)));
-  if (focusZone === 'chips') focusIndex = Math.max(0, Math.min(focusIndex, Math.max(0, chipEls.length - 1)));
-  if (focusZone === 'search') focusIndex = Math.max(0, Math.min(focusIndex, Math.max(0, searchEls().length - 1)));
-  if (focusZone === 'countries') {
-    if (countryEls.length > 0) {
-      focusIndex = Math.max(0, Math.min(focusIndex, countryEls.length - 1));
-      lastCountryIndex = focusIndex;
-    } else {
-      focusIndex = 0;
-    }
-  }
-  if (focusZone === 'grid') {
-    if (tileEls.length > 0) {
-      focusIndex = Math.max(0, Math.min(focusIndex, tileEls.length - 1));
-      lastGridIndex = focusIndex;
-    } else {
-      focusIndex = 0;
-    }
-  }
-  if (focusZone === 'player') focusIndex = Math.max(0, Math.min(focusIndex, Math.max(0, playerBtns().length - 1)));
+  // Clamp the index so a re-render (new feed, new page) never leaves
+  // focus pointing at an element that no longer exists.
+  if (focusZone === 'chips') focusIndex = Math.max(0, Math.min(focusIndex, chipEls.length - 1));
+  if (focusZone === 'search') focusIndex = Math.max(0, Math.min(focusIndex, searchEls().length - 1));
+  if (focusZone === 'grid') focusIndex = Math.max(0, Math.min(focusIndex, tileEls.length - 1));
+  if (focusZone === 'player') focusIndex = Math.max(0, Math.min(focusIndex, playerBtns().length - 1));
+  if (focusZone === 'langMenu') focusIndex = Math.max(0, Math.min(focusIndex, langMenuEls.length - 1));
   if (focusZone === 'lang') focusIndex = 0;
-  if (tvSidebarEl && tvSidebarEl.classList) {
-    tvSidebarEl.classList.toggle('is-focused', focusZone === 'chips' || focusZone === 'lang');
-  }
   const el = focusedElement();
   focusedEl = el;
   if (el) {
     if (el.classList) el.classList.add('focused');
-    if (!skipScroll && (focusZone === 'grid' || focusZone === 'countries' || focusZone === 'langModal')) {
-      try {
-        if (el.scrollIntoView) {
-          el.scrollIntoView({
-            block: 'nearest',
-            inline: 'nearest',
-            behavior: 'auto',
-          });
-        }
-      } catch (e) {
-        try { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } catch (e2) { /* stub */ }
-      }
+    // Top zones (lang/chips/search) and the first grid row live
+    // under the header: scroll the page FULLY to the top so the
+    // title/subtitle are whole again. scrollIntoView('nearest')
+    // alone left the page scrolled just enough to show the chip
+    // with the header cropped at the top edge (Reza's TV,
+    // 2026-12-13: go down, come back up, header stays cut).
+    // scrollIntoView first so the chips row still scrolls
+    // horizontally to the focused chip, then pin the page top.
+    const atTop = focusZone === 'lang' || focusZone === 'langMenu' || focusZone === 'chips' ||
+      focusZone === 'search' || (focusZone === 'grid' && focusIndex < cols);
+    try { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* stub */ }
+    if (atTop) {
+      try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0); } catch (e) { /* stub */ }
     }
   }
 }
 
-function setFocus(zone, index, opts) {
+function setFocus(zone, index) {
   focusZone = zone;
   focusIndex = index;
-  renderFocus(opts);
-}
-
-function renderLangModal() {
-  if (!langListEl) return;
-  langListEl.innerHTML = '';
-  langOptionEls = [];
-  const activeOpt = LANG_OPTIONS.find((o) => o.code === lang) || LANG_OPTIONS[0];
-  if (langModalTitle) langModalTitle.textContent = activeOpt.title;
-  for (let i = 0; i < LANG_OPTIONS.length; i++) {
-    const opt = LANG_OPTIONS[i];
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'lang-option' + (opt.code === lang ? ' active' : '');
-    btn.dataset.lang = opt.code;
-    const main = document.createElement('span');
-    main.className = 'lang-option-main';
-    const flag = document.createElement('span');
-    flag.className = 'lang-option-flag';
-    flag.setAttribute('aria-hidden', 'true');
-    flag.textContent = opt.flag;
-    const lbl = document.createElement('span');
-    lbl.textContent = opt.label;
-    main.appendChild(flag);
-    main.appendChild(lbl);
-    const check = document.createElement('span');
-    check.className = 'lang-option-check';
-    check.setAttribute('aria-hidden', 'true');
-    check.textContent = '✓';
-    btn.appendChild(main);
-    btn.appendChild(check);
-    btn.addEventListener('click', () => {
-      applyLang(opt.code);
-      closeLangModal();
-    });
-    langListEl.appendChild(btn);
-    langOptionEls.push(btn);
-  }
-}
-
-function openLangModal() {
-  if (!langModal) return;
-  renderLangModal();
-  langModalOpen = true;
-  langModal.hidden = false;
-  if (langBtn) langBtn.setAttribute('aria-expanded', 'true');
-  const idx = Math.max(0, LANG_OPTIONS.findIndex((o) => o.code === lang));
-  setFocus('langModal', idx);
-}
-
-function closeLangModal() {
-  if (!langModal) return;
-  langModalOpen = false;
-  langModal.hidden = true;
-  if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
-  setFocus('lang', 0);
+  renderFocus();
 }
 
 // Horizontal D-pad movement is VISUAL: ArrowLeft must move the ring
@@ -655,108 +517,38 @@ function horizDelta(dir) {
 }
 
 function moveFocus(dir) {
-  // Visual directions adapt cleanly to RTL (sidebar on RIGHT) vs LTR (sidebar on LEFT).
-  const towardSidebar = isRtl() ? 'right' : 'left';
-  const awayFromSidebar = isRtl() ? 'left' : 'right';
-
-  if (focusZone === 'langModal') {
-    if (dir === 'up') {
-      setFocus('langModal', (focusIndex - 1 + langOptionEls.length) % Math.max(1, langOptionEls.length));
-    } else if (dir === 'down') {
-      setFocus('langModal', (focusIndex + 1) % Math.max(1, langOptionEls.length));
-    } else if (dir === 'left' || dir === 'right') {
-      closeLangModal();
-    }
+  if (focusZone === 'langMenu') {
+    if (dir === 'down') setFocus('langMenu', Math.min(langMenuEls.length - 1, focusIndex + 1));
+    else if (dir === 'up') setFocus('langMenu', Math.max(0, focusIndex - 1));
     return;
   }
-
-  function focusStageFromSidebar() {
-    if (viewMode === 'countries' && countryEls.length > 0) {
-      setFocus('countries', Math.max(0, Math.min(lastCountryIndex, countryEls.length - 1)));
-    } else if (tileEls.length > 0) {
-      setFocus('grid', Math.max(0, Math.min(lastGridIndex, tileEls.length - 1)));
-    } else {
-      setFocus('search', 0);
-    }
-  }
-
-  if (focusZone === 'chips') {
-    if (dir === 'up') {
-      setFocus('chips', Math.max(0, focusIndex - 1));
-    } else if (dir === 'down') {
-      if (focusIndex >= chipEls.length - 1) setFocus('lang', 0);
-      else setFocus('chips', focusIndex + 1);
-    } else if (dir === awayFromSidebar) {
-      focusStageFromSidebar();
-    }
-    return;
-  }
-
   if (focusZone === 'lang') {
-    if (dir === 'up') {
-      setFocus('chips', Math.max(0, chipEls.length - 1));
-    } else if (dir === awayFromSidebar) {
-      focusStageFromSidebar();
-    }
+    if (dir === 'down') setFocus('chips', 0);
     return;
   }
-
+  if (focusZone === 'chips') {
+    if (dir === 'left' || dir === 'right') setFocus('chips', Math.max(0, Math.min(chipEls.length - 1, focusIndex + horizDelta(dir))));
+    else if (dir === 'up') setFocus('lang', 0);
+    else if (dir === 'down') setFocus('search', 0);
+    return;
+  }
   if (focusZone === 'search') {
     const els = searchEls();
-    if (dir === towardSidebar) {
-      if (focusIndex > 0) setFocus('search', focusIndex - 1);
-      else setFocus('chips', activeChipIndex());
-    } else if (dir === awayFromSidebar) {
-      setFocus('search', Math.min(els.length - 1, focusIndex + 1));
-    } else if (dir === 'down') {
-      focusStageFromSidebar();
+    if (dir === 'left' || dir === 'right') setFocus('search', Math.max(0, Math.min(els.length - 1, focusIndex + horizDelta(dir))));
+    else if (dir === 'up') setFocus('chips', Math.min(focusIndex, chipEls.length - 1));
+    else if (dir === 'down') {
+      if (tileEls.length > 0) setFocus('grid', Math.min(focusIndex, tileEls.length - 1));
     }
     return;
   }
-
-  if (focusZone === 'countries') {
-    if (countryEls.length === 0) {
-      if (dir === towardSidebar) setFocus('chips', activeChipIndex());
-      else if (dir === 'up') setFocus('search', 0);
-      return;
-    }
-    const last = countryEls.length - 1;
-    const colPos = focusIndex % cols;
-    if (dir === towardSidebar) {
-      if (colPos === 0) setFocus('chips', activeChipIndex());
-      else setFocus('countries', Math.max(0, focusIndex - 1));
-    } else if (dir === awayFromSidebar) {
-      if (colPos < cols - 1 && focusIndex < last) setFocus('countries', focusIndex + 1);
-    } else if (dir === 'up') {
-      if (focusIndex < cols) setFocus('search', 0);
-      else setFocus('countries', focusIndex - cols);
-    } else if (dir === 'down') {
-      setFocus('countries', Math.min(last, focusIndex + cols));
-    }
-    return;
-  }
-
   if (focusZone === 'grid') {
-    if (tileEls.length === 0) {
-      if (dir === towardSidebar) setFocus('chips', activeChipIndex());
-      else if (dir === 'up') setFocus('search', 0);
-      return;
-    }
     const last = tileEls.length - 1;
-    const colPos = focusIndex % cols;
-    if (dir === towardSidebar) {
-      if (colPos === 0) {
-        setFocus('chips', activeChipIndex());
-      } else {
-        setFocus('grid', Math.max(0, focusIndex - 1));
-      }
-    } else if (dir === awayFromSidebar) {
-      if (focusIndex === last && hasMore) loadMoreRows();
-      if (colPos < cols - 1 && focusIndex < tileEls.length - 1) {
-        setFocus('grid', focusIndex + 1);
-      }
+    if (dir === 'left' || dir === 'right') {
+      const d = horizDelta(dir);
+      if (d > 0 && focusIndex === last && hasMore) loadMoreRows();
+      setFocus('grid', Math.max(0, Math.min(tileEls.length - 1, focusIndex + d)));
     } else if (dir === 'up') {
-      if (focusIndex < cols) setFocus('search', 0);
+      if (focusIndex < cols) setFocus('search', Math.min(focusIndex, searchEls().length - 1));
       else setFocus('grid', focusIndex - cols);
     } else if (dir === 'down') {
       const next = focusIndex + cols;
@@ -773,16 +565,9 @@ function moveFocus(dir) {
     }
     return;
   }
-
   if (focusZone === 'player') {
     const btns = playerBtns();
-    if (dir === 'up') {
-      hidePlayerHud();
-      return;
-    }
-    if (dir === towardSidebar) setFocus('player', Math.max(0, focusIndex - 1));
-    else if (dir === awayFromSidebar) setFocus('player', Math.min(btns.length - 1, focusIndex + 1));
-    showPlayerHud(true);
+    if (dir === 'left' || dir === 'right') setFocus('player', Math.max(0, Math.min(btns.length - 1, focusIndex + horizDelta(dir))));
     return;
   }
 }
@@ -790,36 +575,21 @@ function moveFocus(dir) {
 function activateFocused() {
   const el = focusedElement();
   if (!el) return;
-  if (focusZone === 'langModal') {
-    const code = el.dataset && el.dataset.lang;
-    if (code) applyLang(code);
-    closeLangModal();
+  if (focusZone === 'lang') {
+    openLangMenu();
     return;
   }
-  if (focusZone === 'lang') {
-    openLangModal();
+  if (focusZone === 'langMenu') {
+    if (el._langCode) chooseLang(el._langCode);
     return;
   }
   if (focusZone === 'chips') {
-    const key = chipEls[focusIndex] && chipEls[focusIndex]._feedKey;
-    if (key === '__search__') {
-      setFocus('search', 0);
-      try { if (searchInput && searchInput.focus) searchInput.focus(); } catch (e) { /* stub */ }
-      return;
-    }
-    if (key === '__countries__') {
-      openCountriesView();
-      return;
-    }
-    selectFeed(key);
-    return;
-  }
-  if (focusZone === 'countries') {
-    const item = countryItems[focusIndex];
-    if (item) selectCountryFeed(item.key);
+    selectFeed(chipEls[focusIndex] && chipEls[focusIndex]._feedKey);
     return;
   }
   if (focusZone === 'search') {
+    // Enter on the input hands it real keyboard focus so the TV's
+    // on-screen keyboard opens; Enter on the clear button clears.
     if (el === searchInput) {
       try { if (searchInput.focus) searchInput.focus(); } catch (e) { /* stub */ }
     } else if (el === searchClearBtn) {
@@ -833,15 +603,10 @@ function activateFocused() {
     return;
   }
   if (focusZone === 'player') {
-    if (el === errRetryBtn) { if (currentChannel) play(currentChannel, true); }
-    else if (el === errAltBtn) tryAlternate();
-    else if (el === errBackBtn) exitPlayer();
-    else if (el === altBtn) tryAlternate();
-    else if (el === playPauseBtn) toggleTvPlayPause();
-    else if (el === aspectBtn) { cycleAspectMode(); showPlayerHud(true); }
-    else if (el === favBtn) { if (currentChannel) toggleFav(currentChannel); showPlayerHud(true); }
-    else if (el === qualityBtn) { cycleQuality(); showPlayerHud(true); }
-    else if (el === sleepBtn) { cycleSleep(); showPlayerHud(true); }
+    if (el === altBtn) tryAlternate();
+    else if (el === favBtn) { if (currentChannel) toggleFav(currentChannel); }
+    else if (el === qualityBtn) cycleQuality();
+    else if (el === sleepBtn) cycleSleep();
     else if (el === backBtn) exitPlayer();
     else if (el === exitBtn) exitPlayer();
     else if (el === fullscreenBtn) toggleFullscreen();
@@ -882,56 +647,37 @@ function onKey(e) {
   lastKey = k;
   lastKeyAt = now;
   lastKeyType = type;
-  // While typing inside the TV search input, let text/digits/backspace pass through;
-  // ArrowDown jumps into results and Escape exits the input cleanly.
-  if (searchInput && document.activeElement === searchInput) {
-    if (k === 'ArrowDown') {
-      try { searchInput.blur(); } catch (err) { /* ignore */ }
-      if (viewMode === 'countries' && countryEls.length > 0) setFocus('countries', 0);
-      else if (tileEls.length > 0) setFocus('grid', 0);
-      if (e.preventDefault) e.preventDefault();
-    } else if (k === 'Escape') {
-      try { searchInput.blur(); } catch (err) { /* ignore */ }
-      setFocus('search', 0);
-      if (e.preventDefault) e.preventDefault();
-    }
+  // Open language menu captures the remote: up/down walk the
+  // options, Enter applies, Back/Escape closes unchanged. Number
+  // keys and grid navigation must not leak through the overlay.
+  if (langMenuOpen) {
+    if (k === 'ArrowDown') moveFocus('down');
+    else if (k === 'ArrowUp') moveFocus('up');
+    else if (k === 'Enter' || k === 'NumpadEnter') activateFocused();
+    else if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') closeLangMenu();
+    if (e.preventDefault) e.preventDefault();
     return;
   }
-  // Number keys 1-9 jump straight to a sidebar destination (skipping Search).
+  // Fullscreen with auto-hidden controls: Back still exits
+  // fullscreen (handled below); any other key first just brings
+  // the controls back, so a blind OK press cannot hit ✕/Back.
+  if (playerOpen && isFullscreen()) {
+    const isBack = k === 'Escape' || k === 'Backspace' || k === 'BrowserBack';
+    if (controlsHidden && !isBack) {
+      showControls();
+      if (e.preventDefault) e.preventDefault();
+      return;
+    }
+    showControls(); // visible: restart the auto-hide countdown
+  }
+  // Number keys 1-9 jump straight to a feed chip.
   if (playerOpen === false && /^[1-9]$/.test(k)) {
-    const feedChips = chipEls.filter((b) => b && b._feedKey && b._feedKey !== '__search__');
     const idx = parseInt(k, 10) - 1;
-    if (idx < feedChips.length) {
-      const targetKey = feedChips[idx]._feedKey;
-      if (targetKey === '__countries__') openCountriesView();
-      else selectFeed(targetKey);
+    if (idx < chipEls.length) {
+      selectFeed(chipEls[idx]._feedKey);
       if (e.preventDefault) e.preventDefault();
     }
     return;
-  }
-  // While in true fullscreen playback (HUD faded out), Back still exits immediately,
-  // while any D-pad arrow or OK press wakes the bottom HUD cleanly without firing a button.
-  if (playerOpen && (k === 'PageUp' || k === 'ChannelUp')) {
-    zapChannel(1);
-    if (e.preventDefault) e.preventDefault();
-    return;
-  }
-  if (playerOpen && (k === 'PageDown' || k === 'ChannelDown')) {
-    zapChannel(-1);
-    if (e.preventDefault) e.preventDefault();
-    return;
-  }
-  if (playerOpen && hudHidden) {
-    if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') {
-      exitPlayer();
-      if (e.preventDefault) e.preventDefault();
-      return;
-    }
-    if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown' || k === 'Enter' || k === 'NumpadEnter') {
-      showPlayerHud(true);
-      if (e.preventDefault) e.preventDefault();
-      return;
-    }
   }
   if (k === 'ArrowLeft') { moveFocus('left'); if (e.preventDefault) e.preventDefault(); }
   else if (k === 'ArrowRight') { moveFocus('right'); if (e.preventDefault) e.preventDefault(); }
@@ -939,10 +685,11 @@ function onKey(e) {
   else if (k === 'ArrowDown') { moveFocus('down'); if (e.preventDefault) e.preventDefault(); }
   else if (k === 'Enter' || k === 'NumpadEnter') { activateFocused(); if (e.preventDefault) e.preventDefault(); }
   else if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') {
-    if (langModalOpen) { closeLangModal(); if (e.preventDefault) e.preventDefault(); }
+    // One step back at a time: fullscreen -> player -> grid,
+    // search -> feed.
+    if (playerOpen && isFullscreen()) { exitFullscreen(); if (e.preventDefault) e.preventDefault(); }
     else if (playerOpen) { exitPlayer(); if (e.preventDefault) e.preventDefault(); }
-    else if (focusZone === 'countries') { setFocus('chips', activeChipIndex()); if (e.preventDefault) e.preventDefault(); }
-    else if (focusZone === 'grid') { setFocus('chips', activeChipIndex()); if (e.preventDefault) e.preventDefault(); }
+    else if (searchQuery) { clearSearch(); if (e.preventDefault) e.preventDefault(); }
   }
 }
 
@@ -975,13 +722,12 @@ async function loadHidden() {
 // and (unless the TV browser plays HLS natively) the no-CORS hosts
 // removed — hls.js cannot play them. Favorites are NOT filtered.
 function visibleRows(rows) {
-  const native = hasNativePlayer();
-  const allowHttp = native && window.NativeTv.supportsHttp();
-  const allowNoCors = native && window.NativeTv.supportsNoCors();
+  const nativePlayer = typeof window !== 'undefined' && window.NativeTv && window.NativeTv.isNative();
   return rows.filter((c) => {
-    if (!allowHttp && c.tier !== 'https') return false;
     if (hiddenSet.has(c.feed + '|' + c.url)) return false;
-    if (!allowNoCors && !NATIVE_HLS && isNoCorsUrl(c.url)) return false;
+    if (nativePlayer) return true;
+    if (c.tier !== 'https') return false;
+    if (!NATIVE_HLS && isNoCorsUrl(c.url)) return false;
     return true;
   });
 }
@@ -1057,7 +803,7 @@ function toggleFav(c) {
   favBtn.textContent = favorites.has(c.id) ? '★' : '☆';
   favBtn.classList.toggle('fav', favorites.has(c.id));
   saveFavorites();
-  if (currentFeed === 'fav') renderGrid();
+  renderGrid();
 }
 
 function setStatus(text, isError) {
@@ -1068,40 +814,6 @@ function setStatus(text, isError) {
 function setPlayerStatus(text, isError) {
   playerStatusEl.textContent = text;
   playerStatusEl.classList.toggle('error', !!isError);
-}
-
-function updateTvClock() {
-  if (!tvClockEl) return;
-  try {
-    const now = new Date();
-    const text = now.toLocaleTimeString(NUM_LOCALES[lang] || 'fa-IR', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    tvClockEl.textContent = text;
-    tvClockEl.setAttribute('datetime', now.toISOString());
-  } catch (e) { /* ignore */ }
-}
-
-function renderHint() {
-  if (!hintEl) return;
-  const items = S('hintItems');
-  if (!Array.isArray(items) || !items.length) {
-    hintEl.textContent = S('hint');
-    return;
-  }
-  hintEl.innerHTML = '';
-  for (let i = 0; i < items.length; i++) {
-    const pair = items[i];
-    const span = document.createElement('span');
-    span.className = 'hint-item';
-    const kbd = document.createElement('kbd');
-    kbd.textContent = pair[0];
-    span.appendChild(kbd);
-    span.appendChild(document.createTextNode(pair[1]));
-    hintEl.appendChild(span);
-  }
 }
 
 function applyLang(l) {
@@ -1115,28 +827,17 @@ function applyLang(l) {
   backBtn.textContent = S('back');
   updateSleepBtn();
   altBtn.textContent = S('tryOther');
-  if (errRetryBtn) errRetryBtn.textContent = S('retryLabel');
-  if (errAltBtn) errAltBtn.textContent = S('altShort');
-  if (errBackBtn) errBackBtn.textContent = S('back');
-  if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
-  syncPlayPauseBtn();
-  syncAspectBtn();
   if (exitBtn) exitBtn.setAttribute('aria-label', S('back'));
-  renderHint();
-  updateTvClock();
+  if (fullscreenBtn) fullscreenBtn.setAttribute('aria-label', S('fullscreenLabel'));
+  hintEl.textContent = S('hint');
   if (searchInput) searchInput.placeholder = S('searchPh');
   if (searchClearBtn) { searchClearBtn.textContent = '✕ ' + S('searchClear'); searchClearBtn.setAttribute('aria-label', S('searchClear')); }
-  if (langSelect) langSelect.value = l;
-  if (langBtnText) {
-    const opt = LANG_OPTIONS.find((o) => o.code === l) || LANG_OPTIONS[0];
-    langBtnText.textContent = opt.flag + ' ' + opt.label;
-  }
-  if (langModalOpen) renderLangModal();
+  updateLangButton();
+  if (langMenuOpen) renderLangMenu();
   if (!currentChannel) setStatus(S('statusPick'));
   try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* storage unavailable */ }
   renderChips();
-  if (viewMode === 'countries') renderCountriesGrid();
-  else renderGrid();
+  renderGrid();
 }
 
 function feedList() {
@@ -1146,198 +847,22 @@ function feedList() {
   }));
 }
 
-function countryFeedList() {
-  return feedList().filter((f) => f.key !== 'radio');
-}
-
-const NAV_SVG = {
-  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg>',
-  countries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="3.6" y1="9" x2="20.4" y2="9"></line><line x1="3.6" y1="15" x2="20.4" y2="15"></line><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>',
-  fav: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.6z"/></svg>',
-  recent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>',
-  radio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2" fill="currentColor"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path></svg>',
-  tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="13" rx="2.5"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>',
-};
-
-function splitNavIconAndText(key, rawLabel) {
-  const clean = String(rawLabel || '').trim();
-  if (key === '__search__') return { svg: NAV_SVG.search, text: clean };
-  if (key === '__countries__') return { svg: NAV_SVG.countries, text: clean };
-  if (key === 'fav') return { svg: NAV_SVG.fav, text: clean.replace(/^⭐\s*/, '') };
-  if (key === 'recent') return { svg: NAV_SVG.recent, text: clean.replace(/^▶\s*/, '') };
-  if (key === 'radio') return { svg: NAV_SVG.radio, text: clean.replace(/^📻\s*/, '') };
-  const spaceIdx = clean.indexOf(' ');
-  if (spaceIdx > 0 && spaceIdx <= 6) {
-    const head = clean.slice(0, spaceIdx);
-    const tail = clean.slice(spaceIdx + 1).trim();
-    if (/[^\w\u0600-\u06FF]/.test(head) && tail) {
-      return { glyph: head, text: tail };
-    }
-  }
-  return { svg: NAV_SVG.tv, text: clean };
-}
-
-function updateStageTitle() {
-  if (!stageTitleEl) return;
-  if (viewMode === 'countries') {
-    stageTitleEl.textContent = S('countriesNav');
-    return;
-  }
-  if (searchQuery.trim().length >= 2) {
-    stageTitleEl.textContent = S('searchResults') + ' «' + searchQuery.trim() + '»';
-    return;
-  }
-  if (currentFeed === 'fav') {
-    stageTitleEl.textContent = splitNavIconAndText('fav', S('favChip')).text;
-    return;
-  }
-  if (currentFeed === 'recent') {
-    stageTitleEl.textContent = S('continueTitle');
-    return;
-  }
-  const found = feedList().find((f) => f.key === currentFeed);
-  if (found) {
-    const parts = splitNavIconAndText(found.key, found.label);
-    stageTitleEl.textContent = parts.glyph ? (parts.glyph + ' ' + parts.text) : parts.text;
-  }
-}
-
-function makeNavItem(f) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  const searching = searchQuery.trim().length >= 2;
-  let isActive = false;
-  if (f.key === '__search__') {
-    isActive = searching;
-  } else if (f.key === '__countries__') {
-    isActive = !searching && (viewMode === 'countries' || !isPrimarySidebarFeed(currentFeed));
-  } else {
-    isActive = !searching && viewMode === 'channels' && currentFeed === f.key;
-  }
-  b.className = 'chip' + (isActive ? ' active' : '');
-  const parts = splitNavIconAndText(f.key, f.label);
-  const inner = document.createElement('span');
-  inner.className = 'chip-inner';
-  const iconEl = document.createElement('span');
-  iconEl.className = 'chip-icon';
-  if (parts.svg) iconEl.innerHTML = parts.svg;
-  else iconEl.textContent = parts.glyph || '';
-  const textEl = document.createElement('span');
-  textEl.className = 'chip-label';
-  textEl.textContent = parts.text;
-  inner.appendChild(iconEl);
-  inner.appendChild(textEl);
-  b.appendChild(inner);
-  b._feedKey = f.key;
-  b.addEventListener('click', () => {
-    if (f.key === '__search__') {
-      setFocus('search', 0);
-      try { if (searchInput && searchInput.focus) searchInput.focus(); } catch (e) { /* stub */ }
-      return;
-    }
-    if (f.key === '__countries__') {
-      openCountriesView();
-      return;
-    }
-    selectFeed(f.key);
-  });
-  return b;
-}
-
-// Fixed non-scrolling sidebar: only 6 top-level modular items so every item
-// AND the bottom Language switcher fit simultaneously on 960x540dp with zero scroll.
 function renderChips() {
   chipsEl.innerHTML = '';
   chipEls = [];
-  const topItems = [
-    { key: '__search__', label: S('searchNav') },
-    { key: 'fas', label: S('fasLabel') },
-    { key: '__countries__', label: S('countriesNav') },
-    { key: 'radio', label: S('radioLabel') },
-  ];
-  topItems.forEach((f) => {
-    const b = makeNavItem(f);
+  const all = [{ key: 'fav', label: S('favChip') }]
+    .concat(watchHistory.length ? [{ key: 'recent', label: '▶ ' + S('continueTitle') }] : [])
+    .concat(feedList());
+  all.forEach((f) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (currentFeed === f.key ? ' active' : '');
+    b.textContent = f.label;
+    b._feedKey = f.key;
+    b.addEventListener('click', () => selectFeed(f.key));
     chipsEl.appendChild(b);
     chipEls.push(b);
   });
-
-  const divider = document.createElement('div');
-  divider.className = 'nav-divider';
-  divider.setAttribute('aria-hidden', 'true');
-  chipsEl.appendChild(divider);
-
-  const personalItems = [{ key: 'fav', label: S('favChip') }];
-  if (watchHistory.length) {
-    personalItems.push({ key: 'recent', label: '▶ ' + S('continueTitle') });
-  }
-  personalItems.forEach((f) => {
-    const b = makeNavItem(f);
-    chipsEl.appendChild(b);
-    chipEls.push(b);
-  });
-  updateStageTitle();
-}
-
-// Dedicated Countries Catalog component rendered in the main 4-column stage
-function renderCountriesGrid() {
-  if (!countriesGridEl) return;
-  countryItems = countryFeedList();
-  countriesGridEl.innerHTML = '';
-  countryEls = [];
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < countryItems.length; i++) {
-    const item = countryItems[i];
-    const parts = splitNavIconAndText(item.key, item.label);
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'country-tile' + (currentFeed === item.key ? ' active' : '');
-    btn.dataset.feed = item.key;
-    const flag = document.createElement('span');
-    flag.className = 'country-flag';
-    flag.setAttribute('aria-hidden', 'true');
-    flag.textContent = parts.glyph || '🌐';
-    const name = document.createElement('span');
-    name.className = 'country-name';
-    name.textContent = parts.text;
-    btn.appendChild(flag);
-    btn.appendChild(name);
-    btn.addEventListener('click', () => selectCountryFeed(item.key));
-    li.appendChild(btn);
-    frag.appendChild(li);
-    countryEls.push(btn);
-  }
-  countriesGridEl.appendChild(frag);
-  countEl.textContent = countriesCountText(countryItems.length);
-  updateStageTitle();
-}
-
-function openCountriesView() {
-  viewMode = 'countries';
-  if (gridEl) gridEl.hidden = true;
-  if (emptyEl) emptyEl.hidden = true;
-  if (countriesGridEl) countriesGridEl.hidden = false;
-  setStatus('');
-  renderChips();
-  renderCountriesGrid();
-  const activeIdx = Math.max(0, countryItems.findIndex((c) => c.key === currentFeed));
-  lastCountryIndex = activeIdx;
-  if (stageScrollEl) stageScrollEl.scrollTop = countriesScrollTop;
-  setFocus('countries', activeIdx);
-}
-
-function closeCountriesView() {
-  if (viewMode === 'countries' && stageScrollEl) {
-    countriesScrollTop = stageScrollEl.scrollTop;
-  }
-  viewMode = 'channels';
-  if (countriesGridEl) countriesGridEl.hidden = true;
-  if (gridEl) gridEl.hidden = false;
-}
-
-function selectCountryFeed(key) {
-  closeCountriesView();
-  selectFeed(key);
 }
 
 function playIcon() {
@@ -1347,7 +872,10 @@ function playIcon() {
   return s;
 }
 
-// Quality badge on the card artwork (same data.js helpers as the phone app).
+// Quality badge under the group/category line, small (Reza
+// 2026-12-13: beside the name it ate width and Persian names
+// broke mid-word — «ایران / ینتر...»). Same data.js helpers as
+// the phone app: probed quality.json wins, name marker is fallback.
 function qualityBadge(c) {
   const q = channelQuality(c);
   if (!q) return null;
@@ -1373,33 +901,19 @@ function makeTile(c) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'tile' + (currentChannel && currentChannel.id === c.id ? ' playing' : '');
-
-  const media = document.createElement('div');
-  media.className = 'tile-media';
+  const logoEl = c.logo ? document.createElement('img') : playIcon();
   if (c.logo) {
-    const wrap = document.createElement('div');
-    wrap.className = 'tile-logo-wrap';
-    const img = document.createElement('img');
-    img.className = 'tile-logo';
-    img.alt = displayChannelName(c);
-    img.loading = 'lazy';
-    img.referrerPolicy = 'no-referrer';
-    img.src = c.logo;
-    img.onerror = () => { wrap.replaceWith(playIcon()); };
-    wrap.appendChild(img);
-    media.appendChild(wrap);
-  } else {
-    media.appendChild(playIcon());
+    logoEl.className = 'tile-logo';
+    logoEl.alt = '';
+    logoEl.loading = 'lazy';
+    logoEl.src = c.logo;
+    logoEl.onerror = () => { logoEl.replaceWith(playIcon()); };
   }
-  const badge = qualityBadge(c);
-  if (badge) media.appendChild(badge);
-
   const body = document.createElement('div');
   body.className = 'tile-body';
   const name = document.createElement('div');
   name.className = 'tile-name';
   name.textContent = displayChannelName(c);
-  nameRow.appendChild(name);
   const group = document.createElement('div');
   group.className = 'tile-group';
   group.textContent = c.group || '';
@@ -1420,10 +934,13 @@ function makeTile(c) {
   if (c.tvgId) epg.dataset.tvgid = c.tvgId;
   epg.dataset.name = c.name;
   body.appendChild(epg);
-
+  // The layout lives in a <div> inside the <button>, NOT on the
+  // button itself: old TV browsers do not lay out flexbox correctly
+  // inside a <button> (the logo and the text collapse together no
+  // matter the gap/margin). A plain <div> flexes reliably.
   const inner = document.createElement('div');
   inner.className = 'tile-inner';
-  inner.appendChild(media);
+  inner.appendChild(logoEl);
   inner.appendChild(body);
   btn.appendChild(inner);
   btn.addEventListener('click', () => play(c));
@@ -1431,29 +948,20 @@ function makeTile(c) {
   return { li, btn };
 }
 
-function syncPlayingTileClass() {
-  const activeId = currentChannel ? currentChannel.id : '';
-  for (let i = 0; i < tileEls.length; i++) {
-    const c = channels[i];
-    if (tileEls[i] && tileEls[i].classList) {
-      tileEls[i].classList.toggle('playing', !!(c && activeId && c.id === activeId));
-    }
-  }
-}
-
 function appendRows(rows) {
-  const frag = document.createDocumentFragment();
   rows.forEach((c) => {
     const t = makeTile(c);
-    frag.appendChild(t.li);
+    gridEl.appendChild(t.li);
     tileEls.push(t.btn);
   });
-  gridEl.appendChild(frag);
 }
 
-// Skeleton placeholder tiles matching compact 4-column TV card geometry.
+// Skeleton placeholder tiles shown while a feed/search is loading:
+// same box and logo shape as a real .tile, so the grid does not
+// jump when the channels arrive. Plain <div>s (never in tileEls),
+// so D-pad focus is unaffected; aria-hidden, the status line
+// carries the loading text.
 function appendSkeletonTiles() {
-  const frag = document.createDocumentFragment();
   for (let i = 0; i < 12; i++) {
     const li = document.createElement('li');
     li.setAttribute('aria-hidden', 'true');
@@ -1461,11 +969,8 @@ function appendSkeletonTiles() {
     tile.className = 'tile skel-tile';
     const inner = document.createElement('div');
     inner.className = 'tile-inner';
-    const media = document.createElement('div');
-    media.className = 'skel-media';
     const logo = document.createElement('div');
     logo.className = 'skel skel-logo';
-    media.appendChild(logo);
     const body = document.createElement('div');
     body.className = 'tile-body';
     const line1 = document.createElement('div');
@@ -1474,30 +979,30 @@ function appendSkeletonTiles() {
     line2.className = 'skel skel-line skel-w35';
     body.appendChild(line1);
     body.appendChild(line2);
-    inner.appendChild(media);
+    inner.appendChild(logo);
     inner.appendChild(body);
     tile.appendChild(inner);
     li.appendChild(tile);
-    frag.appendChild(li);
+    gridEl.appendChild(li);
   }
-  gridEl.appendChild(frag);
 }
 
 function renderGrid() {
-  if (viewMode === 'countries') return;
   const phase = searchQuery.trim().length >= 2 ? searchPhase : feedPhase;
   gridEl.innerHTML = '';
   tileEls = [];
+  // «چیزی پیدا نشد» is only for a finished, genuinely empty grid —
+  // never while loading (skeleton instead) or after a load error
+  // (the status line already explains).
   emptyEl.hidden = channels.length !== 0 || phase !== 'ready';
   gridEl.setAttribute('aria-busy', phase === 'loading' ? 'true' : 'false');
   countEl.textContent = channels.length ? countText(channels.length) : '';
-  updateStageTitle();
   renderedCount = Math.min(PAGE_SIZE, channels.length);
   hasMore = renderedCount < channels.length;
   if (phase === 'loading' && channels.length === 0) appendSkeletonTiles();
   else appendRows(channels.slice(0, renderedCount));
   fillEpgLines();
-  renderFocus({ skipScroll: true });
+  renderFocus();
 }
 
 function loadMoreRows() {
@@ -1511,11 +1016,7 @@ function loadMoreRows() {
 
 function selectFeed(key) {
   if (!key) return;
-  closeCountriesView();
   currentFeed = key;
-  savedStageScrollTop = 0;
-  lastGridIndex = 0;
-  if (stageScrollEl) stageScrollEl.scrollTop = 0;
   // Selecting a feed ends any active search (same as the phone
   // app's chip click), so the grid phase tracks the feed load.
   searchQuery = '';
@@ -1591,12 +1092,11 @@ try {
 
 function pushHistory(c) {
   try {
-    const hadHistory = watchHistory.length > 0;
     watchHistory = watchHistory.filter((x) => x.url !== c.url);
     watchHistory.unshift({ id: c.id, feed: c.feed, name: c.name, logo: c.logo || '', group: c.group || '', url: c.url, tvgId: c.tvgId || null, embed: c.embed || null, ts: Date.now() });
     if (watchHistory.length > HIST_CAP) watchHistory.length = HIST_CAP;
     try { localStorage.setItem(HIST_KEY, JSON.stringify(watchHistory)); } catch (e) { /* storage unavailable */ }
-    if (!hadHistory) renderChips();
+    renderChips();
   } catch (e) { /* history must never break playback */ }
 }
 
@@ -1616,52 +1116,9 @@ function releaseWakeLock() {
   try { if (wakeLock) wakeLock.release(); } catch (e) { /* already gone */ }
   wakeLock = null;
 }
-video.addEventListener('loadstart', () => {
-  if (playerOpen && !nativePlaying) setTvSpinner(true, 'connecting');
-});
-video.addEventListener('playing', () => {
-  acquireWakeLock();
-  tvPaused = false;
-  hasRenderedFrame = true;
-  setTvSpinner(false);
-  hideTvError();
-  syncPlayPauseBtn();
-});
-video.addEventListener('canplay', () => {
-  if (playerOpen && !nativePlaying && !video.paused && video.readyState >= 3) {
-    hasRenderedFrame = true;
-    setTvSpinner(false);
-  }
-});
-video.addEventListener('timeupdate', () => {
-  if (playerOpen && !nativePlaying && !hasRenderedFrame && video.readyState >= 2 && !video.paused) {
-    hasRenderedFrame = true;
-    setTvSpinner(false);
-  }
-});
-video.addEventListener('waiting', () => {
-  if (playerOpen && !nativePlaying && currentChannel) {
-    setTvSpinner(true, hasRenderedFrame ? 'buffering' : 'connecting');
-  }
-});
-video.addEventListener('stalled', () => {
-  if (playerOpen && !nativePlaying && currentChannel && !video.paused) {
-    setTvSpinner(true, hasRenderedFrame ? 'buffering' : 'connecting');
-  }
-});
-video.addEventListener('pause', () => {
-  releaseWakeLock();
-  if (playerOpen && !nativePlaying) {
-    tvPaused = true;
-    setTvSpinner(false);
-    syncPlayPauseBtn();
-    showPlayerHud(false);
-  }
-});
-video.addEventListener('ended', () => {
-  releaseWakeLock();
-  setTvSpinner(false);
-});
+video.addEventListener('playing', () => { acquireWakeLock(); });
+video.addEventListener('pause', () => { releaseWakeLock(); });
+video.addEventListener('ended', () => { releaseWakeLock(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !video.paused && currentChannel) acquireWakeLock();
 });
@@ -1713,14 +1170,12 @@ function cycleSleep() {
 }
 if (sleepBtn) sleepBtn.addEventListener('click', cycleSleep);
 
-// Radio stations have no picture: show logo + name + live equalizer over the video.
+// Radio stations have no picture: show logo + name over the video.
 function updateAudioOverlay(c) {
   if (!audioOverlay) return;
   if (c && c.feed === 'radio') {
     if (audioName) audioName.textContent = displayChannelName(c);
-    if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
     if (audioLogo) {
-      audioLogo.onerror = () => { audioLogo.hidden = true; };
       if (c.logo) { audioLogo.src = c.logo; audioLogo.hidden = false; }
       else audioLogo.hidden = true;
     }
@@ -1728,7 +1183,6 @@ function updateAudioOverlay(c) {
   } else {
     audioOverlay.hidden = true;
   }
-  syncAspectBtn();
 }
 
 
@@ -1956,145 +1410,40 @@ function hideEmbedPlayer() {
   video.hidden = false;
 }
 
+let nativePlaying = false;
+function hasNativePlayer() {
+  return typeof window !== 'undefined' && !!window.NativeTv && window.NativeTv.isNative();
+}
+
 // Full reset before every channel switch (same reason as the phone
 // app: a failed load leaves the <video> element in an error state
 // and every later play() rejects until the element is reset).
-function setTvSpinner(on, mode) {
-  if (!tvSpinner) return;
-  if (on && tvSpinnerText) {
-    tvSpinnerText.textContent = mode === 'buffering' ? S('buffering') : S('connecting');
-  }
-  tvSpinner.hidden = !on;
-}
-
-function hideTvError() {
-  if (tvErrorCard) tvErrorCard.hidden = true;
-}
-
-function showTvError(msg) {
-  setTvSpinner(false);
-  if (tvErrorTitle) tvErrorTitle.textContent = currentChannel ? displayChannelName(currentChannel) : S('brandTitle');
-  if (tvErrorMsg) tvErrorMsg.textContent = msg || S('playFailShort');
-  if (errRetryBtn) errRetryBtn.textContent = S('retryLabel');
-  if (errAltBtn) errAltBtn.textContent = S('altShort');
-  if (errBackBtn) errBackBtn.textContent = S('back');
-  if (tvErrorCard) tvErrorCard.hidden = false;
-}
-
-function hideZapOsd() {
-  if (zapTimer) { clearTimeout(zapTimer); zapTimer = null; }
-  if (zapOsd) zapOsd.hidden = true;
-}
-
-function showZapOsd(channel, numIndex) {
-  if (!zapOsd || !channel) return;
-  if (zapTimer) { clearTimeout(zapTimer); zapTimer = null; }
-  if (zapNum) zapNum.textContent = numIndex > 0 ? '#' + numIndex : '';
-  if (zapName) zapName.textContent = displayChannelName(channel);
-  zapOsd.hidden = false;
-  zapTimer = setTimeout(() => { if (zapOsd) zapOsd.hidden = true; }, 2400);
-}
-
-function syncPlayPauseBtn() {
-  if (!playPauseBtn) return;
-  playPauseBtn.textContent = tvPaused ? '▶' : '⏸';
-  playPauseBtn.setAttribute('aria-label', tvPaused ? S('playLabel') : S('pauseLabel'));
-}
-
-function toggleTvPlayPause() {
-  if (!playerOpen || !currentChannel) return;
-  if (hasNativePlayer() && nativePlaying) {
-    tvPaused = !tvPaused;
-    window.NativeTv.togglePlayPause();
-  } else {
-    if (video.paused) {
-      tvPaused = false;
-      video.play().catch(() => {});
-    } else {
-      tvPaused = true;
-      video.pause();
-    }
-  }
-  syncPlayPauseBtn();
-  showPlayerHud(!tvPaused);
-}
-
-function syncAspectBtn() {
-  if (!aspectBtn) return;
-  const mode = ASPECT_MODES[aspectIdx];
-  const label = mode === 'zoom' ? S('aspectZoom') : (mode === 'fill' ? S('aspectFill') : S('aspectFit'));
-  aspectBtn.textContent = label;
-  aspectBtn.setAttribute('aria-label', S('aspectLabel') + ': ' + label);
-  aspectBtn.hidden = !!(currentChannel && currentChannel.feed === 'radio');
-}
-
-function applyAspectMode() {
-  const mode = ASPECT_MODES[aspectIdx];
-  const cssFit = mode === 'zoom' ? 'cover' : (mode === 'fill' ? 'fill' : 'contain');
-  if (video) video.style.objectFit = cssFit;
-  if (hasNativePlayer()) window.NativeTv.setResizeMode(mode);
-  syncAspectBtn();
-}
-
-function cycleAspectMode() {
-  aspectIdx = (aspectIdx + 1) % ASPECT_MODES.length;
-  applyAspectMode();
-}
-
 function resetPlayer() {
+  clearNativeAttempt();
+  // Detach the previous load's handlers before touching the
+  // element, so an error queued by the reset cannot be delivered
+  // to the next channel as its own failure.
+  invalidateActiveLoad();
+  hideEmbedPlayer();
   nativePlaying = false;
-  tvPaused = false;
-  setTvSpinner(false);
-  hideTvError();
-  syncPlayPauseBtn();
-  try { document.documentElement.classList.remove('native-playing'); } catch (e) { /* ignore */ }
+  try {
+    if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
+      document.documentElement.classList.remove('native-playing');
+    }
+  } catch (e) { /* stub */ }
   if (hasNativePlayer()) {
     window.NativeTv.stop();
   }
-  const prevOnErr = video.onerror;
-  video.onerror = null;
   try { video.pause(); } catch (e) { /* already paused */ }
   if (hls) { try { hls.destroy(); } catch (e) { /* already dead */ } hls = null; }
   video.removeAttribute('src');
   video.load();
-  if (playerOpen) video.onerror = prevOnErr;
-}
-
-const HUD_HIDE_MS = 4000;
-let hudHidden = false;
-let hudTimer = null;
-let playerErrorPinned = false;
-
-function clearHudTimer() {
-  if (hudTimer) {
-    clearTimeout(hudTimer);
-    hudTimer = null;
-  }
-}
-
-function hidePlayerHud() {
-  clearHudTimer();
-  if (!playerOpen || playerErrorPinned || tvPaused) return;
-  if (currentChannel && currentChannel.feed === 'radio') return;
-  hudHidden = true;
-  if (playerOverlay && playerOverlay.classList) playerOverlay.classList.add('hud-hidden');
-}
-
-function showPlayerHud(autoHide = true) {
-  clearHudTimer();
-  hudHidden = false;
-  if (playerOverlay && playerOverlay.classList) playerOverlay.classList.remove('hud-hidden');
-  if (playerOpen && autoHide && !playerErrorPinned && !tvPaused && !(currentChannel && currentChannel.feed === 'radio')) {
-    hudTimer = setTimeout(() => hidePlayerHud(), HUD_HIDE_MS);
-  }
 }
 
 function openPlayer() {
   playerOpen = true;
-  playerErrorPinned = false;
-  hideTvError();
+  resetFullscreenState();
   playerOverlay.hidden = false;
-  showPlayerHud(true);
 }
 
 // --- Fullscreen (top-right ⛶, mirror of the top-left ✕) ---
@@ -2224,6 +1573,13 @@ function tryFullscreenRequest(el, gen, next) {
 
 function toggleFullscreen() {
   if (isFullscreen()) { exitFullscreen(); return; }
+  // When Media3 ExoPlayer is rendering natively behind the transparent
+  // WebView, the video is already full-bleed across the TV screen —
+  // toggle pseudo-fullscreen directly to hide/show controls cleanly.
+  if (hasNativePlayer() && nativePlaying) {
+    enterPseudoFullscreen();
+    return;
+  }
   if (fsPending) {
     // Second press while a request is in flight cancels it.
     fsAttempt++;
@@ -2256,30 +1612,38 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 
 function exitPlayer() {
   if (!playerOpen) return;
-  playSeq++;
-  currentFail = null;
-  video.onplaying = null;
-  video.onerror = null;
-  clearHudTimer();
-  hideZapOsd();
-  setTvSpinner(false);
-  hideTvError();
-  hudHidden = false;
-  playerErrorPinned = false;
-  tvPaused = false;
-  hasRenderedFrame = false;
-  if (playerOverlay && playerOverlay.classList) playerOverlay.classList.remove('hud-hidden');
+  if (isRealFullscreen()) exitFullscreen();
+  resetFullscreenState();
   playerOpen = false;
   resetPlayer();
   if (audioOverlay) audioOverlay.hidden = true;
   playerOverlay.hidden = true;
   altBtn.hidden = true;
   setPlayerStatus('');
-  lastGridIndex = Math.max(0, Math.min(lastGridIndex, Math.max(0, tileEls.length - 1)));
-  // Restore exact browse scroll position without rebuilding the channel grid!
-  if (stageScrollEl) stageScrollEl.scrollTop = savedStageScrollTop;
-  const zappedAway = lastGridIndex !== openedGridIndex;
-  setFocus('grid', lastGridIndex, { skipScroll: !zappedAway });
+  // Return to the channel that was playing: renderGrid() in play()
+  // reset pagination to the first page, so expand rows until the
+  // tile exists again instead of clamping focus to some other tile
+  // (Reza's TV, 2026-12-13: ✕ landed elsewhere in the list).
+  while (renderedCount <= lastGridIndex && hasMore) loadMoreRows();
+  lastGridIndex = Math.max(0, Math.min(lastGridIndex, tileEls.length - 1));
+  setFocus('grid', lastGridIndex);
+  // Restore the exact scroll position from before the player opened
+  // (the focused tile was visible there); scrollIntoView in
+  // renderFocus already brought it on screen as a fallback.
+  try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, returnScrollY); } catch (e) { /* stub */ }
+}
+
+// Android hardware/remote Back (Capacitor shell): MainActivity asks
+// the page first; return true when a step back was taken (player ->
+// grid, search -> feed), false at the root so Android exits the app.
+if (typeof window !== 'undefined') {
+  window.__mahvarehHandleBack = function () {
+    if (langMenuOpen) { closeLangMenu(); return true; }
+    if (playerOpen && isFullscreen()) { exitFullscreen(); return true; }
+    if (playerOpen) { exitPlayer(); return true; }
+    if (searchQuery) { clearSearch(); return true; }
+    return false;
+  };
 }
 
 // --- Playback quality (variant URLs — works on every player) ---
@@ -2380,6 +1744,7 @@ async function fetchQualityLevels(masterUrl, seq) {
     if (seq !== playSeq) return; // stale: the user already switched channel
     qualityLevels = parseMasterPlaylist(text, masterUrl);
   } catch (e) {
+    if (seq !== playSeq) return;
     qualityLevels = [];
   }
   if (seq === playSeq) updateQualityBtn();
@@ -2448,9 +1813,14 @@ function beginLoad(url, seq, nativeSrc) {
 // Shared by play() (the master URL) and cycleQuality() (a variant
 // URL, or the master URL for Auto).
 function loadStream(url, seq) {
+  clearNativeAttempt();
   if (hasNativePlayer()) {
     nativePlaying = true;
-    try { document.documentElement.classList.add('native-playing'); } catch (e) { /* ignore */ }
+    try {
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
+        document.documentElement.classList.add('native-playing');
+      }
+    } catch (e) { /* stub */ }
     const isRadio = !!(currentChannel && currentChannel.feed === 'radio');
     window.NativeTv.play({
       url,
@@ -2543,36 +1913,36 @@ function cycleQuality() {
 
 function play(c, keepTried) {
   const seq = ++playSeq;
-  const idxInGrid = channels.findIndex((x) => x.id === c.id);
-  const resolvedIdx = idxInGrid >= 0 ? idxInGrid : lastGridIndex;
-  if (!playerOpen) {
-    savedStageScrollTop = stageScrollEl ? stageScrollEl.scrollTop : 0;
-    openedGridIndex = resolvedIdx;
-  }
   currentChannel = c;
-  lastGridIndex = Math.max(0, resolvedIdx);
-  hasRenderedFrame = false;
+  if (!keepTried) {
+    // Fresh play from the grid: remember where to return on exit.
+    // «منبع دیگه» (keepTried) must NOT overwrite this — the alternate
+    // may not even be in the current list, and exit must land back
+    // on the tile the user originally picked.
+    const idx = channels.indexOf(c) >= 0 ? channels.indexOf(c)
+      : channels.findIndex((x) => x.url === c.url);
+    if (idx >= 0) lastGridIndex = idx;
+    try { returnScrollY = (typeof window !== 'undefined' && window.scrollY) || 0; } catch (e) { returnScrollY = 0; }
+  }
   if (keepTried) triedUrls.add(c.url);
   else triedUrls = new Set([c.url]);
   altBtn.hidden = true;
   npNameEl.textContent = displayChannelName(c);
   npGroupEl.textContent = c.group || '';
-  const sepEl = document.querySelector('.np-sep');
-  if (sepEl) sepEl.hidden = !c.group;
   favBtn.textContent = favorites.has(c.id) ? '★' : '☆';
   favBtn.classList.toggle('fav', favorites.has(c.id));
   openPlayer();
   pushHistory(c);
   updateAudioOverlay(c);
   updateNpEpg(c);
-  setPlayerStatus(S('connecting'));
+  setPlayerStatus(S('playing'));
+  // Reset quality BEFORE computing Back's index: hiding the quality
+  // button shrinks playerBtns(), and an index taken before the reset
+  // would land on the wrong button.
   resetQuality();
   setFocus('player', playerBtns().indexOf(backBtn)); // default focus: Back
-  // Update active playing indicator in-place without rebuilding DOM or resetting scroll!
-  syncPlayingTileClass();
+  renderGrid();
   resetPlayer();
-  setTvSpinner(true, 'connecting');
-  applyAspectMode();
   const url = c.url;
   const isHls = url.toLowerCase().includes('.m3u8');
   // Dormant iframe embed: the network's official player page owns
@@ -2587,34 +1957,31 @@ function play(c, keepTried) {
   }
   let failed = false;
   const fail = (msg) => {
-    if (seq !== playSeq || !playerOpen) return;
-    playerErrorPinned = true;
-    showTvError(msg);
-    showPlayerHud(false);
+    if (seq !== playSeq || failed) return;
+    failed = true;
+    clearNativeAttempt();
     setPlayerStatus(msg, true);
+    // On failure only: show «منبع دیگه» and focus it, so OK tries
+    // another source for the same channel.
     altBtn.hidden = false;
     setFocus('player', playerBtns().indexOf(altBtn));
   };
   currentFail = fail;
-  loadStream(url, seq);
-  if (isHls) fetchQualityLevels(url, seq);
-  video.onplaying = () => {
-    if (seq !== playSeq || !playerOpen) return;
-    playerErrorPinned = false;
-    tvPaused = false;
-    hasRenderedFrame = true;
-    setTvSpinner(false);
-    hideTvError();
+  currentPlaying = () => {
+    if (seq !== playSeq) return;
+    failed = false;
     altBtn.hidden = true;
-    syncPlayPauseBtn();
     setPlayerStatus(S('nowPlaying') + c.name);
     setFocus('player', playerBtns().indexOf(backBtn));
-    showPlayerHud(true);
   };
-  video.onerror = () => {
-    if (seq !== playSeq || !playerOpen) return;
-    fail(S('playFail'));
-  };
+  // Handlers are installed inside loadStream (beginLoad), before
+  // the resource is assigned.
+  loadStream(url, seq);
+  // Learn the stream's quality variants in the background (the
+  // button appears once the master playlist answers, if it has 2+
+  // variants). Non-HLS URLs have no master playlist to parse, and a
+  // no-CORS master playlist can never be fetched — skip both.
+  if (isHls && !isNoCorsUrl(url)) fetchQualityLevels(url, seq);
 }
 
 // Client-side search across ALL feeds (same as the phone app).
@@ -2679,16 +2046,13 @@ async function runSearch(q) {
   if (searchClearBtn) searchClearBtn.hidden = query.length === 0;
   if (query.length < 2) {
     searchPhase = 'ready';
-    if (searchQuery === '') {
-      if (viewMode === 'countries') renderCountriesGrid();
-      else loadFeed();
-    }
+    if (searchQuery === '') loadFeed();
     return;
   }
-  closeCountriesView();
-  renderChips();
   setStatus(S('searching'));
   searchPhase = 'loading';
+  // Only re-render when the grid is empty (skeleton replaces the
+  // empty text); with tiles on screen they stay until results land.
   if (channels.length === 0) renderGrid();
   const results = await searchAllClient(query);
   if (seq !== searchSeq) return; // a newer search superseded this one
@@ -2755,11 +2119,6 @@ async function tryAlternate() {
 }
 
 altBtn.addEventListener('click', () => { tryAlternate(); });
-if (playPauseBtn) playPauseBtn.addEventListener('click', () => { toggleTvPlayPause(); });
-if (aspectBtn) aspectBtn.addEventListener('click', () => { cycleAspectMode(); showPlayerHud(true); });
-if (errRetryBtn) errRetryBtn.addEventListener('click', () => { if (currentChannel) play(currentChannel, true); });
-if (errAltBtn) errAltBtn.addEventListener('click', () => { tryAlternate(); });
-if (errBackBtn) errBackBtn.addEventListener('click', () => { exitPlayer(); });
 favBtn.addEventListener('click', () => { if (currentChannel) toggleFav(currentChannel); });
 qualityBtn.addEventListener('click', () => { cycleQuality(); });
 backBtn.addEventListener('click', () => { exitPlayer(); });
@@ -2779,17 +2138,6 @@ if (langMenu) {
     if (e && e.target === langMenu) closeLangMenu();
   });
 }
-if (langBtn) {
-  langBtn.addEventListener('click', () => {
-    if (langModalOpen) closeLangModal();
-    else openLangModal();
-  });
-}
-if (langModal) {
-  langModal.addEventListener('click', (ev) => {
-    if (ev.target === langModal) closeLangModal();
-  });
-}
 
 function detectLang() {
   try {
@@ -2799,131 +2147,70 @@ function detectLang() {
   return 'fa';
 }
 
-function zapChannel(delta) {
-  if (!channels.length) return;
-  const nextIdx = (lastGridIndex + delta + channels.length) % channels.length;
-  const next = channels[nextIdx];
-  if (next) {
-    play(next);
-    showZapOsd(next, nextIdx + 1);
-  }
-}
-
-if (playerOverlay) {
-  playerOverlay.addEventListener('pointerdown', () => {
-    if (playerOpen) showPlayerHud(true);
-  });
-  playerOverlay.addEventListener('mousemove', () => {
-    if (playerOpen && hudHidden) showPlayerHud(true);
-  });
-}
-
-function bindNativeTvEvents() {
-  if (!hasNativePlayer()) return;
-  const markNativePlaying = () => {
-    playerErrorPinned = false;
-    tvPaused = false;
-    setTvSpinner(false);
-    hideTvError();
-    altBtn.hidden = true;
-    syncPlayPauseBtn();
-    setPlayerStatus(S('nowPlaying') + currentChannel.name);
-    setFocus('player', playerBtns().indexOf(backBtn));
-    showPlayerHud(true);
-  };
-  window.NativeTv.on('firstFrame', () => {
-    if (!currentChannel || !nativePlaying) return;
-    hasRenderedFrame = true;
-    markNativePlaying();
-  });
-  window.NativeTv.on('stateChange', (ev) => {
-    if (!currentChannel || !nativePlaying) return;
+function setupNativeBridge() {
+  if (typeof window === 'undefined' || !window.NativeTv) return;
+  window.NativeTv.on('state', (ev) => {
+    if (!nativePlaying || !playerOpen || !currentChannel) return;
     if (ev && ev.state === 'playing') {
-      if (hasRenderedFrame || currentChannel.feed === 'radio') {
-        markNativePlaying();
-      } else {
-        // Video stream reached STATE_READY; wait cleanly for firstFrame to dismiss spinner
-        playerErrorPinned = false;
-        tvPaused = false;
-        hideTvError();
-        syncPlayPauseBtn();
-      }
-    } else if (ev && ev.state === 'paused') {
-      tvPaused = true;
-      setTvSpinner(false);
-      syncPlayPauseBtn();
-      showPlayerHud(false);
+      if (currentPlaying) currentPlaying();
     } else if (ev && ev.state === 'buffering') {
-      setTvSpinner(true, hasRenderedFrame ? 'buffering' : 'connecting');
-      setPlayerStatus(hasRenderedFrame ? S('buffering') : S('connecting'));
-      showPlayerHud(false);
+      setPlayerStatus(S('playing'));
     }
   });
+  window.NativeTv.on('firstFrame', () => {
+    if (!nativePlaying || !playerOpen || !currentChannel) return;
+    if (currentPlaying) currentPlaying();
+  });
   window.NativeTv.on('tracks', (ev) => {
-    if (!currentChannel || !nativePlaying) return;
-    const levels = (ev && Array.isArray(ev.levels)) ? ev.levels : [];
+    if (!nativePlaying || !playerOpen || !ev || !Array.isArray(ev.levels)) return;
+    const levels = ev.levels
+      .filter((l) => l && Number(l.height) > 0)
+      .map((l) => ({ height: Number(l.height), url: currentChannel ? currentChannel.url : '' }))
+      .sort((a, b) => b.height - a.height);
     if (levels.length > 1) {
-      qualityLevels = levels
-        .filter((l) => l && Number(l.height) > 0)
-        .map((l) => ({ height: Number(l.height), url: currentChannel.url }))
-        .sort((a, b) => b.height - a.height);
-      qualitySel = 0;
+      qualityLevels = levels;
+      if (qualitySel > qualityLevels.length) qualitySel = 0;
       updateQualityBtn();
     }
   });
   window.NativeTv.on('error', () => {
+    if (!nativePlaying || !playerOpen) return;
     if (currentFail) currentFail(S('playFail'));
   });
   window.NativeTv.on('remoteKey', (ev) => {
-    const domKey = window.NativeTv.mapRemoteKeyToDomKey(ev && ev.key);
-    if (!domKey) return;
-    if (domKey === 'ChannelUp') {
-      if (playerOpen) zapChannel(1);
-      return;
-    }
-    if (domKey === 'ChannelDown') {
-      if (playerOpen) zapChannel(-1);
-      return;
-    }
-    if (domKey === 'MediaPlayPause') {
-      if (playerOpen) toggleTvPlayPause();
-      return;
-    }
-    if (domKey === 'MediaPlay') {
-      if (playerOpen) {
-        tvPaused = false;
-        window.NativeTv.resume();
-        syncPlayPauseBtn();
-        showPlayerHud(true);
+    if (!ev || !ev.key) return;
+    if (ev.key === 'CHANNEL_UP' || ev.key === 'CHANNEL_DOWN') {
+      if (!playerOpen || !channels.length) return;
+      const step = ev.key === 'CHANNEL_UP' ? 1 : -1;
+      const curIdx = currentChannel ? channels.findIndex((x) => x.url === currentChannel.url) : lastGridIndex;
+      const nextIdx = ((curIdx >= 0 ? curIdx : 0) + step + channels.length) % channels.length;
+      if (channels[nextIdx]) {
+        lastGridIndex = nextIdx;
+        play(channels[nextIdx]);
       }
-      return;
+    } else if (ev.key === 'MEDIA_PLAY_PAUSE' && playerOpen && nativePlaying) {
+      window.NativeTv.togglePlayPause();
+    } else if (ev.key === 'MEDIA_PAUSE' && playerOpen && nativePlaying) {
+      window.NativeTv.pause();
+    } else if (ev.key === 'MEDIA_PLAY' && playerOpen && nativePlaying) {
+      window.NativeTv.resume();
+    } else if (ev.key === 'MEDIA_STOP' && playerOpen) {
+      exitPlayer();
     }
-    if (domKey === 'MediaPause') {
-      if (playerOpen) {
-        tvPaused = true;
-        window.NativeTv.pause();
-        syncPlayPauseBtn();
-        showPlayerHud(false);
-      }
-      return;
-    }
-    if (domKey === 'MediaStop') {
-      if (playerOpen) exitPlayer();
-      return;
-    }
-    onKey({ key: domKey, type: 'native', preventDefault() {} });
   });
 }
 
 (async function init() {
-  if (typeof window !== 'undefined' && window.NativeTv && typeof window.NativeTv.init === 'function') {
-    await window.NativeTv.init();
-    bindNativeTvEvents();
-  }
+  // Always start at the very top (header whole), never restored
+  // mid-page by the WebView.
+  try { if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0); } catch (e) { /* stub */ }
   applyLang(detectLang());
-  if (!clockTimer) clockTimer = setInterval(updateTvClock, 15000);
   sendEvent('app_open');
   if (searchClearBtn) searchClearBtn.hidden = true;
+  if (typeof window !== 'undefined' && window.NativeTv) {
+    setupNativeBridge();
+    try { await window.NativeTv.init(); } catch (e) { /* web fallback */ }
+  }
   await Promise.all([loadHidden(), loadQualityMap()]);
   loadFavorites();
   renderChips();

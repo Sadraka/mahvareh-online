@@ -11,11 +11,35 @@
 /* Vazirmatn fallback, bundled locally (OFL, fonts/OFL.txt): if the
    Worker fonts fail to load (offline APK, filtered host), Persian
    text falls back to Vazirmatn instead of a system font. */
+/* Static weights FIRST: old TV WebViews (pre-variable-font
+   Chromium) reject format('woff2-variations') and the 100-900
+   weight-range syntax, so a variable-only face never loads there
+   (Reza's Panoramic TV, 2026-12-13: generic system font). Static
+   woff2 (Chrome 36+) with a ttf fallback loads everywhere. */
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('fonts/vazirmatn-vf.woff2') format('woff2-variations');
-  font-weight: 100 900;
+  src: url('fonts/vazirmatn-regular.woff2') format('woff2'),
+       url('fonts/vazirmatn-regular.ttf') format('truetype');
+  font-weight: 400;
   font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn-bold.woff2') format('woff2'),
+       url('fonts/vazirmatn-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+/* Modern engines that understand variable fonts get the variable
+   file (declared last so it wins the tie); older ones skip this
+   block and keep the static faces above. */
+@supports (font-variation-settings: 'wght' 400) {
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('fonts/vazirmatn-vf.woff2') format('woff2-variations');
+    font-weight: 100 900;
+    font-display: swap;
+  }
 }
 @font-face {
   font-family: 'SiteHeadings';

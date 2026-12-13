@@ -14,11 +14,35 @@
    Worker fonts fail to load (offline APK, filtered host), Persian
    text falls back to Vazirmatn instead of a system font. It sits
    after SiteBody/SiteHeadings in every stack below. */
+/* Static weights FIRST: old TV WebViews (pre-variable-font
+   Chromium) reject format('woff2-variations') and the 100-900
+   weight-range syntax, so a variable-only face never loads there
+   (Reza's Panoramic TV, 2026-12-13: generic system font). Static
+   woff2 (Chrome 36+) with a ttf fallback loads everywhere. */
 @font-face {
   font-family: 'Vazirmatn';
-  src: url('fonts/vazirmatn-vf.woff2') format('woff2-variations');
-  font-weight: 100 900;
+  src: url('fonts/vazirmatn-regular.woff2') format('woff2'),
+       url('fonts/vazirmatn-regular.ttf') format('truetype');
+  font-weight: 400;
   font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn-bold.woff2') format('woff2'),
+       url('fonts/vazirmatn-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+/* Modern engines that understand variable fonts get the variable
+   file (declared last so it wins the tie); older ones skip this
+   block and keep the static faces above. */
+@supports (font-variation-settings: 'wght' 400) {
+  @font-face {
+    font-family: 'Vazirmatn';
+    src: url('fonts/vazirmatn-vf.woff2') format('woff2-variations');
+    font-weight: 100 900;
+    font-display: swap;
+  }
 }
 @font-face {
   font-family: 'SiteHeadings';
@@ -249,7 +273,7 @@ body {
    below the visible area — this button is the always-visible way
    out. It sits 32px in from the edges (overscan-safe) and is part
    of the D-pad player zone. */
-.player-exit {
+.player-exit, .player-fullscreen {
   position: absolute; top: 48px; left: 48px; z-index: 10;
   width: 72px; height: 72px; border-radius: 50%;
   border: 3px solid rgba(255, 255, 255, 0.6);
@@ -261,7 +285,12 @@ body {
   outline: none;
   display: flex; align-items: center; justify-content: center;
 }
-.player-exit.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.08); }
+.player-exit.focused, .player-fullscreen.focused { border-color: var(--focus); box-shadow: 0 0 0 4px var(--focus-glow); transform: scale(1.08); }
+/* Fullscreen toggle: mirror of the exit ✕ — top-RIGHT corner, same
+   row, same overscan-safe 48px inset (Reza, 2026-12-13). Physical
+   right, not inline-end, so it stays right in RTL and LTR alike. */
+.player-fullscreen { left: auto; right: 48px; }
+.player-fullscreen.is-fullscreen { background: rgba(255, 0, 0, 0.75); }
 .player-bar {
   display: flex; align-items: center;
   flex: 0 0 auto;

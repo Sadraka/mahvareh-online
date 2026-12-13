@@ -71,6 +71,7 @@ const I18N = {
     qualityAuto: 'خودکار',
     continueTitle: 'ادامه‌ی تماشا',
     sleepLabel: 'تایمر خواب',
+    fullscreenLabel: 'تمام‌صفحه',
     sleepOff: 'خاموش',
     sleepDone: 'تایمر خواب تموم شد — پخش متوقف شد.',
     radioLabel: '📻 رادیو',
@@ -103,6 +104,7 @@ const I18N = {
     qualityAuto: 'Auto',
     continueTitle: 'Continue watching',
     sleepLabel: 'Sleep timer',
+    fullscreenLabel: 'Fullscreen',
     sleepOff: 'Off',
     sleepDone: 'Sleep timer finished — playback stopped.',
     radioLabel: '📻 Radio',
@@ -135,6 +137,7 @@ const I18N = {
     qualityAuto: '自动',
     continueTitle: '继续观看',
     sleepLabel: '睡眠定时',
+    fullscreenLabel: '全屏',
     sleepOff: '关闭',
     sleepDone: '睡眠定时结束——已停止播放。',
     radioLabel: '📻 广播',
@@ -167,6 +170,7 @@ const I18N = {
     qualityAuto: 'تلقائي',
     continueTitle: 'متابعة المشاهدة',
     sleepLabel: 'مؤقت النوم',
+    fullscreenLabel: 'ملء الشاشة',
     sleepOff: 'إيقاف',
     sleepDone: 'انتهى مؤقت النوم — توقف التشغيل.',
     radioLabel: '📻 راديو',
@@ -199,6 +203,7 @@ const I18N = {
     qualityAuto: 'Авто',
     continueTitle: 'Продолжить просмотр',
     sleepLabel: 'Таймер сна',
+    fullscreenLabel: 'Во весь экран',
     sleepOff: 'Выкл',
     sleepDone: 'Таймер сна завершён — воспроизведение остановлено.',
     radioLabel: '📻 Радио',
@@ -264,6 +269,7 @@ const favBtn = document.getElementById('favBtn');
 const qualityBtn = document.getElementById('qualityBtn');
 const backBtn = document.getElementById('backBtn');
 const exitBtn = document.getElementById('exitBtn');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
 const sleepBtn = document.getElementById('sleepBtn');
 const npEpgEl = document.getElementById('npEpg');
 const audioOverlay = document.getElementById('audioOverlay');
@@ -346,17 +352,20 @@ let chipEls = [];
 let tileEls = [];
 
 function playerBtns() {
-  const out = [];
-  if (!altBtn.hidden) out.push(altBtn);
-  out.push(favBtn);
-  if (qualityBtn && !qualityBtn.hidden) out.push(qualityBtn);
-  out.push(backBtn);
-  if (sleepBtn) out.push(sleepBtn);
-  // The floating top-corner exit button is last in the zone: from
-  // the Back button, moving visually toward it (Left in RTL, Right
-  // in LTR) past Sleep reaches it.
-  out.push(exitBtn);
-  return out;
+  const bar = [];
+  if (!altBtn.hidden) bar.push(altBtn);
+  bar.push(favBtn);
+  if (qualityBtn && !qualityBtn.hidden) bar.push(qualityBtn);
+  bar.push(backBtn);
+  if (sleepBtn) bar.push(sleepBtn);
+  // Corner buttons join the zone in VISUAL order so ArrowLeft/Right
+  // walk the ring the way the eye sees it: fullscreen sits top-right,
+  // exit top-left. RTL reads right-to-left (fullscreen first, exit
+  // last); LTR reads left-to-right (exit first, fullscreen last).
+  if (!fullscreenBtn) return bar.concat([exitBtn]);
+  return RTL_LANGS.has(lang)
+    ? [fullscreenBtn].concat(bar, [exitBtn])
+    : [exitBtn].concat(bar, [fullscreenBtn]);
 }
 
 function searchEls() {
@@ -492,6 +501,7 @@ function activateFocused() {
     else if (el === sleepBtn) cycleSleep();
     else if (el === backBtn) exitPlayer();
     else if (el === exitBtn) exitPlayer();
+    else if (el === fullscreenBtn) toggleFullscreen();
     return;
   }
 }
@@ -683,6 +693,7 @@ function applyLang(l) {
   updateSleepBtn();
   altBtn.textContent = S('tryOther');
   if (exitBtn) exitBtn.setAttribute('aria-label', S('back'));
+  if (fullscreenBtn) fullscreenBtn.setAttribute('aria-label', S('fullscreenLabel'));
   hintEl.textContent = S('hint');
   if (searchInput) searchInput.placeholder = S('searchPh');
   if (searchClearBtn) { searchClearBtn.textContent = '✕ ' + S('searchClear'); searchClearBtn.setAttribute('aria-label', S('searchClear')); }
@@ -1278,8 +1289,49 @@ function openPlayer() {
   playerOverlay.hidden = false;
 }
 
+// --- Fullscreen (top-right ⛶, mirror of the top-left ✕) ---
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function updateFullscreenBtn() {
+  if (!fullscreenBtn) return;
+  const on = isFullscreen();
+  fullscreenBtn.classList.toggle('is-fullscreen', on);
+  fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function exitFullscreen() {
+  try {
+    const p = document.exitFullscreen ? document.exitFullscreen()
+      : (document.webkitExitFullscreen && document.webkitExitFullscreen());
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* not fullscreen */ }
+}
+function toggleFullscreen() {
+  if (isFullscreen()) { exitFullscreen(); return; }
+  // Fullscreen the whole player overlay so the bar + corner buttons
+  // stay reachable; fall back to the video element on engines that
+  // only allow media fullscreen. webkit prefix for old TV WebViews.
+  const target = playerOverlay || video;
+  try {
+    const req = target.requestFullscreen || target.webkitRequestFullscreen;
+    if (req) {
+      const p = req.call(target);
+      if (p && p.catch) p.catch(() => {
+        try { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); } catch (e) { /* unsupported */ }
+      });
+      return;
+    }
+  } catch (e) { /* fall through */ }
+  try { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); } catch (e) { /* unsupported */ }
+}
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('fullscreenchange', updateFullscreenBtn);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+}
+
 function exitPlayer() {
   if (!playerOpen) return;
+  if (isFullscreen()) exitFullscreen();
   playerOpen = false;
   resetPlayer();
   if (audioOverlay) audioOverlay.hidden = true;
@@ -1304,6 +1356,7 @@ function exitPlayer() {
 // grid, search -> feed), false at the root so Android exits the app.
 if (typeof window !== 'undefined') {
   window.__mahvarehHandleBack = function () {
+    if (playerOpen && isFullscreen()) { exitFullscreen(); return true; }
     if (playerOpen) { exitPlayer(); return true; }
     if (searchQuery) { clearSearch(); return true; }
     return false;
@@ -1601,7 +1654,7 @@ function play(c, keepTried) {
     // On failure only: show «منبع دیگه» and focus it, so OK tries
     // another source for the same channel.
     altBtn.hidden = false;
-    setFocus('player', 0);
+    setFocus('player', playerBtns().indexOf(altBtn));
   };
   currentFail = fail;
   currentPlaying = () => {
@@ -1760,6 +1813,7 @@ favBtn.addEventListener('click', () => { if (currentChannel) toggleFav(currentCh
 qualityBtn.addEventListener('click', () => { cycleQuality(); });
 backBtn.addEventListener('click', () => { exitPlayer(); });
 exitBtn.addEventListener('click', () => { exitPlayer(); });
+if (fullscreenBtn) fullscreenBtn.addEventListener('click', () => { toggleFullscreen(); });
 if (langSelect) {
   langSelect.addEventListener('change', () => {
     applyLang(langSelect.value);

@@ -285,6 +285,30 @@ check('RTL ArrowLeft from sleep reaches the exit button', ev('focusedElement()')
 key('Enter');
 check('Enter on the exit button closes the player', ev('playerOpen') === false && overlayEl.hidden === true);
 
+// Fullscreen button: top-right mirror of the exit ✕, first in the
+// RTL player zone (visually rightmost), Enter toggles fullscreen on
+// the player overlay, Back exits fullscreen before closing player.
+const fsBtnEl = getEl('fullscreenBtn');
+check('fullscreen button exists in the player', !!fsBtnEl);
+key('Enter');
+check('player re-opens for the fullscreen test', ev('playerOpen') === true);
+check('RTL player zone starts with fullscreen (top-right)', ev('playerBtns()[0]') === fsBtnEl);
+check('RTL player zone ends with exit (top-left)', ev('playerBtns()[playerBtns().length - 1]') === exitBtnEl);
+sandbox.__fsReq = 0;
+overlayEl.requestFullscreen = () => { sandbox.__fsReq++; return Promise.resolve(); };
+key('ArrowRight'); key('ArrowRight');
+check('RTL ArrowRight twice from Back reaches fullscreen', ev('focusedElement()') === fsBtnEl);
+key('Enter');
+check('Enter on fullscreen requests fullscreen on the overlay', sandbox.__fsReq === 1);
+sandbox.document.fullscreenElement = overlayEl;
+(listeners.fullscreenchange || []).forEach((fn) => fn());
+check('fullscreenchange marks the button active', fsBtnEl._classes.has('is-fullscreen'));
+sandbox.document.exitFullscreen = () => { sandbox.document.fullscreenElement = null; return Promise.resolve(); };
+check('back in fullscreen exits fullscreen, player stays open',
+  sandbox.window.__mahvarehHandleBack() === true && ev('playerOpen') === true && !sandbox.document.fullscreenElement);
+key('Escape');
+check('Escape then closes the player', ev('playerOpen') === false && overlayEl.hidden === true);
+
 // TV remote compatibility (Reza's Panasonic, 2026-12-03): some TV
 // browsers do not set e.key — they only set e.keyCode — and some
 // fire keypress instead of keydown for the OK button. The player
@@ -669,6 +693,25 @@ check('TV quality badge: rendered in grid tiles', (() => {
   check('round2: TV video has no controls attribute', !/<video[^>]*\scontrols[\s>]/.test(tvHtml));
   check('round2: TV Vazirmatn bundled locally, no Google Fonts',
     tvCss.includes("url('../fonts/vazirmatn-vf.woff2')") && !tvHtml.includes('fonts.googleapis.com'));
+  // Static-weight Vazirmatn for old TV WebViews that reject the
+  // variable font (Reza's Panoramic TV showed a generic font).
+  check('font: TV static Regular+Bold woff2 with ttf fallback',
+    tvCss.includes("url('../fonts/vazirmatn-regular.woff2') format('woff2')") &&
+    tvCss.includes("url('../fonts/vazirmatn-regular.ttf') format('truetype')") &&
+    tvCss.includes("url('../fonts/vazirmatn-bold.woff2') format('woff2')") &&
+    tvCss.includes("url('../fonts/vazirmatn-bold.ttf') format('truetype')") &&
+    tvCss.includes('font-weight: 400;') && tvCss.includes('font-weight: 700;'));
+  check('font: variable face kept behind @supports for modern engines',
+    tvCss.includes("@supports (font-variation-settings: 'wght' 400)"));
+  const phoneCss = readFileSync(join(STATIC, 'styles.css'), 'utf-8');
+  check('font: phone static Regular+Bold woff2 with ttf fallback',
+    phoneCss.includes("url('fonts/vazirmatn-regular.woff2') format('woff2')") &&
+    phoneCss.includes("url('fonts/vazirmatn-bold.ttf') format('truetype')"));
+  for (const f of ['vazirmatn-regular.woff2', 'vazirmatn-bold.woff2', 'vazirmatn-regular.ttf', 'vazirmatn-bold.ttf', 'vazirmatn-vf.woff2']) {
+    check('font: static/fonts/' + f + ' exists', existsSync(join(STATIC, 'fonts', f)));
+  }
+  check('fullscreen: button in TV HTML, top-right overscan-safe CSS',
+    tvHtml.includes('id="fullscreenBtn"') && tvCss.includes('.player-fullscreen { left: auto; right: 48px; }'));
 }
 
 server.close();

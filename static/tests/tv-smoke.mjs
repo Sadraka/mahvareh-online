@@ -309,6 +309,54 @@ check('back in fullscreen exits fullscreen, player stays open',
 key('Escape');
 check('Escape then closes the player', ev('playerOpen') === false && overlayEl.hidden === true);
 
+// Pseudo-fullscreen fallback (Reza's Android TV, 2026-12-13: ⛶ did
+// nothing — Capacitor's default WebChromeClient cancels element
+// fullscreen instantly). When real fullscreen rejects on both the
+// overlay and the video, pseudo-fullscreen must engage instead:
+// bar + corner buttons auto-hide after 3s, any D-pad key shows
+// them (first press only shows), Back exits pseudo before player.
+key('Enter');
+check('player re-opens for the pseudo-fullscreen test', ev('playerOpen') === true);
+key('ArrowRight'); key('ArrowRight');
+check('focus on fullscreen for pseudo test', ev('focusedElement()') === fsBtnEl);
+overlayEl.requestFullscreen = () => Promise.reject(new Error('denied'));
+getEl('video').requestFullscreen = () => Promise.reject(new Error('denied'));
+key('Enter');
+await new Promise((r) => setTimeout(r, 100));
+check('rejected real fullscreen falls back to pseudo-fullscreen',
+  ev('pseudoFullscreen') === true && overlayEl._classes.has('pseudo-fullscreen'));
+check('pseudo-fullscreen marks the button active', fsBtnEl._classes.has('is-fullscreen'));
+check('controls visible right after entering pseudo-fullscreen',
+  !overlayEl._classes.has('controls-hidden') && ev('controlsHidden') === false);
+await new Promise((r) => setTimeout(r, 3300));
+check('controls auto-hide after 3s idle in pseudo-fullscreen',
+  overlayEl._classes.has('controls-hidden') && ev('controlsHidden') === true);
+key('ArrowLeft');
+check('first D-pad key only shows controls (focus does not move)',
+  !overlayEl._classes.has('controls-hidden') && ev('focusedElement()') === fsBtnEl);
+check('back exits pseudo-fullscreen, player stays open',
+  sandbox.window.__mahvarehHandleBack() === true && ev('playerOpen') === true
+  && ev('pseudoFullscreen') === false && !overlayEl._classes.has('pseudo-fullscreen'));
+key('Escape');
+check('Escape then closes the player after pseudo', ev('playerOpen') === false);
+
+// Silent no-op fullscreen (request resolves but never enters —
+// some WebViews) must also land in pseudo via the watchdog.
+key('Enter');
+key('ArrowRight'); key('ArrowRight');
+overlayEl.requestFullscreen = () => Promise.resolve();
+getEl('video').requestFullscreen = () => Promise.resolve();
+delete sandbox.document.fullscreenElement;
+key('Enter');
+await new Promise((r) => setTimeout(r, 2000));
+check('silent no-op fullscreen falls back to pseudo via watchdog',
+  ev('pseudoFullscreen') === true && ev('playerOpen') === true);
+key('Escape');
+check('Escape exits pseudo-fullscreen only, player stays open',
+  ev('pseudoFullscreen') === false && ev('playerOpen') === true);
+key('Escape');
+check('second Escape closes the player', ev('playerOpen') === false && overlayEl.hidden === true);
+
 // TV remote compatibility (Reza's Panasonic, 2026-12-03): some TV
 // browsers do not set e.key — they only set e.keyCode — and some
 // fire keypress instead of keydown for the OK button. The player
@@ -692,7 +740,7 @@ check('TV quality badge: rendered in grid tiles', (() => {
   const tvHtml = readFileSync(join(TV, 'index.html'), 'utf-8');
   check('round2: TV video has no controls attribute', !/<video[^>]*\scontrols[\s>]/.test(tvHtml));
   check('round2: TV Vazirmatn bundled locally, no Google Fonts',
-    tvCss.includes("url('../fonts/vazirmatn-vf.woff2')") && !tvHtml.includes('fonts.googleapis.com'));
+    tvCss.includes("url('../fonts/vazirmatn-regular.woff2')") && !tvHtml.includes('fonts.googleapis.com'));
   // Static-weight Vazirmatn for old TV WebViews that reject the
   // variable font (Reza's Panoramic TV showed a generic font).
   check('font: TV static Regular+Bold woff2 with ttf fallback',
@@ -701,17 +749,46 @@ check('TV quality badge: rendered in grid tiles', (() => {
     tvCss.includes("url('../fonts/vazirmatn-bold.woff2') format('woff2')") &&
     tvCss.includes("url('../fonts/vazirmatn-bold.ttf') format('truetype')") &&
     tvCss.includes('font-weight: 400;') && tvCss.includes('font-weight: 700;'));
-  check('font: variable face kept behind @supports for modern engines',
-    tvCss.includes("@supports (font-variation-settings: 'wght' 400)"));
+  check('font: no variable Vazirmatn face shadowing static faces',
+    !tvCss.includes('vazirmatn-vf.woff2') && !tvCss.includes('@supports (font-variation-settings'));
+  check('font: header weight 800/900 mapped to Bold static face',
+    (tvCss.match(/vazirmatn-bold\.woff2/g) || []).length >= 3
+    && tvCss.includes('font-weight: 800;') && tvCss.includes('font-weight: 900;'));
+  check('font: TV brand-title stack ends in Vazirmatn at weight 800',
+    /\.brand-title \{ font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;[^}]*font-weight: 800/.test(tvCss));
+  check('font: every TV font stack includes Vazirmatn (or inherits)',
+    tvCss.split('\n').filter((l) => l.includes('font-family:'))
+      .every((l) => l.includes('Vazirmatn') || l.includes('inherit')
+        || /font-family: '(SiteBody|SiteHeadings)';/.test(l)));
   const phoneCss = readFileSync(join(STATIC, 'styles.css'), 'utf-8');
   check('font: phone static Regular+Bold woff2 with ttf fallback',
     phoneCss.includes("url('fonts/vazirmatn-regular.woff2') format('woff2')") &&
     phoneCss.includes("url('fonts/vazirmatn-bold.ttf') format('truetype')"));
+  check('font: phone no variable Vazirmatn shadow, 800 face present',
+    !phoneCss.includes('vazirmatn-vf.woff2') && phoneCss.includes('font-weight: 800;'));
+  check('font: every phone font stack includes Vazirmatn (or inherits)',
+    phoneCss.split('\n').filter((l) => l.includes('font-family:'))
+      .every((l) => l.includes('Vazirmatn') || l.includes('inherit')
+        || /font-family: '(SiteBody|SiteHeadings)';/.test(l)));
   for (const f of ['vazirmatn-regular.woff2', 'vazirmatn-bold.woff2', 'vazirmatn-regular.ttf', 'vazirmatn-bold.ttf', 'vazirmatn-vf.woff2']) {
     check('font: static/fonts/' + f + ' exists', existsSync(join(STATIC, 'fonts', f)));
   }
   check('fullscreen: button in TV HTML, top-right overscan-safe CSS',
     tvHtml.includes('id="fullscreenBtn"') && tvCss.includes('.player-fullscreen { left: auto; right: 48px; }'));
+  check('fullscreen: controls-hidden CSS hides bar + corner buttons',
+    tvCss.includes('.player-overlay.controls-hidden .player-bar { display: none; }')
+    && tvCss.includes('.player-overlay.controls-hidden .player-exit'));
+  // Native layer: Capacitor's BridgeWebChromeClient cancels HTML5
+  // fullscreen instantly; patch-android must subclass it and show
+  // the custom view, with Back exiting it first.
+  const patchSrc = readFileSync(join(ROOT, 'android-app', 'scripts', 'patch-android.mjs'), 'utf-8');
+  check('fullscreen: patch-android subclasses BridgeWebChromeClient',
+    patchSrc.includes('new BridgeWebChromeClient(getBridge())')
+    && patchSrc.includes('public void onShowCustomView(View view, CustomViewCallback callback)')
+    && patchSrc.includes('public void onHideCustomView()'));
+  check('fullscreen: native Back exits custom view before page routing',
+    patchSrc.indexOf('if (customView != null)') < patchSrc.indexOf('__mahvarehHandleBack')
+    && patchSrc.includes('SYSTEM_UI_FLAG_IMMERSIVE_STICKY'));
 }
 
 server.close();

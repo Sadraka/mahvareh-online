@@ -539,6 +539,18 @@ function onKey(e) {
   lastKey = k;
   lastKeyAt = now;
   lastKeyType = type;
+  // Fullscreen with auto-hidden controls: Back still exits
+  // fullscreen (handled below); any other key first just brings
+  // the controls back, so a blind OK press cannot hit ✕/Back.
+  if (playerOpen && isFullscreen()) {
+    const isBack = k === 'Escape' || k === 'Backspace' || k === 'BrowserBack';
+    if (controlsHidden && !isBack) {
+      showControls();
+      if (e.preventDefault) e.preventDefault();
+      return;
+    }
+    showControls(); // visible: restart the auto-hide countdown
+  }
   // Number keys 1-9 jump straight to a feed chip.
   if (playerOpen === false && /^[1-9]$/.test(k)) {
     const idx = parseInt(k, 10) - 1;
@@ -554,8 +566,10 @@ function onKey(e) {
   else if (k === 'ArrowDown') { moveFocus('down'); if (e.preventDefault) e.preventDefault(); }
   else if (k === 'Enter' || k === 'NumpadEnter') { activateFocused(); if (e.preventDefault) e.preventDefault(); }
   else if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') {
-    // One step back at a time: player -> grid, search -> feed.
-    if (playerOpen) { exitPlayer(); if (e.preventDefault) e.preventDefault(); }
+    // One step back at a time: fullscreen -> player -> grid,
+    // search -> feed.
+    if (playerOpen && isFullscreen()) { exitFullscreen(); if (e.preventDefault) e.preventDefault(); }
+    else if (playerOpen) { exitPlayer(); if (e.preventDefault) e.preventDefault(); }
     else if (searchQuery) { clearSearch(); if (e.preventDefault) e.preventDefault(); }
   }
 }
@@ -1286,12 +1300,37 @@ function resetPlayer() {
 
 function openPlayer() {
   playerOpen = true;
+  resetFullscreenState();
   playerOverlay.hidden = false;
 }
 
 // --- Fullscreen (top-right ⛶, mirror of the top-left ✕) ---
-function isFullscreen() {
+// Three layers, because each one fails somewhere (Reza's Android
+// TV, 2026-12-13: ⛶ did nothing at all — Capacitor's default
+// BridgeWebChromeClient.onShowCustomView() instantly calls
+// callback.onCustomViewHidden(), cancelling element fullscreen
+// before it starts; patch-android.mjs now installs a subclass
+// that really shows the custom view):
+//   1. real fullscreen on the player overlay (bar + corner
+//      buttons stay reachable),
+//   2. real fullscreen on the <video> (engines that only allow
+//      media fullscreen; webkit prefix for old TV WebViews),
+//   3. pseudo-fullscreen: a class that hides the bar + corner
+//      buttons so the video fills the viewport. Always works.
+// A watchdog covers engines that neither reject nor enter
+// fullscreen (silent no-op): if no fullscreenElement appears
+// shortly after a request, the next layer is tried.
+let pseudoFullscreen = false;
+let fsAttempt = 0;        // generation guard for async fallbacks
+let fsPending = false;    // a real-fullscreen request is in flight
+let controlsTimer = null; // auto-hide timer (fullscreen only)
+let controlsHidden = false;
+
+function isRealFullscreen() {
   return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function isFullscreen() {
+  return isRealFullscreen() || pseudoFullscreen;
 }
 function updateFullscreenBtn() {
   if (!fullscreenBtn) return;
@@ -1299,39 +1338,133 @@ function updateFullscreenBtn() {
   fullscreenBtn.classList.toggle('is-fullscreen', on);
   fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+
+// Controls auto-hide after 3s idle in (pseudo-)fullscreen; any
+// D-pad key brings them back (first press only shows, see onKey).
+function showControls() {
+  controlsHidden = false;
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.remove('controls-hidden');
+  }
+  if (controlsTimer) { clearTimeout(controlsTimer); controlsTimer = null; }
+  if (playerOpen && isFullscreen()) {
+    controlsTimer = setTimeout(() => {
+      controlsTimer = null;
+      if (playerOpen && isFullscreen()) {
+        controlsHidden = true;
+        if (playerOverlay && playerOverlay.classList) {
+          playerOverlay.classList.add('controls-hidden');
+        }
+      }
+    }, 3000);
+  }
+}
+
+function enterPseudoFullscreen() {
+  fsPending = false;
+  pseudoFullscreen = true;
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.add('pseudo-fullscreen');
+  }
+  updateFullscreenBtn();
+  showControls();
+}
+
+function exitPseudoFullscreen() {
+  pseudoFullscreen = false;
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.remove('pseudo-fullscreen');
+  }
+  updateFullscreenBtn();
+  showControls();
+}
+
+function resetFullscreenState() {
+  fsAttempt++;
+  fsPending = false;
+  pseudoFullscreen = false;
+  controlsHidden = false;
+  if (controlsTimer) { clearTimeout(controlsTimer); controlsTimer = null; }
+  if (playerOverlay && playerOverlay.classList) {
+    playerOverlay.classList.remove('pseudo-fullscreen');
+    playerOverlay.classList.remove('controls-hidden');
+  }
+  updateFullscreenBtn();
+}
+
 function exitFullscreen() {
+  fsAttempt++;
+  fsPending = false;
+  if (pseudoFullscreen) { exitPseudoFullscreen(); return; }
   try {
     const p = document.exitFullscreen ? document.exitFullscreen()
       : (document.webkitExitFullscreen && document.webkitExitFullscreen());
     if (p && p.catch) p.catch(() => {});
   } catch (e) { /* not fullscreen */ }
+  showControls();
 }
+
+// Try one fullscreen request; on rejection, throw, missing API,
+// or a silent no-op (watchdog), run `next`.
+function tryFullscreenRequest(el, gen, next) {
+  if (!el) { next(); return; }
+  const req = el.requestFullscreen || el.webkitRequestFullscreen
+    || el.webkitEnterFullscreen;
+  if (!req) { next(); return; }
+  let settled = false;
+  const fail = () => {
+    if (settled || gen !== fsAttempt || !playerOpen) return;
+    settled = true;
+    next();
+  };
+  try {
+    const p = req.call(el);
+    if (p && p.catch) p.catch(fail);
+  } catch (e) { fail(); return; }
+  // Silent no-op watchdog: some WebViews resolve (or return
+  // undefined) without ever entering fullscreen.
+  setTimeout(() => {
+    if (gen !== fsAttempt || !playerOpen) return;
+    if (!isRealFullscreen()) fail();
+  }, 800);
+}
+
 function toggleFullscreen() {
   if (isFullscreen()) { exitFullscreen(); return; }
-  // Fullscreen the whole player overlay so the bar + corner buttons
-  // stay reachable; fall back to the video element on engines that
-  // only allow media fullscreen. webkit prefix for old TV WebViews.
-  const target = playerOverlay || video;
-  try {
-    const req = target.requestFullscreen || target.webkitRequestFullscreen;
-    if (req) {
-      const p = req.call(target);
-      if (p && p.catch) p.catch(() => {
-        try { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); } catch (e) { /* unsupported */ }
-      });
-      return;
-    }
-  } catch (e) { /* fall through */ }
-  try { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); } catch (e) { /* unsupported */ }
+  if (fsPending) {
+    // Second press while a request is in flight cancels it.
+    fsAttempt++;
+    fsPending = false;
+    return;
+  }
+  fsPending = true;
+  const gen = ++fsAttempt;
+  tryFullscreenRequest(playerOverlay, gen, () => {
+    tryFullscreenRequest(video, gen, () => {
+      if (gen === fsAttempt && playerOpen) enterPseudoFullscreen();
+    });
+  });
+}
+
+function onFullscreenChange() {
+  if (isRealFullscreen()) {
+    // Real fullscreen landed: cancel pending fallbacks and start
+    // the controls auto-hide countdown.
+    fsAttempt++;
+    fsPending = false;
+  }
+  updateFullscreenBtn();
+  showControls();
 }
 if (typeof document !== 'undefined' && document.addEventListener) {
-  document.addEventListener('fullscreenchange', updateFullscreenBtn);
-  document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 }
 
 function exitPlayer() {
   if (!playerOpen) return;
-  if (isFullscreen()) exitFullscreen();
+  if (isRealFullscreen()) exitFullscreen();
+  resetFullscreenState();
   playerOpen = false;
   resetPlayer();
   if (audioOverlay) audioOverlay.hidden = true;

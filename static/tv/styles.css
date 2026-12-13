@@ -33,17 +33,28 @@
   font-weight: 700;
   font-display: swap;
 }
-/* Modern engines that understand variable fonts get the variable
-   file (declared last so it wins the tie); older ones skip this
-   block and keep the static faces above. */
-@supports (font-variation-settings: 'wght' 400) {
-  @font-face {
-    font-family: 'Vazirmatn';
-    src: url('../fonts/vazirmatn-vf.woff2') format('woff2-variations');
-    font-weight: 100 900;
-    font-display: swap;
-  }
+/* Header weights: brand-title uses 800 — map 800/900 to the Bold
+   file with single-weight faces (no range syntax for old WebViews). */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/vazirmatn-bold.woff2') format('woff2'),
+       url('../fonts/vazirmatn-bold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
 }
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/vazirmatn-bold.woff2') format('woff2'),
+       url('../fonts/vazirmatn-bold.ttf') format('truetype');
+  font-weight: 900;
+  font-display: swap;
+}
+/* No variable Vazirmatn face: an @supports-gated variable face
+   can pass the @supports test on old TV WebViews yet fail to
+   load (woff2-variations unsupported), shadowing the static
+   faces above at every weight — header title AND subtitle
+   fell back to a system font (Reza's TV, 2026-12-13). Static
+   faces only; they load on every Chromium. */
 @font-face {
   font-family: 'SiteHeadings';
   src: url('https://mahvareh-online.reza-shakeri.workers.dev/fonts/headings-vf.woff2') format('woff2-variations');
@@ -291,6 +302,19 @@ body {
    right, not inline-end, so it stays right in RTL and LTR alike. */
 .player-fullscreen { left: auto; right: 48px; }
 .player-fullscreen.is-fullscreen { background: rgba(255, 0, 0, 0.75); }
+/* Pseudo-fullscreen fallback (engines where real fullscreen is
+   unavailable, e.g. a WebView without custom-view handling): the
+   overlay is already fixed to the viewport, so hiding the bar
+   lets the video fill the whole screen. Controls auto-hide after
+   3s idle in real AND pseudo fullscreen (.controls-hidden, set
+   from app.js); any D-pad key brings them back. display:none on
+   the bar (not just opacity) so the video reclaims its height. */
+.player-overlay.controls-hidden .player-bar { display: none; }
+.player-overlay.controls-hidden .player-exit,
+.player-overlay.controls-hidden .player-fullscreen {
+  opacity: 0;
+  pointer-events: none;
+}
 .player-bar {
   display: flex; align-items: center;
   flex: 0 0 auto;

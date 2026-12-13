@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
@@ -15,6 +16,7 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
@@ -335,7 +337,8 @@ class MainActivity : BridgeActivity() {
             val webView = bridge?.webView
             val offsetX = webView?.left ?: 0
             val offsetY = webView?.top ?: 0
-            val lp = if (fullscreen || isAndroidTv || width <= 0 || height <= 0) {
+            val isFullBounds = fullscreen || isAndroidTv || width <= 0 || height <= 0
+            val lp = if (isFullBounds) {
                 buildParentLayoutParams(
                     parent = parent,
                     width = ViewGroup.LayoutParams.MATCH_PARENT,
@@ -350,6 +353,18 @@ class MainActivity : BridgeActivity() {
                     topMargin = offsetY + y,
                 )
             }
+            if (isFullBounds) {
+                container.clipToOutline = false
+                container.outlineProvider = ViewOutlineProvider.BACKGROUND
+            } else {
+                val radiusPx = 14f * resources.displayMetrics.density
+                container.outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: Outline) {
+                        outline.setRoundRect(0, 0, view.width, view.height, radiusPx)
+                    }
+                }
+                container.clipToOutline = true
+            }
             container.layoutParams = lp
             container.visibility = View.VISIBLE
             container.requestLayout()
@@ -357,6 +372,17 @@ class MainActivity : BridgeActivity() {
                 applySystemUiVisibility(immersive = true)
             }
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    fun setPlayerResizeMode(mode: String) {
+        runOnUiThread {
+            val pv = playerView ?: return@runOnUiThread
+            pv.resizeMode = when (mode.lowercase()) {
+                "zoom", "cover" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                "fill", "stretch" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+            }
         }
     }
 

@@ -202,6 +202,7 @@
     pluginListenersAttached = true;
     const events = [
       'stateChange',
+      'firstFrame',
       'tracks',
       'error',
       'remoteKey',
@@ -330,6 +331,28 @@
     const plugin = getPlugin();
     if (!plugin || typeof plugin.setFullscreen !== 'function') return { fullscreen: false };
     return await plugin.setFullscreen({ fullscreen: !!onFlag });
+  }
+
+  async function setResizeMode(mode) {
+    const m = mode === 'zoom' || mode === 'fill' ? mode : 'fit';
+    const plugin = getPlugin();
+    if (!plugin || typeof plugin.setResizeMode !== 'function') return { ok: false, mode: m };
+    try {
+      return await plugin.setResizeMode({ mode: m });
+    } catch (e) {
+      return { ok: false, mode: m };
+    }
+  }
+
+  async function setMuted(muted) {
+    const flag = !!muted;
+    const plugin = getPlugin();
+    if (!plugin || typeof plugin.setMuted !== 'function') return { ok: false, muted: flag };
+    try {
+      return await plugin.setMuted({ muted: flag });
+    } catch (e) {
+      return { ok: false, muted: flag };
+    }
   }
 
   async function enterPip() {
@@ -478,6 +501,8 @@
     setQuality,
     setAudioOnly,
     setFullscreen,
+    setResizeMode,
+    setMuted,
     enterPip,
     setBounds,
     measureElementBounds,

@@ -38,7 +38,11 @@
         <span class="brand-title" id="brandTitle">ماهواره آنلاین</span>
         <span class="brand-sub" id="brandSub">پخش زنده‌ی شبکه‌های ماهواره‌ای، بدون دیش</span>
       </div>
-      <select id="langSelect" class="lang-select" aria-label="Language">
+      <button type="button" id="langBtn" class="lang-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Language">
+        <span id="langBtnText">🇮🇷 فارسی</span>
+        <span class="lang-caret" aria-hidden="true">▾</span>
+      </button>
+      <select id="langSelect" class="sr-only" tabindex="-1" aria-label="Language">
         <option value="fa">🇮🇷 فارسی</option>
         <option value="en">🇬🇧 English</option>
         <option value="zh">🇨🇳 中文</option>
@@ -49,16 +53,37 @@
 
     <section class="player" id="playerBox">
       <div class="video-wrap">
-        <video id="video" controls controlslist="nofullscreen" playsinline preload="none"></video>
+        <video id="video" playsinline preload="none"></video>
         <div class="idle-overlay" id="idleOverlay">
           <span class="big-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
           <span class="idle-text" id="idleText">برای تماشا، یه شبکه رو انتخاب کن</span>
         </div>
-        <button type="button" class="fs-btn" id="fsBtn" aria-label="تمام صفحه" hidden>⛶</button>
+        <div class="mob-spinner" id="mobSpinner" hidden aria-hidden="true">
+          <span class="mob-spinner-ring"></span>
+        </div>
+        <div class="mob-error" id="mobErrorOverlay" hidden role="alert">
+          <p class="mob-error-msg" id="mobErrorMsg"></p>
+          <div class="mob-error-actions">
+            <button type="button" class="mob-error-btn primary" id="mobRetryBtn">تلاش مجدد</button>
+            <button type="button" class="mob-error-btn" id="mobAltBtn">منبع دیگه</button>
+          </div>
+        </div>
+        <div class="mob-hud" id="mobHud" hidden>
+          <div class="mob-hud-top">
+            <span class="mob-hud-title" id="mobHudTitle"></span>
+            <div class="mob-hud-actions">
+              <button type="button" class="mob-hud-btn mob-aspect-btn" id="aspectBtn" aria-label="نسبت تصویر">عادی</button>
+              <button type="button" class="mob-hud-btn" id="mobMuteBtn" aria-label="قطع صدا"></button>
+              <button type="button" class="mob-hud-btn fs-btn" id="fsBtn" aria-label="تمام صفحه" hidden>⛶</button>
+            </div>
+          </div>
+          <button type="button" class="mob-play-btn" id="mobPlayBtn" aria-label="توقف"></button>
+        </div>
         <div class="audio-overlay" id="audioOverlay" hidden>
           <img class="audio-logo" id="audioLogo" alt="" hidden>
           <span class="audio-name" id="audioName"></span>
-          <span class="audio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="audio-live" id="audioLiveLabel">پخش زنده رادیو</span>
+          <span class="audio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         </div>
       </div>
       <div class="now-playing" id="nowPlaying" hidden>
@@ -111,6 +136,18 @@
       <ol class="install-modal-steps" id="installModalSteps"></ol>
       <p class="install-modal-note" id="installModalNote" hidden></p>
       <button type="button" class="install-modal-close" id="installModalClose"></button>
+    </div>
+  </div>
+  <div class="lang-modal" id="langModal" hidden role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+    <div class="lang-modal-card">
+      <p class="lang-modal-title" id="langModalTitle">انتخاب زبان</p>
+      <div class="lang-modal-list" id="langModalList">
+        <button type="button" class="lang-option" data-lang="fa">🇮🇷 فارسی</button>
+        <button type="button" class="lang-option" data-lang="en">🇬🇧 English</button>
+        <button type="button" class="lang-option" data-lang="zh">🇨🇳 中文</button>
+        <button type="button" class="lang-option" data-lang="ar">🇸🇦 العربية</button>
+        <button type="button" class="lang-option" data-lang="ru">🇷🇺 Русский</button>
+      </div>
     </div>
   </div>
   <script src="mp4-muxer.js"></script>

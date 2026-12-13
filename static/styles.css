@@ -80,19 +80,140 @@ html.native-fullscreen body::after { display: none; }
 .brand { display: flex; flex-direction: column; }
 .brand-title { font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.2; }
 .brand-sub { font-size: 12px; color: var(--muted); }
-.lang-select { margin-inline-start: auto; flex: 0 0 auto; max-width: 118px; padding: 6px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.lang-btn { margin-inline-start: auto; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; outline: none; }
+.lang-btn:active { background: var(--surface2); }
+.lang-caret { font-size: 11px; color: var(--muted); }
 .player { position: sticky; top: var(--safe-top); z-index: 5; background: var(--bg); padding-bottom: 8px; }
-.video-wrap { position: relative; }
-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; display: block; }
-/* Custom fullscreen button: the native fullscreen button is dead inside
-   Telegram's Android WebView (no fullscreen API), so this one drives
-   real fullscreen where it exists and a CSS pseudo-fullscreen fallback. */
-.fs-btn { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 3; width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.55); color: #fff; font-size: 19px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.video-wrap.fs-fallback { position: fixed; inset: 0; z-index: 9999; background: #000; }
-.video-wrap.fs-fallback video { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
-.video-wrap.fs-fallback .fs-btn { top: 12px; inset-inline-end: 12px; }
-.idle-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #000; border-radius: 14px; pointer-events: none; }
-.big-play { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; }
+.video-wrap { position: relative; border-radius: 14px; overflow: hidden; }
+video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; display: block; object-fit: contain; }
+/* Unified auto-hiding touch Player HUD (works identically for native
+   Media3 ExoPlayer and web/HLS playback with zero overlapping controls). */
+.mob-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .64) 0%, rgba(0, 0, 0, .06) 36%, rgba(0, 0, 0, .06) 68%, rgba(0, 0, 0, .42) 100%);
+  opacity: 1;
+  transition: opacity .22s ease;
+  pointer-events: auto;
+}
+.mob-hud.hud-hidden { opacity: 0; pointer-events: none; }
+.mob-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.mob-hud-title {
+  font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.mob-hud-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.mob-hud-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(16, 10, 10, .62);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mob-hud-btn svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+.mob-hud-btn.fs-btn { font-size: 18px; padding: 0; width: 36px; }
+.mob-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(16, 10, 10, .68);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.mob-play-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+.mob-spinner {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.mob-spinner-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .18);
+  border-top-color: var(--accent);
+  animation: mob-spin .85s linear infinite;
+}
+@keyframes mob-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mob-spinner-ring { animation: none; } }
+.mob-error {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(14, 7, 7, .92);
+}
+.mob-error-msg {
+  margin: 0;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #ffd0d0;
+}
+.mob-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.mob-error-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mob-error-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; color: #fff; }
+.video-wrap.fs-fallback { position: fixed; inset: 0; z-index: 9999; background: #000; border-radius: 0; }
+.video-wrap.fs-fallback video { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.video-wrap.fs-fallback .mob-hud-top { padding: 12px 14px; }
+.idle-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(circle at 50% 42%, #241010 0%, #0d0606 72%, #050202 100%); border-radius: 14px; pointer-events: none; }
+.big-play { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 26px rgba(255, 0, 0, .28); }
 .big-play svg { width: 32px; height: 32px; fill: #fff; margin-inline-start: 5px; }
 .idle-text { font-size: 14px; color: var(--muted); }
 .now-playing { margin-top: 8px; }
@@ -135,7 +256,7 @@ video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; color: var(--text); font-family: inherit; cursor: pointer; }
 .item.playing { border-color: var(--accent); }
-.item-logo { width: 44px; height: 44px; border-radius: 8px; object-fit: contain; background: #fff; flex: 0 0 auto; }
+.item-logo { width: 44px; height: 44px; border-radius: 9px; object-fit: contain; padding: 4px; background: linear-gradient(145deg, #4b3d40 0%, #34292b 100%); border: 1px solid rgba(255, 255, 255, .12); flex: 0 0 auto; }
 .item-play { width: 44px; height: 44px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
 .item-play svg { width: 20px; height: 20px; fill: #fff; margin-inline-start: 2px; }
 .item-body { flex: 1; min-width: 0; }
@@ -171,6 +292,13 @@ video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px
 .install-modal-steps { margin: 0 0 14px; padding-inline-start: 22px; line-height: 2; font-size: 14px; }
 .install-modal-note { margin: 0 0 14px; line-height: 1.8; font-size: 14px; }
 .install-modal-close { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 10px 24px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+/* Dark in-app language picker modal (replaces jarring native white select popup). */
+.lang-modal { position: fixed; inset: 0; z-index: 10001; background: rgba(0, 0, 0, .72); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.lang-modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; width: 100%; max-width: 320px; box-shadow: 0 18px 48px rgba(0, 0, 0, .6); }
+.lang-modal-title { font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif; font-weight: 800; font-size: 16px; margin: 0 0 12px; color: var(--text); }
+.lang-modal-list { display: flex; flex-direction: column; gap: 8px; }
+.lang-option { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-align: start; }
+.lang-option.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; color: #fff; }
 /* Player tools (audio-only / PiP / sleep / share): same pill as the
    quality selector; .on marks the armed state. */
 .tool-btn.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; font-weight: 700; }
@@ -186,16 +314,18 @@ video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px
 @media (prefers-reduced-motion: reduce) { .rec-btn.rec-on { animation: none; } }
 /* Audio-only / radio overlay: logo + name + equalizer bars over the
    (hidden) video surface. */
-.audio-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #000; border-radius: 14px; pointer-events: none; z-index: 2; }
-.audio-logo { width: 96px; height: 96px; border-radius: 16px; object-fit: contain; background: #fff; }
-.audio-name { font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif; font-weight: 800; font-size: 18px; padding: 0 16px; text-align: center; }
+.audio-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(circle at 50% 42%, #2b1214 0%, #140909 72%, #080404 100%); border-radius: 14px; pointer-events: none; z-index: 2; }
+.audio-logo { width: 88px; height: 88px; border-radius: 16px; object-fit: contain; padding: 8px; background: linear-gradient(145deg, #4b3d40 0%, #34292b 100%); border: 1px solid rgba(255, 255, 255, .14); }
+.audio-name { font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif; font-weight: 800; font-size: 17px; padding: 0 16px; text-align: center; }
+.audio-live { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
 .audio-eq { display: flex; align-items: flex-end; gap: 4px; height: 22px; }
-.audio-eq i { width: 5px; background: var(--accent); border-radius: 2px; animation: eq-bounce 0.9s ease-in-out infinite; }
-.audio-eq i:nth-child(1) { height: 40%; }
-.audio-eq i:nth-child(2) { height: 90%; animation-delay: 0.15s; }
-.audio-eq i:nth-child(3) { height: 60%; animation-delay: 0.3s; }
-.audio-eq i:nth-child(4) { height: 80%; animation-delay: 0.45s; }
-@keyframes eq-bounce { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(1); } }
+.audio-eq i { width: 4px; background: var(--accent); border-radius: 2px; animation: eq-bounce 0.9s ease-in-out infinite; }
+.audio-eq i:nth-child(1) { height: 42%; }
+.audio-eq i:nth-child(2) { height: 92%; animation-delay: 0.14s; }
+.audio-eq i:nth-child(3) { height: 64%; animation-delay: 0.28s; }
+.audio-eq i:nth-child(4) { height: 86%; animation-delay: 0.42s; }
+.audio-eq i:nth-child(5) { height: 50%; animation-delay: 0.56s; }
+@keyframes eq-bounce { 0%, 100% { transform: scaleY(0.42); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .audio-eq i { animation: none; } }
 /* Continue watching row. */
 .continue { margin-top: 10px; }
@@ -203,7 +333,7 @@ video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px
 .continue-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
 .continue-row::-webkit-scrollbar { display: none; }
 .continue-card { flex: 0 0 auto; width: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; color: var(--text); font-family: inherit; cursor: pointer; }
-.continue-logo { width: 48px; height: 48px; border-radius: 10px; object-fit: contain; background: #fff; }
+.continue-logo { width: 48px; height: 48px; border-radius: 10px; object-fit: contain; padding: 4px; background: linear-gradient(145deg, #4b3d40 0%, #34292b 100%); border: 1px solid rgba(255, 255, 255, .12); }
 .continue-card .item-play { width: 48px; height: 48px; }
 .continue-name { font-size: 12px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* EPG: current program under the channel name (list + player). */
@@ -252,11 +382,16 @@ html.native-fullscreen .controls,
 html.native-fullscreen main { display: none !important; }
 html.native-fullscreen .app { max-width: none; padding: 0; }
 html.native-fullscreen .player { position: fixed; inset: 0; top: 0; padding: 0; }
-html.native-fullscreen .video-wrap { width: 100%; height: 100%; max-width: none; margin: 0; }
+html.native-fullscreen .video-wrap { width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; }
 html.native-fullscreen .video-wrap video { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
-html.native-fullscreen .fs-btn {
-  top: max(12px, var(--safe-top));
-  inset-inline-end: max(12px, var(--safe-right));
+html.native-fullscreen .mob-hud-top {
+  padding-top: max(12px, var(--safe-top));
+  padding-left: max(14px, var(--safe-left));
+  padding-right: max(14px, var(--safe-right));
+}
+#mobSpinner:not([hidden]) ~ .mob-hud .mob-play-btn {
+  opacity: 0;
+  pointer-events: none;
 }
 html.native-android,
 html.native-android body,

@@ -7,12 +7,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0d0d10">
   <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" href="../icon-192.png">
-  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="icon" href="icon-tv-192.png">
+  <link rel="apple-touch-icon" href="icon-tv-192.png">
   <!-- TV build: 10-foot Android TV / Google TV Leanback UI for ماهواره آنلاین.
-       Right-side vertical navigation drawer in RTL (auto-mirrors in LTR),
-       large 16:9 media channel cards, high-contrast D-pad focus rings with
-       spatial focus memory, and overscan-safe cinematic player HUD. -->
+       Fixed non-scrolling start-edge Navigation Drawer (Right in RTL, Left in LTR),
+       dedicated Countries catalog view, compact 4-column channel cards,
+       exact scroll preservation, and real ExoPlayer/HLS loading feedback. -->
   <script src="../hls.min.js"></script>
   <script src="../data.js"></script>
   <script src="../native-bridge.js"></script>
@@ -23,10 +23,10 @@
 </head>
 <body>
   <div class="app tv-shell" id="browseView">
-    <!-- Start-edge Android TV Navigation Drawer (Right side in RTL, Left side in LTR) -->
+    <!-- Fixed Start-edge Android TV Navigation Drawer (Right side in RTL, Left side in LTR) -->
     <aside class="tv-sidebar" id="tvSidebar" aria-label="Navigation">
       <div class="tv-brand">
-        <img class="tv-brand-icon" src="../icon-192.png" alt="ماهواره آنلاین" width="52" height="52">
+        <img class="tv-brand-icon" src="icon-tv-192.png" alt="ماهواره آنلاین TV" width="36" height="36">
         <div class="tv-brand-text">
           <span class="brand-title" id="brandTitle">ماهواره آنلاین</span>
           <span class="brand-sub" id="brandSub">پخش زنده‌ی شبکه‌های ماهواره‌ای</span>
@@ -59,20 +59,24 @@
           <p class="count" id="count"></p>
         </div>
 
-        <div class="search-row" id="searchRow">
-          <span class="search-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="7.5"></circle>
-              <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
-            </svg>
-          </span>
-          <input type="search" id="searchInput" class="search-input" autocomplete="off" enterkeyhint="search" aria-label="search">
-          <button type="button" class="search-clear" id="searchClear" hidden>✕</button>
+        <div class="stage-tools">
+          <div class="search-row" id="searchRow">
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="20" y1="20" x2="16.4" y2="16.4"></line>
+              </svg>
+            </span>
+            <input type="search" id="searchInput" class="search-input" autocomplete="off" enterkeyhint="search" aria-label="search">
+            <button type="button" class="search-clear" id="searchClear" hidden>✕</button>
+          </div>
+          <time class="tv-clock" id="tvClock" aria-live="off"></time>
         </div>
       </header>
 
       <main class="stage-scroll" id="stageScroll">
         <ul class="grid" id="grid"></ul>
+        <ul class="countries-grid" id="countriesGrid" hidden aria-label="Countries"></ul>
         <p class="empty" id="empty" hidden>چیزی پیدا نشد.</p>
         <p class="status" id="status"></p>
       </main>
@@ -96,6 +100,30 @@
       <div class="audio-overlay" id="audioOverlay" hidden>
         <img class="audio-logo" id="audioLogo" alt="" hidden>
         <span class="audio-name" id="audioName"></span>
+        <span class="audio-live" id="audioLiveLabel">پخش زنده رادیو</span>
+        <span class="audio-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="tv-spinner" id="tvSpinner" hidden role="status" aria-live="polite">
+        <div class="tv-spinner-card">
+          <span class="tv-spinner-ring" aria-hidden="true"></span>
+          <span class="tv-spinner-text" id="tvSpinnerText">در حال اتصال به پخش…</span>
+        </div>
+      </div>
+      <div class="zap-osd" id="zapOsd" hidden aria-live="polite">
+        <span class="zap-num" id="zapNum"></span>
+        <span class="zap-name" id="zapName"></span>
+      </div>
+      <div class="tv-error-backdrop" id="tvErrorCard" hidden role="alertdialog" aria-modal="false">
+        <div class="tv-error-card">
+          <span class="tv-error-icon" aria-hidden="true">!</span>
+          <h2 class="tv-error-title" id="tvErrorTitle"></h2>
+          <p class="tv-error-msg" id="tvErrorMsg"></p>
+          <div class="tv-error-actions">
+            <button type="button" class="player-btn primary" id="errRetryBtn">تلاش مجدد</button>
+            <button type="button" class="player-btn" id="errAltBtn">منبع جایگزین</button>
+            <button type="button" class="player-btn" id="errBackBtn">بازگشت</button>
+          </div>
+        </div>
       </div>
       <button type="button" class="player-exit" id="exitBtn" aria-label="خروج">✕</button>
       <div class="player-bar">
@@ -112,7 +140,9 @@
         </div>
         <div class="player-actions">
           <button type="button" class="player-btn" id="altBtn" hidden></button>
-          <button type="button" class="player-btn" id="favBtn" aria-label="علاقه‌مندی">☆</button>
+          <button type="button" class="player-btn icon-only" id="playPauseBtn" aria-label="توقف">⏸</button>
+          <button type="button" class="player-btn" id="aspectBtn" aria-label="نسبت تصویر">عادی</button>
+          <button type="button" class="player-btn icon-only" id="favBtn" aria-label="علاقه‌مندی">☆</button>
           <button type="button" class="player-btn" id="qualityBtn" hidden></button>
           <button type="button" class="player-btn" id="sleepBtn"></button>
           <button type="button" class="player-btn primary" id="backBtn"></button>

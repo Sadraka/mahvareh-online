@@ -143,6 +143,17 @@ const I18N = {
     installIosStep3: 'دکمه‌ی Add رو بزن — آیکون ماهواره آنلاین میاد روی هوم‌اسکرین',
     installAndroidHint: 'برای نصب، از منوی مرورگر گزینه‌ی «Install app» رو بزن',
     installClose: 'باشه',
+    langTitle: 'انتخاب زبان',
+    retryLabel: 'تلاش مجدد',
+    aspectFit: 'عادی',
+    aspectZoom: 'زوم',
+    aspectFill: 'کشیده',
+    aspectLabel: 'نسبت تصویر',
+    playLabel: 'پخش',
+    pauseLabel: 'توقف',
+    muteLabel: 'قطع صدا',
+    unmuteLabel: 'وصل صدا',
+    radioLive: 'پخش زنده رادیو',
   },
   en: {
     brandTitle: 'Watch Satellite TV',
@@ -199,6 +210,17 @@ const I18N = {
     installIosStep3: 'Tap Add — the Satellite Online icon appears on your home screen',
     installAndroidHint: 'To install, open the browser menu and choose “Install app”',
     installClose: 'Got it',
+    langTitle: 'Choose language',
+    retryLabel: 'Retry',
+    aspectFit: 'Fit',
+    aspectZoom: 'Zoom',
+    aspectFill: 'Fill',
+    aspectLabel: 'Aspect ratio',
+    playLabel: 'Play',
+    pauseLabel: 'Pause',
+    muteLabel: 'Mute',
+    unmuteLabel: 'Unmute',
+    radioLive: 'Live Radio',
   },
   zh: {
     brandTitle: '卫星直播',
@@ -255,6 +277,17 @@ const I18N = {
     installIosStep3: '点击“添加”——“卫星在线”图标会出现在主屏幕上',
     installAndroidHint: '要安装，请打开浏览器菜单并选择“安装应用”',
     installClose: '知道了',
+    langTitle: '选择语言',
+    retryLabel: '重试',
+    aspectFit: '适应',
+    aspectZoom: '放大',
+    aspectFill: '拉伸',
+    aspectLabel: '画面比例',
+    playLabel: '播放',
+    pauseLabel: '暂停',
+    muteLabel: '静音',
+    unmuteLabel: '取消静音',
+    radioLive: '广播直播',
   },
   ar: {
     brandTitle: 'البث الفضائي المباشر',
@@ -311,6 +344,17 @@ const I18N = {
     installIosStep3: 'اضغط «إضافة» — ستظهر أيقونة «الأقمار الصناعية أونلاين» على شاشتك الرئيسية',
     installAndroidHint: 'للتثبيت، افتح قائمة المتصفح واختر «تثبيت التطبيق»',
     installClose: 'حسنًا',
+    langTitle: 'اختر اللغة',
+    retryLabel: 'إعادة المحاولة',
+    aspectFit: 'مناسب',
+    aspectZoom: 'تكبير',
+    aspectFill: 'ملء',
+    aspectLabel: 'نسبة العرض',
+    playLabel: 'تشغيل',
+    pauseLabel: 'إيقاف مؤقت',
+    muteLabel: 'كتم الصوت',
+    unmuteLabel: 'إلغاء الكتم',
+    radioLive: 'بث إذاعي مباشر',
   },
   ru: {
     brandTitle: 'Спутниковое ТВ',
@@ -367,6 +411,17 @@ const I18N = {
     installIosStep3: 'Нажмите «Добавить» — значок «Спутник онлайн» появится на главном экране',
     installAndroidHint: 'Чтобы установить, откройте меню браузера и выберите «Установить приложение»',
     installClose: 'Понятно',
+    langTitle: 'Выбор языка',
+    retryLabel: 'Повторить',
+    aspectFit: 'По размеру',
+    aspectZoom: 'Увеличить',
+    aspectFill: 'Заполнить',
+    aspectLabel: 'Соотношение сторон',
+    playLabel: 'Воспроизвести',
+    pauseLabel: 'Пауза',
+    muteLabel: 'Без звука',
+    unmuteLabel: 'Включить звук',
+    radioLive: 'Прямой радиоэфир',
   },
 };
 
@@ -433,10 +488,147 @@ const recBtn = document.getElementById('recBtn');
 const audioOverlay = document.getElementById('audioOverlay');
 const audioLogo = document.getElementById('audioLogo');
 const audioName = document.getElementById('audioName');
+const audioLiveLabel = document.getElementById('audioLiveLabel');
+const mobHud = document.getElementById('mobHud');
+const mobHudTitle = document.getElementById('mobHudTitle');
+const mobPlayBtn = document.getElementById('mobPlayBtn');
+const mobMuteBtn = document.getElementById('mobMuteBtn');
+const aspectBtn = document.getElementById('aspectBtn');
+const mobSpinner = document.getElementById('mobSpinner');
+const mobErrorOverlay = document.getElementById('mobErrorOverlay');
+const mobErrorMsg = document.getElementById('mobErrorMsg');
+const mobRetryBtn = document.getElementById('mobRetryBtn');
+const mobAltBtn = document.getElementById('mobAltBtn');
+const langBtn = document.getElementById('langBtn');
+const langBtnText = document.getElementById('langBtnText');
+const langModal = document.getElementById('langModal');
+const langModalTitle = document.getElementById('langModalTitle');
+const langModalList = document.getElementById('langModalList');
 const continueSection = document.getElementById('continueSection');
 const continueTitleEl = document.getElementById('continueTitle');
 const continueRow = document.getElementById('continueRow');
 const npEpgEl = document.getElementById('npEpg');
+
+// Unified auto-hiding touch Player HUD state
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+const ICON_VOL_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>';
+const ICON_VOL_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>';
+const ASPECT_MODES = ['fit', 'zoom', 'fill'];
+let aspectIdx = 0;
+let mobPaused = false;
+let mobMuted = false;
+let mobHudTimer = null;
+
+function setMobSpinner(on) {
+  if (mobSpinner) mobSpinner.hidden = !on;
+}
+
+function hideMobError() {
+  if (mobErrorOverlay) mobErrorOverlay.hidden = true;
+}
+
+function showMobError(msg) {
+  setMobSpinner(false);
+  hideMobHud(true);
+  if (mobErrorMsg) mobErrorMsg.textContent = msg || S('playFailShort');
+  if (mobRetryBtn) mobRetryBtn.textContent = S('retryLabel');
+  if (mobAltBtn) mobAltBtn.textContent = S('tryOther');
+  if (mobErrorOverlay) mobErrorOverlay.hidden = false;
+}
+
+function syncMobPlayBtn() {
+  if (!mobPlayBtn) return;
+  mobPlayBtn.innerHTML = mobPaused ? ICON_PLAY : ICON_PAUSE;
+  mobPlayBtn.setAttribute('aria-label', mobPaused ? S('playLabel') : S('pauseLabel'));
+}
+
+function syncMobMuteBtn() {
+  if (!mobMuteBtn) return;
+  mobMuteBtn.innerHTML = mobMuted ? ICON_VOL_OFF : ICON_VOL_ON;
+  mobMuteBtn.setAttribute('aria-label', mobMuted ? S('unmuteLabel') : S('muteLabel'));
+}
+
+function syncAspectBtn() {
+  if (!aspectBtn) return;
+  const mode = ASPECT_MODES[aspectIdx];
+  const label = mode === 'zoom' ? S('aspectZoom') : (mode === 'fill' ? S('aspectFill') : S('aspectFit'));
+  aspectBtn.textContent = label;
+  aspectBtn.setAttribute('aria-label', S('aspectLabel') + ': ' + label);
+  aspectBtn.hidden = !currentChannel || !!audioOnly;
+}
+
+function applyAspectMode() {
+  const mode = ASPECT_MODES[aspectIdx];
+  const cssFit = mode === 'zoom' ? 'cover' : (mode === 'fill' ? 'fill' : 'contain');
+  if (video) video.style.objectFit = cssFit;
+  if (hasNativePlayer()) window.NativeTv.setResizeMode(mode);
+  syncAspectBtn();
+}
+
+function cycleAspectMode() {
+  aspectIdx = (aspectIdx + 1) % ASPECT_MODES.length;
+  applyAspectMode();
+  showMobHud(true);
+}
+
+function clearMobHudTimer() {
+  if (mobHudTimer) { clearTimeout(mobHudTimer); mobHudTimer = null; }
+}
+
+function hideMobHud(fullHide) {
+  clearMobHudTimer();
+  if (!mobHud) return;
+  if (fullHide) {
+    mobHud.hidden = true;
+    mobHud.classList.remove('hud-hidden');
+  } else {
+    mobHud.classList.add('hud-hidden');
+  }
+}
+
+function showMobHud(autoHide) {
+  if (!mobHud || !currentChannel || (mobErrorOverlay && !mobErrorOverlay.hidden)) return;
+  mobHud.hidden = false;
+  mobHud.classList.remove('hud-hidden');
+  if (mobHudTitle) mobHudTitle.textContent = displayChannelName(currentChannel);
+  syncMobPlayBtn();
+  syncMobMuteBtn();
+  syncAspectBtn();
+  if (fsBtn) fsBtn.hidden = !!audioOnly;
+  clearMobHudTimer();
+  if (autoHide !== false && !mobPaused) {
+    mobHudTimer = setTimeout(() => {
+      if (mobHud && !mobPaused) mobHud.classList.add('hud-hidden');
+    }, 3500);
+  }
+}
+
+function toggleMobPlayPause() {
+  if (!currentChannel) return;
+  if (hasNativePlayer() && nativePlaying) {
+    mobPaused = !mobPaused;
+    window.NativeTv.togglePlayPause();
+  } else {
+    if (video.paused) {
+      mobPaused = false;
+      video.play().catch(() => {});
+    } else {
+      mobPaused = true;
+      video.pause();
+    }
+  }
+  syncMobPlayBtn();
+  showMobHud(!mobPaused);
+}
+
+function toggleMobMute() {
+  mobMuted = !mobMuted;
+  if (video) video.muted = mobMuted;
+  if (hasNativePlayer()) window.NativeTv.setMuted(mobMuted);
+  syncMobMuteBtn();
+  showMobHud(true);
+}
 
 // Fullscreen: the native fullscreen button is dead inside Telegram's
 // Android WebView (the WebView never implements the fullscreen API, so
@@ -455,6 +647,11 @@ function syncFsBtn() {
 
 async function enterRealFullscreen() {
   try {
+    if (videoWrap && videoWrap.requestFullscreen) {
+      const p = videoWrap.requestFullscreen();
+      if (p && p.catch) await p;
+      return !!document.fullscreenElement;
+    }
     if (video.requestFullscreen) {
       const p = video.requestFullscreen();
       if (p && p.catch) await p;
@@ -499,24 +696,97 @@ async function toggleFullscreen() {
     await window.NativeTv.setFullscreen(nativeFs);
     syncNativeSurfaceBounds();
     syncFsBtn();
+    showMobHud(true);
     return;
   }
-  if (pseudoFs) { exitPseudoFullscreen(); return; }
+  if (pseudoFs) { exitPseudoFullscreen(); showMobHud(true); return; }
   if (document.fullscreenElement) {
     try { await document.exitFullscreen(); } catch (e) { /* already out */ }
+    showMobHud(true);
     return;
   }
   if (!(await enterRealFullscreen())) enterPseudoFullscreen();
   syncFsBtn();
+  showMobHud(true);
 }
 
 fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
+if (aspectBtn) aspectBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleAspectMode(); });
+if (mobPlayBtn) mobPlayBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMobPlayPause(); });
+if (mobMuteBtn) mobMuteBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMobMute(); });
+if (mobRetryBtn) mobRetryBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (currentChannel) play(currentChannel, true);
+});
+if (mobAltBtn) mobAltBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  tryAlternate();
+});
+if (videoWrap) {
+  videoWrap.addEventListener('click', () => {
+    if (!currentChannel || (mobErrorOverlay && !mobErrorOverlay.hidden)) return;
+    if (mobHud && (mobHud.hidden || mobHud.classList.contains('hud-hidden'))) {
+      showMobHud(true);
+    } else if (!mobPaused) {
+      hideMobHud(false);
+    }
+  });
+}
 document.addEventListener('fullscreenchange', syncFsBtn);
 try { if (tg && tg.onEvent) tg.onEvent('backButtonClicked', () => { if (pseudoFs) exitPseudoFullscreen(); }); } catch (e) { /* optional */ }
 syncFsBtn();
+syncMobPlayBtn();
+syncMobMuteBtn();
 const langSelect = document.getElementById('langSelect');
 const failActionsEl = document.getElementById('failActions');
 const altBtn = document.getElementById('altBtn');
+
+function syncLangModalUi() {
+  const activeOpt = langSelect && langSelect.options[langSelect.selectedIndex];
+  if (langBtnText && activeOpt) langBtnText.textContent = activeOpt.textContent;
+  if (langModalTitle) langModalTitle.textContent = S('langTitle');
+  if (langModalList) {
+    langModalList.querySelectorAll('.lang-option').forEach((btn) => {
+      const isCur = btn.dataset.lang === lang;
+      btn.classList.toggle('active', isCur);
+      btn.setAttribute('aria-pressed', isCur ? 'true' : 'false');
+    });
+  }
+}
+
+function openLangModal() {
+  if (!langModal) return;
+  syncLangModalUi();
+  langModal.hidden = false;
+  if (langBtn) langBtn.setAttribute('aria-expanded', 'true');
+  const active = langModalList && langModalList.querySelector('.lang-option.active');
+  if (active) active.focus();
+}
+
+function closeLangModal() {
+  if (!langModal) return;
+  langModal.hidden = true;
+  if (langBtn) langBtn.setAttribute('aria-expanded', 'false');
+}
+
+if (langBtn) langBtn.addEventListener('click', openLangModal);
+if (langModal) {
+  langModal.addEventListener('click', (e) => {
+    if (e.target === langModal) closeLangModal();
+  });
+}
+if (langModalList) {
+  langModalList.querySelectorAll('.lang-option').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.lang;
+      if (next) applyLang(next);
+      closeLangModal();
+    });
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && langModal && !langModal.hidden) closeLangModal();
+});
 
 let hls = null;
 let currentFeed = 'fas';
@@ -780,6 +1050,14 @@ function applyLang(l) {
   emptyEl.textContent = S('empty');
   document.getElementById('noteText').textContent = S('note');
   if (langSelect) langSelect.value = l;
+  syncLangModalUi();
+  if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
+  if (mobRetryBtn) mobRetryBtn.textContent = S('retryLabel');
+  if (mobAltBtn) mobAltBtn.textContent = S('tryOther');
+  syncAspectBtn();
+  syncMobPlayBtn();
+  syncMobMuteBtn();
+  syncFsBtn();
   if (!currentChannel) setStatus(S('statusPick'));
   try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* storage unavailable */ }
   renderChips();
@@ -970,6 +1248,10 @@ let playSeq = 0;
 // the element back to NETWORK_EMPTY and clears the error.
 function resetPlayer() {
   nativePlaying = false;
+  mobPaused = false;
+  setMobSpinner(false);
+  hideMobError();
+  hideMobHud(true);
   try {
     document.documentElement.classList.remove('native-playing');
     if (nativeFs) {
@@ -1061,9 +1343,33 @@ function releaseWakeLock() {
   try { if (wakeLock) wakeLock.release(); } catch (e) { /* already gone */ }
   wakeLock = null;
 }
-video.addEventListener('playing', () => { acquireWakeLock(); });
-video.addEventListener('pause', () => { releaseWakeLock(); });
-video.addEventListener('ended', () => { releaseWakeLock(); });
+video.addEventListener('playing', () => {
+  acquireWakeLock();
+  mobPaused = false;
+  setMobSpinner(false);
+  hideMobError();
+  syncMobPlayBtn();
+  showMobHud(true);
+});
+video.addEventListener('waiting', () => {
+  if (currentChannel && !audioOnly) setMobSpinner(true);
+});
+video.addEventListener('stalled', () => {
+  if (currentChannel && !audioOnly && !video.paused) setMobSpinner(true);
+});
+video.addEventListener('pause', () => {
+  releaseWakeLock();
+  if (currentChannel && !nativePlaying) {
+    mobPaused = true;
+    setMobSpinner(false);
+    syncMobPlayBtn();
+    showMobHud(false);
+  }
+});
+video.addEventListener('ended', () => {
+  releaseWakeLock();
+  setMobSpinner(false);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !video.paused && currentChannel) acquireWakeLock();
 });
@@ -2294,15 +2600,21 @@ let audioSwitchedStream = false;
 function showAudioOverlay(c) {
   if (!audioOverlay) return;
   if (audioName) audioName.textContent = c ? displayChannelName(c) : '';
+  if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
   if (audioLogo) {
+    audioLogo.onerror = () => { audioLogo.hidden = true; };
     if (c && c.logo) { audioLogo.src = c.logo; audioLogo.hidden = false; }
     else audioLogo.hidden = true;
   }
   audioOverlay.hidden = false;
+  syncAspectBtn();
+  if (fsBtn) fsBtn.hidden = true;
 }
 
 function hideAudioOverlay() {
   if (audioOverlay) audioOverlay.hidden = true;
+  syncAspectBtn();
+  if (fsBtn && currentChannel) fsBtn.hidden = false;
 }
 
 function setAudioOnly(on) {
@@ -2804,6 +3116,13 @@ function play(c, keepTried) {
   renderList();
   resetQuality();
   resetPlayer();
+  setMobSpinner(!audioOnly);
+  showMobHud(true);
+  applyAspectMode();
+  if (mobMuted) {
+    if (video) video.muted = true;
+    if (hasNativePlayer()) window.NativeTv.setMuted(true);
+  }
   const url = c.url;
   const isHls = url.toLowerCase().includes('.m3u8');
   // Only the newest play may show a failure: a stale error from the
@@ -2813,8 +3132,9 @@ function play(c, keepTried) {
     if (recIsActive()) stopRecording('error');
     if (pseudoFs) exitPseudoFullscreen();
     hideAudioOverlay();
-    idleOverlay.hidden = false;
+    idleOverlay.hidden = true;
     fsBtn.hidden = true;
+    showMobError(msg);
     setStatus(msg, true);
     // On failure only: show the «منبع دیگه» button — another source
     // for the same channel, if the client-side search finds one.
@@ -2829,6 +3149,8 @@ function play(c, keepTried) {
   video.onplaying = () => {
     if (seq !== playSeq) return;
     failActionsEl.hidden = true;
+    hideMobError();
+    setMobSpinner(false);
     setStatus(S('nowPlaying') + c.name);
   };
   video.onerror = () => fail(S('playFail'));
@@ -3100,13 +3422,35 @@ function handleInstallDeepLink() {
 
 function bindNativeEvents() {
   if (!hasNativePlayer()) return;
+  window.NativeTv.on('firstFrame', () => {
+    if (!currentChannel || !nativePlaying) return;
+    mobPaused = false;
+    failActionsEl.hidden = true;
+    hideMobError();
+    setMobSpinner(false);
+    setStatus(S('nowPlaying') + currentChannel.name);
+    syncMobPlayBtn();
+    showMobHud(true);
+    syncNativeSurfaceBounds();
+  });
   window.NativeTv.on('stateChange', (ev) => {
     if (!currentChannel || !nativePlaying) return;
     if (ev && ev.state === 'playing') {
+      mobPaused = false;
       failActionsEl.hidden = true;
+      hideMobError();
+      setMobSpinner(false);
       setStatus(S('nowPlaying') + currentChannel.name);
+      syncMobPlayBtn();
+      showMobHud(true);
       syncNativeSurfaceBounds();
+    } else if (ev && ev.state === 'paused') {
+      mobPaused = true;
+      setMobSpinner(false);
+      syncMobPlayBtn();
+      showMobHud(false);
     } else if (ev && ev.state === 'buffering') {
+      setMobSpinner(!audioOnly);
       setStatus(S('playing'));
     }
   });

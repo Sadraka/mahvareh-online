@@ -81,6 +81,19 @@ const I18N = {
     searchNav: 'جستجو',
     searchResults: 'نتایج جستجو',
     searchClear: 'پاک کردن',
+    retryLabel: 'تلاش مجدد',
+    altShort: 'منبع جایگزین',
+    aspectFit: 'عادی',
+    aspectZoom: 'زوم',
+    aspectFill: 'کشیده',
+    aspectLabel: 'نسبت تصویر',
+    playLabel: 'پخش',
+    pauseLabel: 'توقف',
+    radioLive: 'پخش زنده رادیو',
+    countriesNav: 'کشورها',
+    connecting: 'در حال اتصال به پخش…',
+    buffering: 'در حال بافر…',
+    hintItems: [['▲▼◄►', 'حرکت'], ['OK', 'پخش'], ['►', 'منو'], ['Back', 'خروج']],
   },
   en: {
     brandTitle: 'Watch Satellite TV',
@@ -115,6 +128,19 @@ const I18N = {
     searchNav: 'Search',
     searchResults: 'Search results',
     searchClear: 'Clear',
+    retryLabel: 'Retry',
+    altShort: 'Other source',
+    aspectFit: 'Fit',
+    aspectZoom: 'Zoom',
+    aspectFill: 'Fill',
+    aspectLabel: 'Aspect ratio',
+    playLabel: 'Play',
+    pauseLabel: 'Pause',
+    radioLive: 'Live Radio',
+    countriesNav: 'Countries',
+    connecting: 'Connecting to stream…',
+    buffering: 'Buffering…',
+    hintItems: [['▲▼◄►', 'Move'], ['OK', 'Play'], ['◄', 'Menu'], ['Back', 'Exit']],
   },
   zh: {
     brandTitle: '卫星直播',
@@ -149,6 +175,19 @@ const I18N = {
     searchNav: '搜索',
     searchResults: '搜索结果',
     searchClear: '清除',
+    retryLabel: '重试',
+    altShort: '切换来源',
+    aspectFit: '适应',
+    aspectZoom: '放大',
+    aspectFill: '拉伸',
+    aspectLabel: '画面比例',
+    playLabel: '播放',
+    pauseLabel: '暂停',
+    radioLive: '广播直播',
+    countriesNav: '国家与地区',
+    connecting: '正在连接直播…',
+    buffering: '正在缓冲…',
+    hintItems: [['▲▼◄►', '移动'], ['OK', '播放'], ['◄', '菜单'], ['Back', '退出']],
   },
   ar: {
     brandTitle: 'البث الفضائي المباشر',
@@ -183,6 +222,19 @@ const I18N = {
     searchNav: 'بحث',
     searchResults: 'نتائج البحث',
     searchClear: 'مسح',
+    retryLabel: 'إعادة المحاولة',
+    altShort: 'مصدر بديل',
+    aspectFit: 'مناسب',
+    aspectZoom: 'تكبير',
+    aspectFill: 'ملء',
+    aspectLabel: 'نسبة العرض',
+    playLabel: 'تشغيل',
+    pauseLabel: 'إيقاف مؤقت',
+    radioLive: 'بث إذاعي مباشر',
+    countriesNav: 'الدول',
+    connecting: 'جارٍ الاتصال بالبث…',
+    buffering: 'جارٍ التخزين المؤقت…',
+    hintItems: [['▲▼◄►', 'تنقل'], ['OK', 'تشغيل'], ['►', 'القائمة'], ['Back', 'خروج']],
   },
   ru: {
     brandTitle: 'Спутниковое ТВ',
@@ -217,6 +269,19 @@ const I18N = {
     searchNav: 'Поиск',
     searchResults: 'Результаты поиска',
     searchClear: 'Очистить',
+    retryLabel: 'Повторить',
+    altShort: 'Другой источник',
+    aspectFit: 'По размеру',
+    aspectZoom: 'Увеличить',
+    aspectFill: 'Заполнить',
+    aspectLabel: 'Соотношение сторон',
+    playLabel: 'Воспроизвести',
+    pauseLabel: 'Пауза',
+    radioLive: 'Прямой радиоэфир',
+    countriesNav: 'Страны',
+    connecting: 'Подключение к потоку…',
+    buffering: 'Буферизация…',
+    hintItems: [['▲▼◄►', 'Навигация'], ['OK', 'Играть'], ['◄', 'Меню'], ['Back', 'Выход']],
   },
 };
 
@@ -254,9 +319,20 @@ function countText(n) {
   return s + ' شبکه';
 }
 
+function countriesCountText(n) {
+  const s = num(n);
+  if (lang === 'en') return n === 1 ? '1 country' : s + ' countries';
+  if (lang === 'zh') return s + ' 个国家/地区';
+  if (lang === 'ar') return s + ' دولة';
+  if (lang === 'ru') return s + ' стран';
+  return s + ' کشور';
+}
+
 // --- DOM ---
 const video = document.getElementById('video');
 const gridEl = document.getElementById('grid');
+const countriesGridEl = document.getElementById('countriesGrid');
+const stageScrollEl = document.getElementById('stageScroll');
 const chipsEl = document.getElementById('chips');
 const tvSidebarEl = document.getElementById('tvSidebar');
 const stageTitleEl = document.getElementById('stageTitle');
@@ -264,6 +340,7 @@ const statusEl = document.getElementById('status');
 const countEl = document.getElementById('count');
 const emptyEl = document.getElementById('empty');
 const hintEl = document.getElementById('hint');
+const tvClockEl = document.getElementById('tvClock');
 const langSelect = document.getElementById('langSelect');
 const langBtn = document.getElementById('langBtn');
 const langBtnText = document.getElementById('langBtnText');
@@ -286,6 +363,8 @@ const npNameEl = document.getElementById('npName');
 const npGroupEl = document.getElementById('npGroup');
 const playerStatusEl = document.getElementById('playerStatus');
 const altBtn = document.getElementById('altBtn');
+const playPauseBtn = document.getElementById('playPauseBtn');
+const aspectBtn = document.getElementById('aspectBtn');
 const favBtn = document.getElementById('favBtn');
 const qualityBtn = document.getElementById('qualityBtn');
 const backBtn = document.getElementById('backBtn');
@@ -295,6 +374,25 @@ const npEpgEl = document.getElementById('npEpg');
 const audioOverlay = document.getElementById('audioOverlay');
 const audioLogo = document.getElementById('audioLogo');
 const audioName = document.getElementById('audioName');
+const audioLiveLabel = document.getElementById('audioLiveLabel');
+const tvSpinner = document.getElementById('tvSpinner');
+const tvSpinnerText = document.getElementById('tvSpinnerText');
+const zapOsd = document.getElementById('zapOsd');
+const zapNum = document.getElementById('zapNum');
+const zapName = document.getElementById('zapName');
+const tvErrorCard = document.getElementById('tvErrorCard');
+const tvErrorTitle = document.getElementById('tvErrorTitle');
+const tvErrorMsg = document.getElementById('tvErrorMsg');
+const errRetryBtn = document.getElementById('errRetryBtn');
+const errAltBtn = document.getElementById('errAltBtn');
+const errBackBtn = document.getElementById('errBackBtn');
+
+const ASPECT_MODES = ['fit', 'zoom', 'fill'];
+let aspectIdx = 0;
+let tvPaused = false;
+let hasRenderedFrame = false;
+let zapTimer = null;
+let clockTimer = null;
 
 // Native HLS support decides the no-CORS filter: TV browsers that
 // play HLS natively (like iOS) can play no-CORS hosts; the rest go
@@ -322,6 +420,13 @@ let triedUrls = new Set();
 let favorites = new Map();
 let currentChannel = null;
 let lastGridIndex = 0;
+let savedStageScrollTop = 0;
+let openedGridIndex = 0;
+let viewMode = 'channels'; // 'channels' | 'countries'
+let countryItems = [];
+let countryEls = [];
+let lastCountryIndex = 0;
+let countriesScrollTop = 0;
 let playerOpen = false;
 // Search state: when a query is active the grid shows search results
 // across ALL feeds (searchAllClient); clearing restores the feed.
@@ -339,38 +444,51 @@ let searchPhase = 'ready';
 
 // --- Focus model (Android TV 10-foot D-pad with RTL Spatial Awareness & Focus Memory) ---
 // Zones:
-//  - 'chips': Vertical Navigation Drawer on the start edge (Right in RTL, Left in LTR)
-//  - 'lang':  Language selector pinned at bottom of the sidebar
-//  - 'search': Search input + clear button in top-end of main stage
-//  - 'grid':  Large 16:9 channel cards grid
-//  - 'player': Fullscreen cinematic player HUD controls
+//  - 'chips':     Fixed Navigation Drawer on the start edge (Right in RTL, Left in LTR)
+//  - 'lang':      Language selector pinned at bottom of the sidebar
+//  - 'search':    Search input + clear button in top-end of main stage
+//  - 'grid':      Compact 4-column channel cards grid
+//  - 'countries': Dedicated 4-column Countries catalog grid in main stage
+//  - 'player':    Fullscreen cinematic player HUD controls
 let focusZone = 'grid';
 let focusIndex = 0;
 let focusedEl = null;
-let cols = 3;
+let cols = 4;
 
 function isRtl() {
   return RTL_LANGS.has(lang);
 }
 
 function computeCols() {
-  const w = (typeof window !== 'undefined' && window.innerWidth) || 1280;
-  if (w >= 1640) return 4;
-  if (w > 1080) return 3;
-  return 2;
+  const w = (typeof window !== 'undefined' && window.innerWidth) || 960;
+  if (w >= 1560) return 5;
+  if (w <= 640) return 2;
+  return 4;
 }
 
 let chipEls = [];
 let tileEls = [];
 
+function isPrimarySidebarFeed(feedKey) {
+  return feedKey === 'fas' || feedKey === 'radio' || feedKey === 'fav' || feedKey === 'recent';
+}
+
 function activeChipIndex() {
-  const idx = chipEls.findIndex((b) => b && b._feedKey === currentFeed);
+  const targetKey = (viewMode === 'countries' || !isPrimarySidebarFeed(currentFeed))
+    ? '__countries__'
+    : currentFeed;
+  const idx = chipEls.findIndex((b) => b && b._feedKey === targetKey);
   return idx >= 0 ? idx : 0;
 }
 
 function playerBtns() {
+  if (playerErrorPinned && tvErrorCard && !tvErrorCard.hidden) {
+    return [errRetryBtn, errAltBtn, errBackBtn].filter(Boolean);
+  }
   const out = [];
   if (!altBtn.hidden) out.push(altBtn);
+  if (playPauseBtn) out.push(playPauseBtn);
+  if (aspectBtn && !aspectBtn.hidden) out.push(aspectBtn);
   out.push(favBtn);
   if (qualityBtn && !qualityBtn.hidden) out.push(qualityBtn);
   if (sleepBtn) out.push(sleepBtn);
@@ -390,18 +508,26 @@ function focusedElement() {
   if (focusZone === 'lang') return langBtn || langSelect;
   if (focusZone === 'chips') return chipEls[focusIndex] || null;
   if (focusZone === 'search') return searchEls()[focusIndex] || null;
+  if (focusZone === 'countries') return countryEls[focusIndex] || null;
   if (focusZone === 'grid') return tileEls[focusIndex] || null;
   if (focusZone === 'player') return playerBtns()[focusIndex] || null;
   return null;
 }
 
-function renderFocus() {
+function renderFocus(opts) {
+  const skipScroll = !!(opts && opts.skipScroll);
   if (focusedEl && focusedEl.classList) focusedEl.classList.remove('focused');
-  // Clamp the index so a re-render (new feed, new page) never leaves
-  // focus pointing at an element that no longer exists.
   if (focusZone === 'langModal') focusIndex = Math.max(0, Math.min(focusIndex, Math.max(0, langOptionEls.length - 1)));
   if (focusZone === 'chips') focusIndex = Math.max(0, Math.min(focusIndex, Math.max(0, chipEls.length - 1)));
   if (focusZone === 'search') focusIndex = Math.max(0, Math.min(focusIndex, Math.max(0, searchEls().length - 1)));
+  if (focusZone === 'countries') {
+    if (countryEls.length > 0) {
+      focusIndex = Math.max(0, Math.min(focusIndex, countryEls.length - 1));
+      lastCountryIndex = focusIndex;
+    } else {
+      focusIndex = 0;
+    }
+  }
   if (focusZone === 'grid') {
     if (tileEls.length > 0) {
       focusIndex = Math.max(0, Math.min(focusIndex, tileEls.length - 1));
@@ -419,24 +545,26 @@ function renderFocus() {
   focusedEl = el;
   if (el) {
     if (el.classList) el.classList.add('focused');
-    try {
-      if (el.scrollIntoView) {
-        el.scrollIntoView({
-          block: focusZone === 'grid' ? 'center' : 'nearest',
-          inline: 'nearest',
-          behavior: 'smooth',
-        });
+    if (!skipScroll && (focusZone === 'grid' || focusZone === 'countries' || focusZone === 'langModal')) {
+      try {
+        if (el.scrollIntoView) {
+          el.scrollIntoView({
+            block: 'nearest',
+            inline: 'nearest',
+            behavior: 'auto',
+          });
+        }
+      } catch (e) {
+        try { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } catch (e2) { /* stub */ }
       }
-    } catch (e) {
-      try { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } catch (e2) { /* stub */ }
     }
   }
 }
 
-function setFocus(zone, index) {
+function setFocus(zone, index, opts) {
   focusZone = zone;
   focusIndex = index;
-  renderFocus();
+  renderFocus(opts);
 }
 
 function renderLangModal() {
@@ -510,6 +638,16 @@ function moveFocus(dir) {
     return;
   }
 
+  function focusStageFromSidebar() {
+    if (viewMode === 'countries' && countryEls.length > 0) {
+      setFocus('countries', Math.max(0, Math.min(lastCountryIndex, countryEls.length - 1)));
+    } else if (tileEls.length > 0) {
+      setFocus('grid', Math.max(0, Math.min(lastGridIndex, tileEls.length - 1)));
+    } else {
+      setFocus('search', 0);
+    }
+  }
+
   if (focusZone === 'chips') {
     if (dir === 'up') {
       setFocus('chips', Math.max(0, focusIndex - 1));
@@ -517,11 +655,7 @@ function moveFocus(dir) {
       if (focusIndex >= chipEls.length - 1) setFocus('lang', 0);
       else setFocus('chips', focusIndex + 1);
     } else if (dir === awayFromSidebar) {
-      if (tileEls.length > 0) {
-        setFocus('grid', Math.max(0, Math.min(lastGridIndex, tileEls.length - 1)));
-      } else {
-        setFocus('search', 0);
-      }
+      focusStageFromSidebar();
     }
     return;
   }
@@ -530,11 +664,7 @@ function moveFocus(dir) {
     if (dir === 'up') {
       setFocus('chips', Math.max(0, chipEls.length - 1));
     } else if (dir === awayFromSidebar) {
-      if (tileEls.length > 0) {
-        setFocus('grid', Math.max(0, Math.min(lastGridIndex, tileEls.length - 1)));
-      } else {
-        setFocus('search', 0);
-      }
+      focusStageFromSidebar();
     }
     return;
   }
@@ -547,9 +677,29 @@ function moveFocus(dir) {
     } else if (dir === awayFromSidebar) {
       setFocus('search', Math.min(els.length - 1, focusIndex + 1));
     } else if (dir === 'down') {
-      if (tileEls.length > 0) {
-        setFocus('grid', Math.max(0, Math.min(lastGridIndex, tileEls.length - 1)));
-      }
+      focusStageFromSidebar();
+    }
+    return;
+  }
+
+  if (focusZone === 'countries') {
+    if (countryEls.length === 0) {
+      if (dir === towardSidebar) setFocus('chips', activeChipIndex());
+      else if (dir === 'up') setFocus('search', 0);
+      return;
+    }
+    const last = countryEls.length - 1;
+    const colPos = focusIndex % cols;
+    if (dir === towardSidebar) {
+      if (colPos === 0) setFocus('chips', activeChipIndex());
+      else setFocus('countries', Math.max(0, focusIndex - 1));
+    } else if (dir === awayFromSidebar) {
+      if (colPos < cols - 1 && focusIndex < last) setFocus('countries', focusIndex + 1);
+    } else if (dir === 'up') {
+      if (focusIndex < cols) setFocus('search', 0);
+      else setFocus('countries', focusIndex - cols);
+    } else if (dir === 'down') {
+      setFocus('countries', Math.min(last, focusIndex + cols));
     }
     return;
   }
@@ -625,7 +775,16 @@ function activateFocused() {
       try { if (searchInput && searchInput.focus) searchInput.focus(); } catch (e) { /* stub */ }
       return;
     }
+    if (key === '__countries__') {
+      openCountriesView();
+      return;
+    }
     selectFeed(key);
+    return;
+  }
+  if (focusZone === 'countries') {
+    const item = countryItems[focusIndex];
+    if (item) selectCountryFeed(item.key);
     return;
   }
   if (focusZone === 'search') {
@@ -642,7 +801,12 @@ function activateFocused() {
     return;
   }
   if (focusZone === 'player') {
-    if (el === altBtn) tryAlternate();
+    if (el === errRetryBtn) { if (currentChannel) play(currentChannel, true); }
+    else if (el === errAltBtn) tryAlternate();
+    else if (el === errBackBtn) exitPlayer();
+    else if (el === altBtn) tryAlternate();
+    else if (el === playPauseBtn) toggleTvPlayPause();
+    else if (el === aspectBtn) { cycleAspectMode(); showPlayerHud(true); }
     else if (el === favBtn) { if (currentChannel) toggleFav(currentChannel); showPlayerHud(true); }
     else if (el === qualityBtn) { cycleQuality(); showPlayerHud(true); }
     else if (el === sleepBtn) { cycleSleep(); showPlayerHud(true); }
@@ -690,7 +854,8 @@ function onKey(e) {
   if (searchInput && document.activeElement === searchInput) {
     if (k === 'ArrowDown') {
       try { searchInput.blur(); } catch (err) { /* ignore */ }
-      if (tileEls.length > 0) setFocus('grid', 0);
+      if (viewMode === 'countries' && countryEls.length > 0) setFocus('countries', 0);
+      else if (tileEls.length > 0) setFocus('grid', 0);
       if (e.preventDefault) e.preventDefault();
     } else if (k === 'Escape') {
       try { searchInput.blur(); } catch (err) { /* ignore */ }
@@ -699,18 +864,30 @@ function onKey(e) {
     }
     return;
   }
-  // Number keys 1-9 jump straight to a feed item (skipping the Search nav entry).
+  // Number keys 1-9 jump straight to a sidebar destination (skipping Search).
   if (playerOpen === false && /^[1-9]$/.test(k)) {
     const feedChips = chipEls.filter((b) => b && b._feedKey && b._feedKey !== '__search__');
     const idx = parseInt(k, 10) - 1;
     if (idx < feedChips.length) {
-      selectFeed(feedChips[idx]._feedKey);
+      const targetKey = feedChips[idx]._feedKey;
+      if (targetKey === '__countries__') openCountriesView();
+      else selectFeed(targetKey);
       if (e.preventDefault) e.preventDefault();
     }
     return;
   }
   // While in true fullscreen playback (HUD faded out), Back still exits immediately,
   // while any D-pad arrow or OK press wakes the bottom HUD cleanly without firing a button.
+  if (playerOpen && (k === 'PageUp' || k === 'ChannelUp')) {
+    zapChannel(1);
+    if (e.preventDefault) e.preventDefault();
+    return;
+  }
+  if (playerOpen && (k === 'PageDown' || k === 'ChannelDown')) {
+    zapChannel(-1);
+    if (e.preventDefault) e.preventDefault();
+    return;
+  }
   if (playerOpen && hudHidden) {
     if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') {
       exitPlayer();
@@ -731,6 +908,7 @@ function onKey(e) {
   else if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack') {
     if (langModalOpen) { closeLangModal(); if (e.preventDefault) e.preventDefault(); }
     else if (playerOpen) { exitPlayer(); if (e.preventDefault) e.preventDefault(); }
+    else if (focusZone === 'countries') { setFocus('chips', activeChipIndex()); if (e.preventDefault) e.preventDefault(); }
     else if (focusZone === 'grid') { setFocus('chips', activeChipIndex()); if (e.preventDefault) e.preventDefault(); }
   }
 }
@@ -846,7 +1024,7 @@ function toggleFav(c) {
   favBtn.textContent = favorites.has(c.id) ? '★' : '☆';
   favBtn.classList.toggle('fav', favorites.has(c.id));
   saveFavorites();
-  renderGrid();
+  if (currentFeed === 'fav') renderGrid();
 }
 
 function setStatus(text, isError) {
@@ -857,6 +1035,40 @@ function setStatus(text, isError) {
 function setPlayerStatus(text, isError) {
   playerStatusEl.textContent = text;
   playerStatusEl.classList.toggle('error', !!isError);
+}
+
+function updateTvClock() {
+  if (!tvClockEl) return;
+  try {
+    const now = new Date();
+    const text = now.toLocaleTimeString(NUM_LOCALES[lang] || 'fa-IR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    tvClockEl.textContent = text;
+    tvClockEl.setAttribute('datetime', now.toISOString());
+  } catch (e) { /* ignore */ }
+}
+
+function renderHint() {
+  if (!hintEl) return;
+  const items = S('hintItems');
+  if (!Array.isArray(items) || !items.length) {
+    hintEl.textContent = S('hint');
+    return;
+  }
+  hintEl.innerHTML = '';
+  for (let i = 0; i < items.length; i++) {
+    const pair = items[i];
+    const span = document.createElement('span');
+    span.className = 'hint-item';
+    const kbd = document.createElement('kbd');
+    kbd.textContent = pair[0];
+    span.appendChild(kbd);
+    span.appendChild(document.createTextNode(pair[1]));
+    hintEl.appendChild(span);
+  }
 }
 
 function applyLang(l) {
@@ -870,8 +1082,15 @@ function applyLang(l) {
   backBtn.textContent = S('back');
   updateSleepBtn();
   altBtn.textContent = S('tryOther');
+  if (errRetryBtn) errRetryBtn.textContent = S('retryLabel');
+  if (errAltBtn) errAltBtn.textContent = S('altShort');
+  if (errBackBtn) errBackBtn.textContent = S('back');
+  if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
+  syncPlayPauseBtn();
+  syncAspectBtn();
   if (exitBtn) exitBtn.setAttribute('aria-label', S('back'));
-  hintEl.textContent = S('hint');
+  renderHint();
+  updateTvClock();
   if (searchInput) searchInput.placeholder = S('searchPh');
   if (searchClearBtn) { searchClearBtn.textContent = '✕ ' + S('searchClear'); searchClearBtn.setAttribute('aria-label', S('searchClear')); }
   if (langSelect) langSelect.value = l;
@@ -883,7 +1102,8 @@ function applyLang(l) {
   if (!currentChannel) setStatus(S('statusPick'));
   try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* storage unavailable */ }
   renderChips();
-  renderGrid();
+  if (viewMode === 'countries') renderCountriesGrid();
+  else renderGrid();
 }
 
 function feedList() {
@@ -893,8 +1113,13 @@ function feedList() {
   }));
 }
 
+function countryFeedList() {
+  return feedList().filter((f) => f.key !== 'radio');
+}
+
 const NAV_SVG = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg>',
+  countries: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="3.6" y1="9" x2="20.4" y2="9"></line><line x1="3.6" y1="15" x2="20.4" y2="15"></line><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>',
   fav: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.4l-5.8 3.06 1.11-6.46-4.7-4.58 6.49-.94L12 2.6z"/></svg>',
   recent: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>',
   radio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2" fill="currentColor"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path></svg>',
@@ -904,10 +1129,10 @@ const NAV_SVG = {
 function splitNavIconAndText(key, rawLabel) {
   const clean = String(rawLabel || '').trim();
   if (key === '__search__') return { svg: NAV_SVG.search, text: clean };
+  if (key === '__countries__') return { svg: NAV_SVG.countries, text: clean };
   if (key === 'fav') return { svg: NAV_SVG.fav, text: clean.replace(/^⭐\s*/, '') };
   if (key === 'recent') return { svg: NAV_SVG.recent, text: clean.replace(/^▶\s*/, '') };
   if (key === 'radio') return { svg: NAV_SVG.radio, text: clean.replace(/^📻\s*/, '') };
-  // Extract leading flag / symbol prefix into the large 42x42 sidebar icon badge
   const spaceIdx = clean.indexOf(' ');
   if (spaceIdx > 0 && spaceIdx <= 6) {
     const head = clean.slice(0, spaceIdx);
@@ -921,6 +1146,10 @@ function splitNavIconAndText(key, rawLabel) {
 
 function updateStageTitle() {
   if (!stageTitleEl) return;
+  if (viewMode === 'countries') {
+    stageTitleEl.textContent = S('countriesNav');
+    return;
+  }
   if (searchQuery.trim().length >= 2) {
     stageTitleEl.textContent = S('searchResults') + ' «' + searchQuery.trim() + '»';
     return;
@@ -935,16 +1164,23 @@ function updateStageTitle() {
   }
   const found = feedList().find((f) => f.key === currentFeed);
   if (found) {
-    stageTitleEl.textContent = splitNavIconAndText(found.key, found.label).text;
+    const parts = splitNavIconAndText(found.key, found.label);
+    stageTitleEl.textContent = parts.glyph ? (parts.glyph + ' ' + parts.text) : parts.text;
   }
 }
 
 function makeNavItem(f) {
   const b = document.createElement('button');
   b.type = 'button';
-  const isActive = f.key === '__search__'
-    ? searchQuery.trim().length >= 2
-    : (searchQuery.trim().length < 2 && currentFeed === f.key);
+  const searching = searchQuery.trim().length >= 2;
+  let isActive = false;
+  if (f.key === '__search__') {
+    isActive = searching;
+  } else if (f.key === '__countries__') {
+    isActive = !searching && (viewMode === 'countries' || !isPrimarySidebarFeed(currentFeed));
+  } else {
+    isActive = !searching && viewMode === 'channels' && currentFeed === f.key;
+  }
   b.className = 'chip' + (isActive ? ' active' : '');
   const parts = splitNavIconAndText(f.key, f.label);
   const inner = document.createElement('span');
@@ -966,22 +1202,27 @@ function makeNavItem(f) {
       try { if (searchInput && searchInput.focus) searchInput.focus(); } catch (e) { /* stub */ }
       return;
     }
+    if (f.key === '__countries__') {
+      openCountriesView();
+      return;
+    }
     selectFeed(f.key);
   });
   return b;
 }
 
+// Fixed non-scrolling sidebar: only 6 top-level modular items so every item
+// AND the bottom Language switcher fit simultaneously on 960x540dp with zero scroll.
 function renderChips() {
   chipsEl.innerHTML = '';
   chipEls = [];
-  const primary = [
+  const topItems = [
     { key: '__search__', label: S('searchNav') },
-    { key: 'fav', label: S('favChip') },
+    { key: 'fas', label: S('fasLabel') },
+    { key: '__countries__', label: S('countriesNav') },
+    { key: 'radio', label: S('radioLabel') },
   ];
-  if (watchHistory.length) {
-    primary.push({ key: 'recent', label: '▶ ' + S('continueTitle') });
-  }
-  primary.forEach((f) => {
+  topItems.forEach((f) => {
     const b = makeNavItem(f);
     chipsEl.appendChild(b);
     chipEls.push(b);
@@ -992,12 +1233,78 @@ function renderChips() {
   divider.setAttribute('aria-hidden', 'true');
   chipsEl.appendChild(divider);
 
-  feedList().forEach((f) => {
+  const personalItems = [{ key: 'fav', label: S('favChip') }];
+  if (watchHistory.length) {
+    personalItems.push({ key: 'recent', label: '▶ ' + S('continueTitle') });
+  }
+  personalItems.forEach((f) => {
     const b = makeNavItem(f);
     chipsEl.appendChild(b);
     chipEls.push(b);
   });
   updateStageTitle();
+}
+
+// Dedicated Countries Catalog component rendered in the main 4-column stage
+function renderCountriesGrid() {
+  if (!countriesGridEl) return;
+  countryItems = countryFeedList();
+  countriesGridEl.innerHTML = '';
+  countryEls = [];
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < countryItems.length; i++) {
+    const item = countryItems[i];
+    const parts = splitNavIconAndText(item.key, item.label);
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'country-tile' + (currentFeed === item.key ? ' active' : '');
+    btn.dataset.feed = item.key;
+    const flag = document.createElement('span');
+    flag.className = 'country-flag';
+    flag.setAttribute('aria-hidden', 'true');
+    flag.textContent = parts.glyph || '🌐';
+    const name = document.createElement('span');
+    name.className = 'country-name';
+    name.textContent = parts.text;
+    btn.appendChild(flag);
+    btn.appendChild(name);
+    btn.addEventListener('click', () => selectCountryFeed(item.key));
+    li.appendChild(btn);
+    frag.appendChild(li);
+    countryEls.push(btn);
+  }
+  countriesGridEl.appendChild(frag);
+  countEl.textContent = countriesCountText(countryItems.length);
+  updateStageTitle();
+}
+
+function openCountriesView() {
+  viewMode = 'countries';
+  if (gridEl) gridEl.hidden = true;
+  if (emptyEl) emptyEl.hidden = true;
+  if (countriesGridEl) countriesGridEl.hidden = false;
+  setStatus('');
+  renderChips();
+  renderCountriesGrid();
+  const activeIdx = Math.max(0, countryItems.findIndex((c) => c.key === currentFeed));
+  lastCountryIndex = activeIdx;
+  if (stageScrollEl) stageScrollEl.scrollTop = countriesScrollTop;
+  setFocus('countries', activeIdx);
+}
+
+function closeCountriesView() {
+  if (viewMode === 'countries' && stageScrollEl) {
+    countriesScrollTop = stageScrollEl.scrollTop;
+  }
+  viewMode = 'channels';
+  if (countriesGridEl) countriesGridEl.hidden = true;
+  if (gridEl) gridEl.hidden = false;
+}
+
+function selectCountryFeed(key) {
+  closeCountriesView();
+  selectFeed(key);
 }
 
 function playIcon() {
@@ -1084,16 +1391,29 @@ function makeTile(c) {
   return { li, btn };
 }
 
-function appendRows(rows) {
-  rows.forEach((c) => {
-    const t = makeTile(c);
-    gridEl.appendChild(t.li);
-    tileEls.push(t.btn);
-  });
+function syncPlayingTileClass() {
+  const activeId = currentChannel ? currentChannel.id : '';
+  for (let i = 0; i < tileEls.length; i++) {
+    const c = channels[i];
+    if (tileEls[i] && tileEls[i].classList) {
+      tileEls[i].classList.toggle('playing', !!(c && activeId && c.id === activeId));
+    }
+  }
 }
 
-// Skeleton placeholder tiles matching the 16:9 large TV card geometry.
+function appendRows(rows) {
+  const frag = document.createDocumentFragment();
+  rows.forEach((c) => {
+    const t = makeTile(c);
+    frag.appendChild(t.li);
+    tileEls.push(t.btn);
+  });
+  gridEl.appendChild(frag);
+}
+
+// Skeleton placeholder tiles matching compact 4-column TV card geometry.
 function appendSkeletonTiles() {
+  const frag = document.createDocumentFragment();
   for (let i = 0; i < 12; i++) {
     const li = document.createElement('li');
     li.setAttribute('aria-hidden', 'true');
@@ -1118,11 +1438,13 @@ function appendSkeletonTiles() {
     inner.appendChild(body);
     tile.appendChild(inner);
     li.appendChild(tile);
-    gridEl.appendChild(li);
+    frag.appendChild(li);
   }
+  gridEl.appendChild(frag);
 }
 
 function renderGrid() {
+  if (viewMode === 'countries') return;
   const phase = searchQuery.trim().length >= 2 ? searchPhase : feedPhase;
   gridEl.innerHTML = '';
   tileEls = [];
@@ -1135,7 +1457,7 @@ function renderGrid() {
   if (phase === 'loading' && channels.length === 0) appendSkeletonTiles();
   else appendRows(channels.slice(0, renderedCount));
   fillEpgLines();
-  renderFocus();
+  renderFocus({ skipScroll: true });
 }
 
 function loadMoreRows() {
@@ -1149,7 +1471,11 @@ function loadMoreRows() {
 
 function selectFeed(key) {
   if (!key) return;
+  closeCountriesView();
   currentFeed = key;
+  savedStageScrollTop = 0;
+  lastGridIndex = 0;
+  if (stageScrollEl) stageScrollEl.scrollTop = 0;
   // Selecting a feed ends any active search (same as the phone
   // app's chip click), so the grid phase tracks the feed load.
   searchQuery = '';
@@ -1225,11 +1551,12 @@ try {
 
 function pushHistory(c) {
   try {
+    const hadHistory = watchHistory.length > 0;
     watchHistory = watchHistory.filter((x) => x.url !== c.url);
     watchHistory.unshift({ id: c.id, feed: c.feed, name: c.name, logo: c.logo || '', group: c.group || '', url: c.url, tvgId: c.tvgId || null, ts: Date.now() });
     if (watchHistory.length > HIST_CAP) watchHistory.length = HIST_CAP;
     try { localStorage.setItem(HIST_KEY, JSON.stringify(watchHistory)); } catch (e) { /* storage unavailable */ }
-    renderChips();
+    if (!hadHistory) renderChips();
   } catch (e) { /* history must never break playback */ }
 }
 
@@ -1249,9 +1576,52 @@ function releaseWakeLock() {
   try { if (wakeLock) wakeLock.release(); } catch (e) { /* already gone */ }
   wakeLock = null;
 }
-video.addEventListener('playing', () => { acquireWakeLock(); });
-video.addEventListener('pause', () => { releaseWakeLock(); });
-video.addEventListener('ended', () => { releaseWakeLock(); });
+video.addEventListener('loadstart', () => {
+  if (playerOpen && !nativePlaying) setTvSpinner(true, 'connecting');
+});
+video.addEventListener('playing', () => {
+  acquireWakeLock();
+  tvPaused = false;
+  hasRenderedFrame = true;
+  setTvSpinner(false);
+  hideTvError();
+  syncPlayPauseBtn();
+});
+video.addEventListener('canplay', () => {
+  if (playerOpen && !nativePlaying && !video.paused && video.readyState >= 3) {
+    hasRenderedFrame = true;
+    setTvSpinner(false);
+  }
+});
+video.addEventListener('timeupdate', () => {
+  if (playerOpen && !nativePlaying && !hasRenderedFrame && video.readyState >= 2 && !video.paused) {
+    hasRenderedFrame = true;
+    setTvSpinner(false);
+  }
+});
+video.addEventListener('waiting', () => {
+  if (playerOpen && !nativePlaying && currentChannel) {
+    setTvSpinner(true, hasRenderedFrame ? 'buffering' : 'connecting');
+  }
+});
+video.addEventListener('stalled', () => {
+  if (playerOpen && !nativePlaying && currentChannel && !video.paused) {
+    setTvSpinner(true, hasRenderedFrame ? 'buffering' : 'connecting');
+  }
+});
+video.addEventListener('pause', () => {
+  releaseWakeLock();
+  if (playerOpen && !nativePlaying) {
+    tvPaused = true;
+    setTvSpinner(false);
+    syncPlayPauseBtn();
+    showPlayerHud(false);
+  }
+});
+video.addEventListener('ended', () => {
+  releaseWakeLock();
+  setTvSpinner(false);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !video.paused && currentChannel) acquireWakeLock();
 });
@@ -1303,12 +1673,14 @@ function cycleSleep() {
 }
 if (sleepBtn) sleepBtn.addEventListener('click', cycleSleep);
 
-// Radio stations have no picture: show logo + name over the video.
+// Radio stations have no picture: show logo + name + live equalizer over the video.
 function updateAudioOverlay(c) {
   if (!audioOverlay) return;
   if (c && c.feed === 'radio') {
     if (audioName) audioName.textContent = displayChannelName(c);
+    if (audioLiveLabel) audioLiveLabel.textContent = S('radioLive');
     if (audioLogo) {
+      audioLogo.onerror = () => { audioLogo.hidden = true; };
       if (c.logo) { audioLogo.src = c.logo; audioLogo.hidden = false; }
       else audioLogo.hidden = true;
     }
@@ -1316,6 +1688,7 @@ function updateAudioOverlay(c) {
   } else {
     audioOverlay.hidden = true;
   }
+  syncAspectBtn();
 }
 
 
@@ -1513,16 +1886,105 @@ function fillEpgLines() {
 // Full reset before every channel switch (same reason as the phone
 // app: a failed load leaves the <video> element in an error state
 // and every later play() rejects until the element is reset).
+function setTvSpinner(on, mode) {
+  if (!tvSpinner) return;
+  if (on && tvSpinnerText) {
+    tvSpinnerText.textContent = mode === 'buffering' ? S('buffering') : S('connecting');
+  }
+  tvSpinner.hidden = !on;
+}
+
+function hideTvError() {
+  if (tvErrorCard) tvErrorCard.hidden = true;
+}
+
+function showTvError(msg) {
+  setTvSpinner(false);
+  if (tvErrorTitle) tvErrorTitle.textContent = currentChannel ? displayChannelName(currentChannel) : S('brandTitle');
+  if (tvErrorMsg) tvErrorMsg.textContent = msg || S('playFailShort');
+  if (errRetryBtn) errRetryBtn.textContent = S('retryLabel');
+  if (errAltBtn) errAltBtn.textContent = S('altShort');
+  if (errBackBtn) errBackBtn.textContent = S('back');
+  if (tvErrorCard) tvErrorCard.hidden = false;
+}
+
+function hideZapOsd() {
+  if (zapTimer) { clearTimeout(zapTimer); zapTimer = null; }
+  if (zapOsd) zapOsd.hidden = true;
+}
+
+function showZapOsd(channel, numIndex) {
+  if (!zapOsd || !channel) return;
+  if (zapTimer) { clearTimeout(zapTimer); zapTimer = null; }
+  if (zapNum) zapNum.textContent = numIndex > 0 ? '#' + numIndex : '';
+  if (zapName) zapName.textContent = displayChannelName(channel);
+  zapOsd.hidden = false;
+  zapTimer = setTimeout(() => { if (zapOsd) zapOsd.hidden = true; }, 2400);
+}
+
+function syncPlayPauseBtn() {
+  if (!playPauseBtn) return;
+  playPauseBtn.textContent = tvPaused ? '▶' : '⏸';
+  playPauseBtn.setAttribute('aria-label', tvPaused ? S('playLabel') : S('pauseLabel'));
+}
+
+function toggleTvPlayPause() {
+  if (!playerOpen || !currentChannel) return;
+  if (hasNativePlayer() && nativePlaying) {
+    tvPaused = !tvPaused;
+    window.NativeTv.togglePlayPause();
+  } else {
+    if (video.paused) {
+      tvPaused = false;
+      video.play().catch(() => {});
+    } else {
+      tvPaused = true;
+      video.pause();
+    }
+  }
+  syncPlayPauseBtn();
+  showPlayerHud(!tvPaused);
+}
+
+function syncAspectBtn() {
+  if (!aspectBtn) return;
+  const mode = ASPECT_MODES[aspectIdx];
+  const label = mode === 'zoom' ? S('aspectZoom') : (mode === 'fill' ? S('aspectFill') : S('aspectFit'));
+  aspectBtn.textContent = label;
+  aspectBtn.setAttribute('aria-label', S('aspectLabel') + ': ' + label);
+  aspectBtn.hidden = !!(currentChannel && currentChannel.feed === 'radio');
+}
+
+function applyAspectMode() {
+  const mode = ASPECT_MODES[aspectIdx];
+  const cssFit = mode === 'zoom' ? 'cover' : (mode === 'fill' ? 'fill' : 'contain');
+  if (video) video.style.objectFit = cssFit;
+  if (hasNativePlayer()) window.NativeTv.setResizeMode(mode);
+  syncAspectBtn();
+}
+
+function cycleAspectMode() {
+  aspectIdx = (aspectIdx + 1) % ASPECT_MODES.length;
+  applyAspectMode();
+}
+
 function resetPlayer() {
   nativePlaying = false;
+  tvPaused = false;
+  setTvSpinner(false);
+  hideTvError();
+  syncPlayPauseBtn();
   try { document.documentElement.classList.remove('native-playing'); } catch (e) { /* ignore */ }
   if (hasNativePlayer()) {
     window.NativeTv.stop();
   }
+  const prevOnErr = video.onerror;
+  video.onerror = null;
   try { video.pause(); } catch (e) { /* already paused */ }
   if (hls) { try { hls.destroy(); } catch (e) { /* already dead */ } hls = null; }
   video.removeAttribute('src');
   video.load();
+  if (playerOpen) video.onerror = prevOnErr;
 }
 
 const HUD_HIDE_MS = 4000;
@@ -1539,7 +2001,7 @@ function clearHudTimer() {
 
 function hidePlayerHud() {
   clearHudTimer();
-  if (!playerOpen || playerErrorPinned) return;
+  if (!playerOpen || playerErrorPinned || tvPaused) return;
   if (currentChannel && currentChannel.feed === 'radio') return;
   hudHidden = true;
   if (playerOverlay && playerOverlay.classList) playerOverlay.classList.add('hud-hidden');
@@ -1549,7 +2011,7 @@ function showPlayerHud(autoHide = true) {
   clearHudTimer();
   hudHidden = false;
   if (playerOverlay && playerOverlay.classList) playerOverlay.classList.remove('hud-hidden');
-  if (playerOpen && autoHide && !playerErrorPinned && !(currentChannel && currentChannel.feed === 'radio')) {
+  if (playerOpen && autoHide && !playerErrorPinned && !tvPaused && !(currentChannel && currentChannel.feed === 'radio')) {
     hudTimer = setTimeout(() => hidePlayerHud(), HUD_HIDE_MS);
   }
 }
@@ -1557,15 +2019,25 @@ function showPlayerHud(autoHide = true) {
 function openPlayer() {
   playerOpen = true;
   playerErrorPinned = false;
+  hideTvError();
   playerOverlay.hidden = false;
   showPlayerHud(true);
 }
 
 function exitPlayer() {
   if (!playerOpen) return;
+  playSeq++;
+  currentFail = null;
+  video.onplaying = null;
+  video.onerror = null;
   clearHudTimer();
+  hideZapOsd();
+  setTvSpinner(false);
+  hideTvError();
   hudHidden = false;
   playerErrorPinned = false;
+  tvPaused = false;
+  hasRenderedFrame = false;
   if (playerOverlay && playerOverlay.classList) playerOverlay.classList.remove('hud-hidden');
   playerOpen = false;
   resetPlayer();
@@ -1573,8 +2045,11 @@ function exitPlayer() {
   playerOverlay.hidden = true;
   altBtn.hidden = true;
   setPlayerStatus('');
-  lastGridIndex = Math.max(0, Math.min(lastGridIndex, tileEls.length - 1));
-  setFocus('grid', lastGridIndex);
+  lastGridIndex = Math.max(0, Math.min(lastGridIndex, Math.max(0, tileEls.length - 1)));
+  // Restore exact browse scroll position without rebuilding the channel grid!
+  if (stageScrollEl) stageScrollEl.scrollTop = savedStageScrollTop;
+  const zappedAway = lastGridIndex !== openedGridIndex;
+  setFocus('grid', lastGridIndex, { skipScroll: !zappedAway });
 }
 
 // --- Playback quality (variant URLs — works on every player) ---
@@ -1756,8 +2231,15 @@ function cycleQuality() {
 
 function play(c, keepTried) {
   const seq = ++playSeq;
+  const idxInGrid = channels.findIndex((x) => x.id === c.id);
+  const resolvedIdx = idxInGrid >= 0 ? idxInGrid : lastGridIndex;
+  if (!playerOpen) {
+    savedStageScrollTop = stageScrollEl ? stageScrollEl.scrollTop : 0;
+    openedGridIndex = resolvedIdx;
+  }
   currentChannel = c;
-  lastGridIndex = Math.max(0, channels.findIndex((x) => x.id === c.id));
+  lastGridIndex = Math.max(0, resolvedIdx);
+  hasRenderedFrame = false;
   if (keepTried) triedUrls.add(c.url);
   else triedUrls = new Set([c.url]);
   altBtn.hidden = true;
@@ -1771,41 +2253,45 @@ function play(c, keepTried) {
   pushHistory(c);
   updateAudioOverlay(c);
   updateNpEpg(c);
-  setPlayerStatus(S('playing'));
-  // Reset quality BEFORE computing Back's index: hiding the quality
-  // button shrinks playerBtns(), and an index taken before the reset
-  // would land on the wrong button.
+  setPlayerStatus(S('connecting'));
   resetQuality();
   setFocus('player', playerBtns().indexOf(backBtn)); // default focus: Back
-  renderGrid();
+  // Update active playing indicator in-place without rebuilding DOM or resetting scroll!
+  syncPlayingTileClass();
   resetPlayer();
+  setTvSpinner(true, 'connecting');
+  applyAspectMode();
   const url = c.url;
   const isHls = url.toLowerCase().includes('.m3u8');
   const fail = (msg) => {
-    if (seq !== playSeq) return;
+    if (seq !== playSeq || !playerOpen) return;
     playerErrorPinned = true;
+    showTvError(msg);
     showPlayerHud(false);
     setPlayerStatus(msg, true);
-    // On failure only: show «منبع دیگه» and focus it, so OK tries
-    // another source for the same channel.
     altBtn.hidden = false;
     setFocus('player', 0);
   };
   currentFail = fail;
   loadStream(url, seq);
-  // Learn the stream's quality variants in the background (the
-  // button appears once the master playlist answers, if it has 2+
-  // variants). Non-HLS URLs have no master playlist to parse.
   if (isHls) fetchQualityLevels(url, seq);
   video.onplaying = () => {
-    if (seq !== playSeq) return;
+    if (seq !== playSeq || !playerOpen) return;
     playerErrorPinned = false;
+    tvPaused = false;
+    hasRenderedFrame = true;
+    setTvSpinner(false);
+    hideTvError();
     altBtn.hidden = true;
+    syncPlayPauseBtn();
     setPlayerStatus(S('nowPlaying') + c.name);
     setFocus('player', playerBtns().indexOf(backBtn));
     showPlayerHud(true);
   };
-  video.onerror = () => fail(S('playFail'));
+  video.onerror = () => {
+    if (seq !== playSeq || !playerOpen) return;
+    fail(S('playFail'));
+  };
 }
 
 // Client-side search across ALL feeds (same as the phone app).
@@ -1870,13 +2356,16 @@ async function runSearch(q) {
   if (searchClearBtn) searchClearBtn.hidden = query.length === 0;
   if (query.length < 2) {
     searchPhase = 'ready';
-    if (searchQuery === '') loadFeed();
+    if (searchQuery === '') {
+      if (viewMode === 'countries') renderCountriesGrid();
+      else loadFeed();
+    }
     return;
   }
+  closeCountriesView();
+  renderChips();
   setStatus(S('searching'));
   searchPhase = 'loading';
-  // Only re-render when the grid is empty (skeleton replaces the
-  // empty text); with tiles on screen they stay until results land.
   if (channels.length === 0) renderGrid();
   const results = await searchAllClient(query);
   if (seq !== searchSeq) return; // a newer search superseded this one
@@ -1943,6 +2432,11 @@ async function tryAlternate() {
 }
 
 altBtn.addEventListener('click', () => { tryAlternate(); });
+if (playPauseBtn) playPauseBtn.addEventListener('click', () => { toggleTvPlayPause(); });
+if (aspectBtn) aspectBtn.addEventListener('click', () => { cycleAspectMode(); showPlayerHud(true); });
+if (errRetryBtn) errRetryBtn.addEventListener('click', () => { if (currentChannel) play(currentChannel, true); });
+if (errAltBtn) errAltBtn.addEventListener('click', () => { tryAlternate(); });
+if (errBackBtn) errBackBtn.addEventListener('click', () => { exitPlayer(); });
 favBtn.addEventListener('click', () => { if (currentChannel) toggleFav(currentChannel); });
 qualityBtn.addEventListener('click', () => { cycleQuality(); });
 backBtn.addEventListener('click', () => { exitPlayer(); });
@@ -1976,7 +2470,10 @@ function zapChannel(delta) {
   if (!channels.length) return;
   const nextIdx = (lastGridIndex + delta + channels.length) % channels.length;
   const next = channels[nextIdx];
-  if (next) play(next);
+  if (next) {
+    play(next);
+    showZapOsd(next, nextIdx + 1);
+  }
 }
 
 if (playerOverlay) {
@@ -1990,16 +2487,42 @@ if (playerOverlay) {
 
 function bindNativeTvEvents() {
   if (!hasNativePlayer()) return;
+  const markNativePlaying = () => {
+    playerErrorPinned = false;
+    tvPaused = false;
+    setTvSpinner(false);
+    hideTvError();
+    altBtn.hidden = true;
+    syncPlayPauseBtn();
+    setPlayerStatus(S('nowPlaying') + currentChannel.name);
+    setFocus('player', playerBtns().indexOf(backBtn));
+    showPlayerHud(true);
+  };
+  window.NativeTv.on('firstFrame', () => {
+    if (!currentChannel || !nativePlaying) return;
+    hasRenderedFrame = true;
+    markNativePlaying();
+  });
   window.NativeTv.on('stateChange', (ev) => {
     if (!currentChannel || !nativePlaying) return;
     if (ev && ev.state === 'playing') {
-      playerErrorPinned = false;
-      altBtn.hidden = true;
-      setPlayerStatus(S('nowPlaying') + currentChannel.name);
-      setFocus('player', playerBtns().indexOf(backBtn));
-      showPlayerHud(true);
+      if (hasRenderedFrame || currentChannel.feed === 'radio') {
+        markNativePlaying();
+      } else {
+        // Video stream reached STATE_READY; wait cleanly for firstFrame to dismiss spinner
+        playerErrorPinned = false;
+        tvPaused = false;
+        hideTvError();
+        syncPlayPauseBtn();
+      }
+    } else if (ev && ev.state === 'paused') {
+      tvPaused = true;
+      setTvSpinner(false);
+      syncPlayPauseBtn();
+      showPlayerHud(false);
     } else if (ev && ev.state === 'buffering') {
-      setPlayerStatus(S('playing'));
+      setTvSpinner(true, hasRenderedFrame ? 'buffering' : 'connecting');
+      setPlayerStatus(hasRenderedFrame ? S('buffering') : S('connecting'));
       showPlayerHud(false);
     }
   });
@@ -2030,15 +2553,25 @@ function bindNativeTvEvents() {
       return;
     }
     if (domKey === 'MediaPlayPause') {
-      if (playerOpen) window.NativeTv.togglePlayPause();
+      if (playerOpen) toggleTvPlayPause();
       return;
     }
     if (domKey === 'MediaPlay') {
-      if (playerOpen) window.NativeTv.resume();
+      if (playerOpen) {
+        tvPaused = false;
+        window.NativeTv.resume();
+        syncPlayPauseBtn();
+        showPlayerHud(true);
+      }
       return;
     }
     if (domKey === 'MediaPause') {
-      if (playerOpen) window.NativeTv.pause();
+      if (playerOpen) {
+        tvPaused = true;
+        window.NativeTv.pause();
+        syncPlayPauseBtn();
+        showPlayerHud(false);
+      }
       return;
     }
     if (domKey === 'MediaStop') {
@@ -2055,6 +2588,7 @@ function bindNativeTvEvents() {
     bindNativeTvEvents();
   }
   applyLang(detectLang());
+  if (!clockTimer) clockTimer = setInterval(updateTvClock, 15000);
   sendEvent('app_open');
   if (searchClearBtn) searchClearBtn.hidden = true;
   await Promise.all([loadHidden(), loadQualityMap()]);

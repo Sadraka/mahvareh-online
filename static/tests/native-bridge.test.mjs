@@ -221,6 +221,14 @@ test('Android Capacitor + Kotlin native project integrity checks', () => {
     'android/app/src/tv/AndroidManifest.xml',
     'android/app/src/tv/res/values/strings.xml',
     'android/app/src/tv/res/drawable/tv_banner.png',
+    'android/app/src/tv/res/drawable/tv_icon_bg.xml',
+    'android/app/src/tv/res/drawable/splash_tv.xml',
+    'android/app/src/tv/res/drawable/splash_icon_tv.xml',
+    'android/app/src/tv/res/mipmap-anydpi-v26/ic_launcher.xml',
+    'android/app/src/tv/res/mipmap-anydpi-v26/ic_launcher_round.xml',
+    'android/app/src/tv/res/mipmap-xxxhdpi/ic_launcher.png',
+    'android/app/src/tv/res/mipmap-xxxhdpi/ic_launcher_round.png',
+    'android/app/src/tv/res/mipmap-xxxhdpi/ic_launcher_foreground.png',
     'android/app/src/main/res/layout/native_player_view.xml',
     'android/app/src/main/res/xml/network_security_config.xml',
     'android/app/src/main/java/com/mahvarehonline/app/MainActivity.kt',
@@ -288,6 +296,8 @@ test('Android Capacitor + Kotlin native project integrity checks', () => {
   assert.match(mainKt, /R\.layout\.native_player_view/);
   assert.match(mainKt, /textZoom\s*=\s*100/);
   assert.match(mainKt, /SYSTEM_UI_FLAG_IMMERSIVE_STICKY/);
+  assert.match(mainKt, /fun setPlayerResizeMode\(/);
+  assert.match(mainKt, /clipToOutline/);
 
   const playerLayoutXml = readFileSync(join(ANDROID, 'app/src/main/res/layout/native_player_view.xml'), 'utf-8');
   assert.match(playerLayoutXml, /app:surface_type="texture_view"/);
@@ -302,6 +312,10 @@ test('Android Capacitor + Kotlin native project integrity checks', () => {
   assert.doesNotMatch(pluginKt, /MoreExecutors\.directExecutor/);
   assert.match(pluginKt, /PlaybackService\.activePlayer/);
   assert.match(pluginKt, /resolveRenderPlayer/);
+  assert.match(pluginKt, /fun onRenderedFirstFrame\(/);
+  assert.match(pluginKt, /notifyListeners\("firstFrame"/);
+  assert.match(pluginKt, /fun setResizeMode\(/);
+  assert.match(pluginKt, /fun setMuted\(/);
 
   const phoneHtml = readFileSync(join(STATIC, 'index.html'), 'utf-8');
   const tvHtml = readFileSync(join(STATIC, 'tv/index.html'), 'utf-8');
@@ -309,22 +323,38 @@ test('Android Capacitor + Kotlin native project integrity checks', () => {
   const tvCss = readFileSync(join(STATIC, 'tv/styles.css'), 'utf-8');
   const tvJs = readFileSync(join(STATIC, 'tv/app.js'), 'utf-8');
   assert.match(phoneHtml, /viewport-fit=cover/);
+  assert.match(phoneHtml, /id="mobHud"/);
+  assert.match(phoneHtml, /id="mobSpinner"/);
+  assert.match(phoneHtml, /id="mobErrorOverlay"/);
+  assert.match(phoneHtml, /id="langModal"/);
   assert.match(tvHtml, /viewport-fit=cover/);
   assert.match(tvHtml, /id="tvSidebar"/);
   assert.match(tvHtml, /id="tvStage"/);
   assert.match(tvHtml, /id="stageTitle"/);
+  assert.match(tvHtml, /id="countriesGrid"/);
+  assert.match(tvHtml, /id="tvSpinnerText"/);
+  assert.match(tvHtml, /id="tvErrorCard"/);
+  assert.match(tvHtml, /id="zapOsd"/);
+  assert.match(tvHtml, /id="tvClock"/);
   assert.doesNotMatch(tvHtml, /<video[^>]*\bcontrols\b/);
   assert.match(phoneCss, /html\.native-android[\s\S]*scrollbar-width:\s*none/);
   assert.match(tvCss, /html\.native-android[\s\S]*scrollbar-width:\s*none/);
   assert.match(tvCss, /\.tv-shell[\s\S]*display:\s*flex/);
   assert.match(tvCss, /\.tv-sidebar[\s\S]*flex:\s*0 0 var\(--sidebar-w\)/);
-  assert.match(tvCss, /\.tile-media[\s\S]*aspect-ratio:\s*16 \/ 9/);
-  assert.match(tvCss, /\.tile-logo-wrap[\s\S]*width:\s*74px/);
+  assert.match(tvCss, /\.grid[\s\S]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(tvCss, /\.countries-grid[\s\S]*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(tvCss, /\.tile[\s\S]*contain:\s*layout style paint/);
+  assert.doesNotMatch(tvCss, /mask-image:/);
   assert.match(tvCss, /\.player-overlay\.hud-hidden\s+\.player-bar/);
   assert.match(tvJs, /towardSidebar\s*=\s*isRtl\(\)\s*\?\s*'right'\s*:\s*'left'/);
   assert.match(tvJs, /activeChipIndex/);
+  assert.match(tvJs, /function openCountriesView\(/);
+  assert.match(tvJs, /savedStageScrollTop/);
+  assert.match(tvJs, /function syncPlayingTileClass\(/);
+  assert.match(tvJs, /window\.NativeTv\.on\('firstFrame'/);
   assert.match(tvJs, /function showPlayerHud\(/);
   assert.match(tvJs, /function hidePlayerHud\(/);
+  assert.match(tvJs, /function exitPlayer\(\)\s*\{\s*if \(!playerOpen\) return;\s*playSeq\+\+;/);
 });
 
 test('safe-area insets sync across gesture, 3-button, landscape side-nav, and immersive fullscreen', async () => {

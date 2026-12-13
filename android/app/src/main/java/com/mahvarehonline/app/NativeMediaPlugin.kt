@@ -45,6 +45,7 @@ class NativeMediaPlugin : Plugin() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var mediaController: MediaController? = null
     private var fallbackPlayer: ExoPlayer? = null
+    private var observedRenderPlayer: Player? = null
     private var pendingPlayRequest: PendingPlay? = null
 
     private val activePlayer: Player?
@@ -63,6 +64,13 @@ class NativeMediaPlugin : Plugin() {
     private val mainActivity: MainActivity?
         get() = activity as? MainActivity
 
+    private val renderFrameListener = object : Player.Listener {
+        override fun onRenderedFirstFrame() {
+            notifyListeners("firstFrame", JSObject().put("rendered", true))
+            emitState("playing")
+        }
+    }
+
     private val playerListener = object : Player.Listener {
         override fun onPlaybackStateChanged(playbackState: Int) {
             val state = when (playbackState) {
@@ -72,6 +80,13 @@ class NativeMediaPlugin : Plugin() {
                 else -> "idle"
             }
             emitState(state)
+            if (playbackState == Player.STATE_READY) {
+                val p = activePlayer
+                val videoDisabled = p?.trackSelectionParameters?.disabledTrackTypes?.contains(C.TRACK_TYPE_VIDEO) == true
+                if (videoDisabled) {
+                    notifyListeners("firstFrame", JSObject().put("rendered", true))
+                }
+            }
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -141,6 +156,8 @@ class NativeMediaPlugin : Plugin() {
     override fun handleOnDestroy() {
         hlsRecorder.stop()
         mediaStoreWriter.abortAll()
+        observedRenderPlayer?.removeListener(renderFrameListener)
+        observedRenderPlayer = null
         mediaController?.removeListener(playerListener)
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
@@ -162,9 +179,17 @@ class NativeMediaPlugin : Plugin() {
         return PlaybackService.activePlayer ?: fallbackPlayer
     }
 
+    private fun observeRenderPlayer(renderPlayer: Player?) {
+        if (observedRenderPlayer === renderPlayer) return
+        observedRenderPlayer?.removeListener(renderFrameListener)
+        observedRenderPlayer = renderPlayer
+        renderPlayer?.addListener(renderFrameListener)
+    }
+
     private fun attachRenderPlayer() {
         val renderPlayer = resolveRenderPlayer()
         if (renderPlayer != null) {
+            observeRenderPlayer(renderPlayer)
             mainActivity?.attachPlayer(renderPlayer)
         }
     }
@@ -174,6 +199,7 @@ class NativeMediaPlugin : Plugin() {
         val p = PlaybackService.createExoPlayer(context.applicationContext)
         p.addListener(playerListener)
         fallbackPlayer = p
+        observeRenderPlayer(p)
         mainActivity?.attachPlayer(p)
         return p
     }
@@ -320,10 +346,14 @@ class NativeMediaPlugin : Plugin() {
             // Bind the real ExoPlayer (not MediaController) to PlayerView's TextureView
             val renderPlayer = resolveRenderPlayer()
             if (renderPlayer != null) {
+                observeRenderPlayer(renderPlayer)
                 mainActivity?.attachPlayer(renderPlayer)
             } else {
+                observeRenderPlayer(player)
                 mainActivity?.attachPlayer(player)
             }
+
+            emitState("buffering")
 
             if (req.bounds != null) {
                 applyBounds(req.bounds)
@@ -452,6 +482,24 @@ class NativeMediaPlugin : Plugin() {
             mainActivity?.setNativeFullscreen(fullscreen)
             call.resolve(JSObject().put("ok", true).put("fullscreen", fullscreen))
         } ?: call.resolve(JSObject().put("ok", true).put("fullscreen", fullscreen))
+    }
+
+    @PluginMethod
+    fun setResizeMode(call: PluginCall) {
+        val mode = call.getString("mode")?.lowercase() ?: "fit"
+        activity?.runOnUiThread {
+            mainActivity?.setPlayerResizeMode(mode)
+            call.resolve(JSObject().put("ok", true).put("mode", mode))
+        } ?: call.resolve(JSObject().put("ok", true).put("mode", mode))
+    }
+
+    @PluginMethod
+    fun setMuted(call: PluginCall) {
+        val muted = call.getBoolean("muted", false) ?: false
+        activity?.runOnUiThread {
+            activePlayer?.volume = if (muted) 0f else 1f
+            call.resolve(JSObject().put("ok", true).put("muted", muted))
+        } ?: call.resolve(JSObject().put("ok", true).put("muted", muted))
     }
 
     @PluginMethod

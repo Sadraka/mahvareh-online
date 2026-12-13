@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg_mobile">#140a0a</color>
+    <color name="splash_bg_tv">#0c0d10</color>
+</resources>

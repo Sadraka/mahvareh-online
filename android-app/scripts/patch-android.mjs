@@ -4,10 +4,12 @@
 //   cleartext off (streams are https).
 // - Launcher icons (all densities + adaptive) and 320x180 TV banner,
 //   generated from ../static/icon-512.png with sharp.
-// - Splash: Capacitor's default white splash (blue X) replaced with
-//   the red logo on the app background #0d0d0f at every density, dark
-//   window backgrounds, and an Android 12+ splash theme — no white
-//   flash anywhere in the launch sequence.
+// - No splash at all (Reza, 2026-12-13: «کلا اسپلش اسکرین اولیه
+//   رو نمی خوام»): Capacitor's default white splash (blue X) and
+//   the later dark+red-logo splash are both gone — splash
+//   drawables are plain #0d0d0f, the launch theme has no splash
+//   drawable, and the Android 12+ system splash gets a
+//   transparent icon. The app opens straight to the dark UI.
 // - MainActivity: native TV detection (UiMode television / Leanback
 //   feature) loads the TV UI directly; the JS boot router in
 //   sync-www.mjs is only a fallback for odd firmware. It also routes
@@ -90,9 +92,10 @@ await sharp({ create: { width: 320, height: 180, channels: 4, background: { r: 1
   .composite([{ input: bannerArt, gravity: 'center' }]).png()
   .toFile(join(drawable, 'tv_banner.png'));
 
-// --- Splash: dark canvas + red logo, every density/orientation ---
-// Overwrite Capacitor's default white splash.png wherever it exists,
-// keeping each file's original dimensions.
+// --- No splash: plain dark drawables, no logo ---
+// Overwrite Capacitor's default white splash.png wherever it
+// exists with a plain #0d0d0f canvas (original dimensions kept),
+// so nothing — no blue X, no red logo — flashes at launch.
 const DARK = { r: 13, g: 13, b: 15, alpha: 1 }; // #0d0d0f, app bg
 let splashCount = 0;
 for (const entry of readdirSync(join(main, 'res'))) {
@@ -100,15 +103,21 @@ for (const entry of readdirSync(join(main, 'res'))) {
   const splashPath = join(main, 'res', entry, 'splash.png');
   if (!existsSync(splashPath)) continue;
   const meta = await sharp(splashPath).metadata();
-  const art = Math.round(Math.min(meta.width, meta.height) * 0.38);
-  const artBuf = await sharp(logo).resize(art, art).png().toBuffer();
   const buf = await sharp({ create: { width: meta.width, height: meta.height, channels: 4, background: DARK } })
-    .composite([{ input: artBuf, gravity: 'center' }]).png().toBuffer();
+    .png().toBuffer();
   writeFileSync(splashPath, buf);
   splashCount++;
 }
+// Transparent icon for the Android 12+ system splash, so the
+// launcher logo does not show there either.
+writeFileSync(join(drawable, 'splash_icon_transparent.xml'),
+  '<?xml version="1.0" encoding="utf-8"?>\n' +
+  '<shape xmlns:android="http://schemas.android.com/apk/res/android"\n' +
+  '    android:shape="rectangle">\n' +
+  '    <solid android:color="@android:color/transparent" />\n' +
+  '</shape>\n');
 
-// Dark window backgrounds so no white shows before the splash/UI.
+// Dark window backgrounds so no white shows before the UI.
 // (AppTheme.NoActionBar ships android:background @null = white.)
 const stylesPath = join(main, 'res', 'values', 'styles.xml');
 if (existsSync(stylesPath)) {
@@ -123,22 +132,22 @@ if (existsSync(stylesPath)) {
     '    </style>');
   st = st.replace(/<style name="AppTheme\.NoActionBarLaunch"[\s\S]*?<\/style>/,
     '<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n' +
-    '        <item name="android:background">@drawable/splash</item>\n' +
+    '        <item name="android:background">#0d0d0f</item>\n' +
     '        <item name="android:windowBackground">#0d0d0f</item>\n' +
     '    </style>');
   writeFileSync(stylesPath, st);
 }
-// Android 12+ system splash: dark bg + launcher icon, no white, and
-// it hands off to the launch theme above (same dark background).
+// Android 12+ system splash: dark bg + transparent icon (no logo),
+// handing off to the launch theme above (same plain dark).
 const v31Dir = join(main, 'res', 'values-v31');
 mkdirSync(v31Dir, { recursive: true });
 writeFileSync(join(v31Dir, 'styles.xml'),
   '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n\n' +
   '    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">\n' +
-  '        <item name="android:background">@drawable/splash</item>\n' +
+  '        <item name="android:background">#0d0d0f</item>\n' +
   '        <item name="android:windowBackground">#0d0d0f</item>\n' +
   '        <item name="android:windowSplashScreenBackground">#0d0d0f</item>\n' +
-  '        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>\n' +
+  '        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_transparent</item>\n' +
   '        <item name="android:windowSplashScreenIconBackgroundColor">#0d0d0f</item>\n' +
   '    </style>\n\n</resources>\n');
 
@@ -287,4 +296,4 @@ public class MainActivity extends BridgeActivity {
 }
 `);
 
-console.log(`android/ patched: leanback + banner + icons + dark splash (${splashCount} drawables) + TV MainActivity (phone & TV, one APK)`);
+console.log(`android/ patched: leanback + banner + icons + no splash (${splashCount} plain-dark drawables) + TV MainActivity (phone & TV, one APK)`);

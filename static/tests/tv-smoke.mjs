@@ -754,8 +754,21 @@ check('TV quality badge: rendered in grid tiles', (() => {
   check('font: header weight 800/900 mapped to Bold static face',
     (tvCss.match(/vazirmatn-bold\.woff2/g) || []).length >= 3
     && tvCss.includes('font-weight: 800;') && tvCss.includes('font-weight: 900;'));
-  check('font: TV brand-title stack ends in Vazirmatn at weight 800',
-    /\.brand-title \{ font-family: 'SiteHeadings', 'SiteBody', Vazirmatn, sans-serif;[^}]*font-weight: 800/.test(tvCss));
+  // Round 3: Vazirmatn FIRST in every TV stack (header still was
+  // not Vazir on Reza's TV after two fallback fixes).
+  check('font: TV brand-title stack starts with Vazirmatn at weight 800',
+    /\.brand-title \{ font-family: Vazirmatn, 'SiteHeadings', 'SiteBody', sans-serif;[^}]*font-weight: 800/.test(tvCss));
+  check('font: Vazirmatn first in every TV stack (or inherits)',
+    tvCss.split('\n').filter((l) => l.includes('font-family:'))
+      .every((l) => /font-family: (Vazirmatn|inherit)/.test(l)
+        || /font-family: '(SiteBody|SiteHeadings|Vazirmatn)';/.test(l)));
+  // Round 3: smaller tile title, wraps to 2 lines before ellipsis
+  // ("TV Afghanistan 1" truncated to "...nistan 1" at 30px nowrap).
+  check('round3: tile title 26px, 2-line clamp, no nowrap',
+    /\.tile-name \{[^}]*font-size: 26px;[^}]*-webkit-line-clamp: 2;[^}]*max-height: 2\.6em;/.test(tvCss)
+    && !/\.tile-name \{[^}]*white-space: nowrap/.test(tvCss));
+  check('round3: tile min-height fits 2-line title + group + EPG',
+    tvCss.includes('min-height: 184px;'));
   check('font: every TV font stack includes Vazirmatn (or inherits)',
     tvCss.split('\n').filter((l) => l.includes('font-family:'))
       .every((l) => l.includes('Vazirmatn') || l.includes('inherit')
@@ -789,6 +802,19 @@ check('TV quality badge: rendered in grid tiles', (() => {
   check('fullscreen: native Back exits custom view before page routing',
     patchSrc.indexOf('if (customView != null)') < patchSrc.indexOf('__mahvarehHandleBack')
     && patchSrc.includes('SYSTEM_UI_FLAG_IMMERSIVE_STICKY'));
+  // Round 3: no splash at all — plain dark drawables (no logo
+  // composite), launch theme without @drawable/splash, Android
+  // 12+ system splash with a transparent icon.
+  check('round3: no splash logo composited into drawables',
+    !patchSrc.includes('composite([{ input: artBuf, gravity: \'center\' }]).png().toBuffer()')
+    && patchSrc.includes('plain #0d0d0f canvas'));
+  check('round3: launch themes have no splash drawable, plain dark',
+    !patchSrc.includes('@drawable/splash</item>')
+    && (patchSrc.match(/android:windowBackground">#0d0d0f/g) || []).length >= 2);
+  check('round3: Android 12+ splash icon transparent, bg dark',
+    patchSrc.includes('windowSplashScreenAnimatedIcon">@drawable/splash_icon_transparent')
+    && patchSrc.includes('windowSplashScreenBackground">#0d0d0f')
+    && patchSrc.includes("splash_icon_transparent.xml"));
 }
 
 server.close();

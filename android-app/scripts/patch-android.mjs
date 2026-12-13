@@ -362,6 +362,7 @@ if (existsSync(gradlePath)) {
       '        release {\n' +
       '            if (System.getenv("KEYSTORE_PATH")) {\n' +
       '                storeFile file(System.getenv("KEYSTORE_PATH"))\n' +
+      '                storeType "PKCS12"\n' +
       '                storePassword System.getenv("KEYSTORE_PASSWORD")\n' +
       '                keyAlias System.getenv("KEY_ALIAS")\n' +
       '                keyPassword System.getenv("KEY_PASSWORD")\n' +

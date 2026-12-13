@@ -570,6 +570,23 @@ check('TV quality badge: rendered in grid tiles', (() => {
   walk(gridEl);
   return found.length > 0;
 })());
+// Reza 2026-12-13: badge small UNDER the category line, never
+// beside the name (it ate width, names broke mid-word).
+check('TV quality badge: under group in tile DOM, not in name row', (() => {
+  let ok = false;
+  const walk = (el) => { if (!el || typeof el !== 'object' || ok) return;
+    if (String(el.className || '').includes('tile-body')) {
+      const kids = (el.children || []).map((k) => String(k.className || ''));
+      const gi = kids.findIndex((k) => k.includes('tile-group'));
+      const bi = kids.findIndex((k) => k.includes('tile-badge-row'));
+      const ni = kids.findIndex((k) => k.includes('tile-name'));
+      if (bi > -1 && gi > -1 && ni > -1 && ni < gi && gi < bi
+        && !kids.some((k) => k.includes('tile-name-row'))) ok = true;
+    }
+    (el.children || []).forEach(walk); };
+  walk(gridEl);
+  return ok;
+})());
 
 // --- 2026-12-12 CORS fallback chain on TV (native watchdog + embed;
 // no VLC on TV). Simulate a native-HLS TV browser, play a no-CORS
@@ -762,13 +779,18 @@ check('TV quality badge: rendered in grid tiles', (() => {
     tvCss.split('\n').filter((l) => l.includes('font-family:'))
       .every((l) => /font-family: (Vazirmatn|inherit)/.test(l)
         || /font-family: '(SiteBody|SiteHeadings|Vazirmatn)';/.test(l)));
-  // Round 3: smaller tile title, wraps to 2 lines before ellipsis
-  // ("TV Afghanistan 1" truncated to "...nistan 1" at 30px nowrap).
-  check('round3: tile title 26px, 2-line clamp, no nowrap',
-    /\.tile-name \{[^}]*font-size: 26px;[^}]*-webkit-line-clamp: 2;[^}]*max-height: 2\.6em;/.test(tvCss)
+  // Round 4: title smaller again (22px) + badge under category —
+  // at 26px with badge beside name, «ایران اینترنشنال» broke
+  // mid-word on Reza's TV (2026-12-13).
+  check('round4: tile title 22px, 2-line clamp, no nowrap',
+    /\.tile-name \{[^}]*font-size: 22px;[^}]*-webkit-line-clamp: 2;[^}]*max-height: 2\.6em;/.test(tvCss)
     && !/\.tile-name \{[^}]*white-space: nowrap/.test(tvCss));
-  check('round3: tile min-height fits 2-line title + group + EPG',
-    tvCss.includes('min-height: 184px;'));
+  check('round4: badge small under category, no name-row',
+    /\.tile-badge-row \{ margin-top: 8px; \}/.test(tvCss)
+    && /\.quality-badge \{[^}]*font-size: 16px;[^}]*padding: 4px 10px;/.test(tvCss)
+    && !tvCss.includes('.tile-name-row'));
+  check('round4: tile min-height fits 2-line title + group + badge',
+    tvCss.includes('min-height: 192px;'));
   check('font: every TV font stack includes Vazirmatn (or inherits)',
     tvCss.split('\n').filter((l) => l.includes('font-family:'))
       .every((l) => l.includes('Vazirmatn') || l.includes('inherit')

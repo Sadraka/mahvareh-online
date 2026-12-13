@@ -529,7 +529,7 @@ check('STATS_QUERIES.totalUsers: distinct sessions',
     ['continueTitle', 'audioOnly', 'pipLabel', 'sleepLabel', 'shareLabel'].every(
       (k) => (appSrc.match(new RegExp(k + ':', 'g')) || []).length === 5));
   const swSrc = readFileSync(join(STATIC, 'sw.js'), 'utf-8');
-  check('PWA: sw cache bumped to mahvareh-v23-tv-round3', swSrc.includes("CACHE = 'mahvareh-v23-tv-round3'"));
+  check('PWA: sw cache bumped to mahvareh-v24-tv-tile-badge', swSrc.includes("CACHE = 'mahvareh-v24-tv-tile-badge'"));
   const stylesSrc2 = readFileSync(join(STATIC, 'styles.css'), 'utf-8');
   // Skeleton loader (2026-12-12): initial/feed/search loading shows
   // placeholder rows, never the «چیزی پیدا نشد» empty text.

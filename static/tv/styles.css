@@ -180,9 +180,9 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  /* Fits logo (112px) and a 2-line title + group + EPG line
-     without clipping (round 3, below). */
-  min-height: 184px;
+  /* Fits logo (112px) and a 2-line title + group + badge row
+     (+ EPG line when present) without clipping. */
+  min-height: 192px;
   text-align: start;
   background: var(--surface);
   border: 2px solid var(--border);
@@ -211,25 +211,26 @@ body {
 .tile-body { flex: 1; min-width: 0; }
 /* Smaller title + wrap to 2 lines before ellipsis: at 30px
    nowrap, names like "TV Afghanistan 1" truncated to
-   "...nistan 1" on Reza's TV (2026-12-13). 26px over 2 lines
-   shows the full name; max-height caps engines without
-   -webkit-line-clamp at the same 2 lines. */
+   "...nistan 1" on Reza's TV (2026-12-13); at 26px with the
+   badge beside it, «ایران اینترنشنال» still broke mid-word.
+   22px with the full text width shows names like «ایران
+   اینترنشنال (سرور خارج)» cleanly over 2 lines; max-height
+   caps engines without -webkit-line-clamp at the same 2 lines. */
 .tile-name {
   font-family: Vazirmatn, 'SiteHeadings', 'SiteBody', sans-serif;
-  font-weight: 700; font-size: 26px; line-height: 1.3;
+  font-weight: 700; font-size: 22px; line-height: 1.3;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   max-height: 2.6em;
   overflow: hidden; text-overflow: ellipsis; overflow-wrap: break-word;
 }
 .tile-group { font-size: 24px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Quality badge beside the channel name. Margins, not gap — old TV
-   browsers ignore flex gap (see .chips note above). */
-.tile-name-row { display: flex; align-items: center; min-width: 0; }
-.tile-name { min-width: 0; }
+/* Quality badge small, on its own row UNDER the category line
+   (Reza 2026-12-13), aligned with the text start. */
+.tile-badge-row { margin-top: 8px; }
 .quality-badge {
-  flex: 0 0 auto; margin-inline-start: 16px;
-  font-size: 20px; font-weight: 700; line-height: 1;
-  padding: 6px 12px; border-radius: 999px;
+  display: inline-block;
+  font-size: 16px; font-weight: 700; line-height: 1;
+  padding: 4px 10px; border-radius: 999px;
   border: 2px solid var(--border); color: var(--muted);
   direction: ltr; unicode-bidi: isolate;
 }

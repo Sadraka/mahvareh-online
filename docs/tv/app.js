@@ -750,8 +750,10 @@ function playIcon() {
   return s;
 }
 
-// Quality badge beside the channel name (same data.js helpers as
-// the phone app: probed quality.json wins, name marker is fallback).
+// Quality badge under the group/category line, small (Reza
+// 2026-12-13: beside the name it ate width and Persian names
+// broke mid-word — «ایران / ینتر...»). Same data.js helpers as
+// the phone app: probed quality.json wins, name marker is fallback.
 function qualityBadge(c) {
   const q = channelQuality(c);
   if (!q) return null;
@@ -787,19 +789,23 @@ function makeTile(c) {
   }
   const body = document.createElement('div');
   body.className = 'tile-body';
-  const nameRow = document.createElement('div');
-  nameRow.className = 'tile-name-row';
   const name = document.createElement('div');
   name.className = 'tile-name';
   name.textContent = displayChannelName(c);
-  nameRow.appendChild(name);
-  const badge = qualityBadge(c);
-  if (badge) nameRow.appendChild(badge);
   const group = document.createElement('div');
   group.className = 'tile-group';
   group.textContent = c.group || '';
-  body.appendChild(nameRow);
+  body.appendChild(name);
   body.appendChild(group);
+  // Badge on its own small row under the category (اخبار/موزیک…),
+  // aligned with the text start — never beside the name.
+  const badge = qualityBadge(c);
+  if (badge) {
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'tile-badge-row';
+    badgeRow.appendChild(badge);
+    body.appendChild(badgeRow);
+  }
   const epg = document.createElement('div');
   epg.className = 'tile-epg';
   epg.hidden = true;

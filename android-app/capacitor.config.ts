@@ -12,6 +12,9 @@ const config: CapacitorConfig = {
   android: {
     // Streams are https; no cleartext needed.
     allowMixedContent: false,
+    // WebView background before first paint: app bg, no white flash
+    // between the splash and the UI.
+    backgroundColor: '#0d0d0f',
   },
 };
 

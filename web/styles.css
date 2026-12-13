@@ -29,6 +29,20 @@
    .now-playing): author display rules override the UA [hidden] rule,
    so without this the play overlay never disappears on play. */
 [hidden] { display: none !important; }
+/* D-pad/keyboard focus must be visible (e.g. phone UI on a TV if TV
+   detection ever misses): strong outline for keyboard focus, and for
+   any focus on large landscape screens where a remote is in use.
+   Touch taps on phones don't trigger :focus-visible, so no ring
+   sticks after a tap there. */
+button:focus-visible, a:focus-visible, select:focus-visible,
+input:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  button:focus, a:focus, select:focus, input:focus, [tabindex]:focus {
+    outline: 3px solid var(--accent); outline-offset: 2px;
+  }
+}
 html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
